@@ -20,6 +20,10 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 - **Day ribbon:** the next 24 hours as a strip of daylight colour, with icons, temperatures, sunrise and sunset, and the golden and blue hours.
 - **Wind flow:** moving streaks on the pressure map trace the wind field.
 - **Saved places:** star a place to save it. Switch between places with the chips under the search bar, or by swiping the top of the screen. A side-by-side view compares the 7-day forecast for every saved place and picks the most comfortable place for each day.
+- **Design:** frosted-glass cards over a background that follows the live sky, a real dark mode, a temperature colour scale used throughout, animated line-art icons, and rolling hills along the bottom of the hero that pick up snow or a wet sheen.
+- **Conditions tiles:** gauges for wind (compass), pressure, humidity, UV, air quality, rain, visibility, sun and moon. Tap a tile for more detail.
+- **Week at a glance:** a temperature wave across 7 days with rain bars and the normal high. Tap a day for its full detail.
+- **Sticky header** with the place and current temperature as you scroll, and a "Behind the forecast" drawer for model comparisons and the method.
 
 ## How it works
 - A plain static site (`index.html`) with no build step and no API keys.
