@@ -411,6 +411,42 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
 .wave{animation:wave 4s linear infinite}@keyframes wave{to{transform:translateX(60px)}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
 [hidden]{display:none!important}
+/* pass H */
+.pers{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:700px){.pers{grid-template-columns:1fr}}
+.ptitle{font:500 30px/1.1 Outfit,sans-serif;margin:0;background:linear-gradient(90deg,var(--acc),var(--rain));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ptr{display:grid;gap:2px}
+.ptr div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,8em) minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.ptr span{font-size:13px;color:var(--mute)}.ptr b{font-weight:600}.ptr small{font-size:13px;color:var(--mute)}
+@media(max-width:520px){.ptr div{grid-template-columns:minmax(0,1fr) auto}.ptr small{grid-column:1/-1;margin-top:-4px}}
+.radar{width:min(100%,300px);height:auto;display:block;margin:0 auto}.radar text{font:600 11px Inter,sans-serif;fill:var(--mute)}
+.tday{font:500 17px/1.4 Outfit,sans-serif;margin:18px 0 0;padding:12px 16px;border-radius:14px;background:var(--soft)}
+.twins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.twins div{background:var(--soft);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;align-items:center}
+.twins svg{width:40px;height:40px;grid-row:span 2}.twins b{font:500 17px Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.twins span{font-size:13px;color:var(--mute)}
+@media(max-width:620px){.twins{grid-template-columns:1fr}}
+.recs{display:grid;gap:6px}
+.recs>div{display:grid;grid-template-columns:3.4em 3.4em minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:4px 8px;border-radius:12px}
+.recs>div.near{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.recs>div>span{font-weight:600;font-size:14px}.recs small{font-size:13px;line-height:1.15;font-variant-numeric:tabular-nums}.recs small em{font-style:normal;font-size:11px;color:var(--mute)}
+.recs .rl{text-align:right;color:var(--highc)}.recs .rh{color:var(--lowc)}
+.rbar{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,#5aa2ff 30%,transparent),transparent 30%,transparent 70%,color-mix(in srgb,#ff6b6b 30%,transparent))}
+.rbar .nb{position:absolute;top:3px;bottom:3px;background:var(--line);border-radius:4px}
+.rbar .fc{position:absolute;top:2px;bottom:2px;border-radius:5px;background:var(--tg);min-width:6px}
+.odd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:10px}
+@media(max-width:520px){.recs>div{grid-template-columns:3em 2.4em minmax(0,1fr) 2.4em;gap:6px;padding:4px}.recs small em{display:none}.odd b{font-size:28px}}
+.odd div{background:var(--soft);border-radius:16px;padding:12px 14px;border-top:3px solid var(--c)}
+.odd span{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.odd b{display:block;font:300 34px/1.15 Outfit,sans-serif;color:var(--c);margin:2px 0}.odd small{font-size:13px;color:var(--mute);line-height:1.35;display:block}
+.scard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.scard div{background:var(--soft);border-radius:16px;padding:12px 14px}
+.scard span{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.scard b{display:block;font:300 32px/1.15 Outfit,sans-serif;margin:2px 0 6px}.scard b.up{color:var(--lowc)}.scard b.dn{color:var(--highc)}
+.scard small{font-size:13px;color:var(--mute)}
+.sbar2{position:relative;height:8px;border-radius:4px;background:var(--line);margin-bottom:6px}
+.sbar2 .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.sbar2 .fill{position:absolute;top:0;bottom:0;border-radius:4px}.sbar2 .pos{background:var(--lowc)}.sbar2 .neg{background:var(--highc)}
+
 /* pass G */
 .cmap,.baro,.sksvg,.dlsvg,.atsvg{width:100%;height:auto;display:block}
 .cmap text,.baro text,.sksvg text,.dlsvg text,.atsvg text{font:11px Inter,sans-serif;fill:var(--mute)}
@@ -877,6 +913,13 @@ section.band>.wrap{position:relative}
  </div>
 </section>
 
+<section class="band" id="recband" hidden>
+ <div class="wrap">
+  <h2>Records watch</h2>
+  <div id="records"></div>
+ </div>
+</section>
+
 <section class="band" id="planband">
  <div class="wrap">
   <h2>Plan an outing</h2>
@@ -943,6 +986,27 @@ section.band>.wrap{position:relative}
   <h2>Your year in weather</h2>
   <div id="yeartabs" role="tablist" aria-label="View"></div>
   <div id="yearx"></div>
+ </div>
+</section>
+
+<section class="band" id="seasonband" hidden>
+ <div class="wrap">
+  <h2>Season scorecard</h2>
+  <div id="season"></div>
+ </div>
+</section>
+
+<section class="band" id="streakband" hidden>
+ <div class="wrap">
+  <h2>Streaks and oddities</h2>
+  <div id="streaks"></div>
+ </div>
+</section>
+
+<section class="band" id="persband" hidden>
+ <div class="wrap">
+  <h2>Your climate personality</h2>
+  <div id="persona"></div>
  </div>
 </section>
 
@@ -2057,8 +2121,8 @@ const doyKey=dk=>Math.round((Date.parse(dk)-Date.UTC(+dk.slice(0,4),0,1))/864e5)
 const fmtDk=dk=>`${MSH[+dk.slice(5,7)-1]} ${+dk.slice(8)}${dk.slice(0,4)!==dateKey(Date.now()).slice(0,4)?', '+dk.slice(0,4):''}`;
 async function fetchYear(p){
  const end=ymd(new Date(Date.now()-2*864e5)),start=ymd(new Date(Date.now()-372*864e5));
- const r=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${start}&end_date=${end}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`),d=r.daily;
- return d.time.map((t,i)=>[t,d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_sum[i]]).filter(x=>x[1]!=null&&x[2]!=null);
+ const r=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${start}&end_date=${end}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,snowfall_sum&timezone=auto`),d=r.daily;
+ return d.time.map((t,i)=>[t,d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_sum[i],d.sunshine_duration?.[i]!=null?+(d.sunshine_duration[i]/3600).toFixed(1):null,d.snowfall_sum?.[i]??null]).filter(x=>x[1]!=null&&x[2]!=null);
 }
 async function fetchPast(p){
  const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=wind_speed_10m,wind_direction_10m,pressure_msl,temperature_2m,dew_point_2m&past_days=31&forecast_days=1&timeformat=unixtime`),h=r.hourly;
@@ -2345,6 +2409,131 @@ function renderAtmo(){
  if(jet.s>=120)lines.push(`Jet stream overhead: ${spd(jet.s)} at about ${alt(zs[jet.j])}.`);
  el.innerHTML=`<p class="whyh">${lines.join(' ')}</p><svg class="atsvg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Temperature, cloud and wind above you for the next 48 hours">${o}</svg>
   <p class="cap">A slice through the sky above you for the next 48 hours, from the ground to about ${ft?'41,000 ft':'12.5 km'} (airliner height). Colour is temperature, white is cloud, arrows point where the wind blows (yellow: over ${spd(150)}), dashes are the freezing level.</p>`;
+}
+
+/* ===== Pass H: how your weather compares ===== */
+// reference climates (rounded long-term averages): name, lat, lon, mean °C, seasonal swing °C, rain+snow mm, sunshine h, snowfall cm
+const CITIES=[['Seattle',47.61,-122.33,11.8,13.7,950,2170,15],['San Francisco',37.77,-122.42,14.6,7.6,600,3060,0],['Los Angeles',34.05,-118.24,18.6,9.7,365,3250,0],['Phoenix',33.45,-112.07,24,21.9,183,3870,0],['Denver',39.74,-104.99,10.6,24.1,370,3100,145],['Chicago',41.88,-87.63,10.5,28.2,990,2500,96],['New York',40.71,-74.01,13.2,24.4,1270,2530,75],['Miami',25.76,-80.19,25.5,8.8,1570,3150,0],['Anchorage',61.22,-149.9,2.9,23.9,420,2060,190],['Honolulu',21.31,-157.86,25.8,4.5,420,3040,0],['London',51.51,-.13,11.8,13.4,620,1630,10],['Paris',48.86,2.35,12.8,15.6,640,1660,10],['Rome',41.9,12.5,15.8,17,800,2470,1],['Reykjavik',64.15,-21.94,5,11.6,850,1330,120],['Moscow',55.76,37.62,6.4,25.9,710,1730,150],['Cairo',30.04,31.24,22.3,14.4,20,3450,0],['Dubai',25.2,55.27,28.2,16.6,80,3510,0],['Mumbai',19.08,72.88,27.6,5.9,2200,2600,0],['Singapore',1.35,103.82,27.6,1.9,2500,2020,0],['Tokyo',35.68,139.69,16.2,21.5,1600,1930,5],['Sydney',-33.87,151.21,18.4,10.5,1150,2640,0],['Cape Town',-33.92,18.42,17,9.3,520,3090,0],['Buenos Aires',-34.6,-58.38,18,13.8,1240,2520,0],['Mexico City',19.43,-99.13,16.8,4.9,820,2550,0]];
+const others=()=>CITIES.filter(c=>distKm(state.place,{lat:c[1],lon:c[2]})>60);
+function myClimate(){
+ const L=state.x.longclim,N=L?.nrm;if(!N||N.filter(Boolean).length<300)return null;
+ const dm=N.slice(0,365).map(n=>n?(n[0]+n[1])/2:null),sm=dm.map((_,k)=>{let s=0,c=0;for(let j=-15;j<=15;j++){const v=dm[(k+j+365)%365];if(v!=null){s+=v;c++}}return c?s/c:null}).filter(v=>v!=null);
+ const mean=dm.filter(v=>v!=null).reduce((a,b)=>a+b,0)/dm.filter(v=>v!=null).length;
+ return {mean,swing:Math.max(...sm)-Math.min(...sm),rain:N.slice(0,365).reduce((a,n)=>a+(n?.[2]??0),0),sun:N.slice(0,365).some(n=>n?.[3]!=null)?N.slice(0,365).reduce((a,n)=>a+(n?.[3]??0),0):null,snow:L.snow??0};
+}
+const TRAITS=[['Warmth',c=>clamp((c.mean+5)/35,0,1)],['Seasons',c=>clamp(c.swing/35,0,1)],['Rain',c=>clamp(Math.log10(Math.max(10,c.rain))/Math.log10(3000)*1.4-.4,0,1)],['Sunshine',c=>c.sun==null?.5:clamp((c.sun-1200)/2800,0,1)],['Snow',c=>clamp(Math.log1p(c.snow)/Math.log1p(250),0,1)]];
+const asC=c=>({name:c[0],mean:c[3],swing:c[4],rain:c[5],sun:c[6],snow:c[7]});
+function archetype(c){
+ if(c.rain<250&&c.mean>=18)return ['Desert sun-worshipper','Hot, dry and almost always sunny.'];
+ if(c.swing<6&&c.mean>=22)return ['Endless summer','Warm all year; the seasons barely change.'];
+ if(c.rain>=1800)return ['Lush and rainy','Plenty of rain keeps everything green.'];
+ if(c.snow>=100&&c.swing>=20)return ['Snow-globe four seasons','Hot summers swing to properly snowy winters.'];
+ if(c.swing>=22)return ['Four-season drama','Hot summers, cold winters and everything between.'];
+ if(c.sun!=null&&c.sun<1800)return ['Soft and grey','Mild, cloudy and gentle; sunshine is a treat.'];
+ if(c.swing<11&&c.mean>=12)return ['Mild and steady','Gentle seasons without extremes.'];
+ return ['Balanced temperate','A bit of everything, in moderation.'];
+}
+async function fetchTwins(){
+ const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${CITIES.map(c=>c[1]).join(',')}&longitude=${CITIES.map(c=>c[2]).join(',')}&current=temperature_2m,dew_point_2m,wind_speed_10m,cloud_cover,weather_code,is_day`);
+ return (Array.isArray(r)?r:[r]).map((x,k)=>({c:CITIES[k],cur:x.current}));
+}
+function typicalDay(){
+ const N=state.x.longclim?.nrm,D0=state.d.days[0];if(!N)return '';
+ const today=doyKey(D0.dk),hi=D0.hi,mx=N.slice(0,365).map(n=>n?.[0]);const peak=Math.max(...mx.filter(v=>v!=null)),low=Math.min(...mx.filter(v=>v!=null));
+ const part=k=>{const d=new Date(Date.UTC(2001,0,1+k)),day=d.getUTCDate();return `${day<=10?'early':day<=20?'mid':'late'} ${['January','February','March','April','May','June','July','August','September','October','November','December'][d.getUTCMonth()]}`};
+ if(hi>peak+1)return `Today\u2019s high of ${tf(hi)} beats even a typical peak-summer day here (${tf(peak)}).`;
+ if(hi<low-1)return `Today\u2019s high of ${tf(hi)} is colder than a typical midwinter day here (${tf(low)}).`;
+ const nt=N[today]?.[0];if(nt!=null&&Math.abs(hi-nt)<1.2)return `Today\u2019s high of ${tf(hi)} is right on cue: a typical ${part(today)} day here.`;
+ const c=[];mx.forEach((v,k)=>{if(v!=null&&Math.abs(v-hi)<.7)c.push(k)});if(!c.length)return '';
+ const groups=[];c.forEach(k=>{const g=groups.at(-1);if(g&&k-g.at(-1)<=10)g.push(k);else groups.push([k])});
+ const reps=groups.map(g=>g[Math.floor(g.length/2)]).sort((a,b)=>Math.min(Math.abs(a-today),365-Math.abs(a-today))-Math.min(Math.abs(b-today),365-Math.abs(b-today))).slice(0,2);
+ return `Today\u2019s high of ${tf(hi)} feels like a typical ${reps.map(part).join(' or ')} day here.`;
+}
+function renderPersona(){
+ const me=myClimate(),el=$('#persona');if(!me){$('#persband').hidden=true;return}$('#persband').hidden=false;
+ const O=others().map(asC),all=O.concat([{...me,name:'You'}]),[title,desc]=archetype(me);
+ const nv=c=>TRAITS.map(t=>t[1](c)),mv=nv(me),twins=O.map(c=>({c,d:Math.hypot(...nv(c).map((v,k)=>v-mv[k]))})).sort((a,b)=>a.d-b.d),tw=twins[0].c;
+ // radar
+ const S=260,cx=S/2,cy=S/2+6,R=92,pt=(v,k)=>{const a=-Math.PI/2+k*2*Math.PI/TRAITS.length;return [cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]};
+ let o='';[.25,.5,.75,1].forEach(f=>o+=`<polygon points="${TRAITS.map((_,k)=>pt(f,k).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`);
+ TRAITS.forEach((t,k)=>{const [x,y]=pt(1,k),[lx,ly]=pt(1.24,k);o+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/><text x="${lx}" y="${ly+4}" text-anchor="middle" class="m">${t[0]}</text>`});
+ o+=`<polygon points="${nv(tw).map((v,k)=>pt(Math.max(.04,v),k).join(',')).join(' ')}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ o+=`<polygon points="${mv.map((v,k)=>pt(Math.max(.04,v),k).join(',')).join(' ')}" fill="color-mix(in srgb,var(--acc) 28%,transparent)" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>`;
+ const rank=(k,fmt)=>{const v=all.map(c=>c[k]).filter(x=>x!=null),below=v.filter(x=>x<me[k]).length;return fmt(below,v.length-1)};
+ const rows=[['Sunshine',me.sun!=null?`${Math.round(me.sun/10)*10} h a year`:'--',me.sun!=null?rank('sun',(b,n)=>`Sunnier than ${b} of ${n} cities`):''],['Rain and snow',pr(me.rain),rank('rain',(b,n)=>`Wetter than ${b} of ${n}`)],['Seasonal swing',`${Math.round(dT(me.swing))}°`,rank('swing',(b,n)=>`Bigger seasons than ${b} of ${n}`)],['Snowfall',state.units==='us'?`${Math.round(me.snow/2.54)} in`:`${Math.round(me.snow)} cm`,rank('snow',(b,n)=>b?`Snowier than ${b} of ${n}`:'Among the least snowy')],['Average temperature',tf(me.mean),rank('mean',(b,n)=>`Warmer than ${b} of ${n}`)]];
+ const X=state.x.twins;let today='';
+ if(X?.length&&state.d){const h=state.d.hours[nowIdx()],mine={t:h.temp,d:h.dew??h.temp-5,w:h.wind??10,c:h.cloud??50,k:h.cat};
+  const sc=X.filter(x=>x.cur&&distKm(state.place,{lat:x.c[1],lon:x.c[2]})>60).map(x=>{const u=x.cur,k=cat(u.weather_code);return {x,k,s:Math.abs(u.temperature_2m-mine.t)+.7*Math.abs((u.dew_point_2m??u.temperature_2m)-mine.d)+.04*Math.abs(u.wind_speed_10m-mine.w)+.03*Math.abs(u.cloud_cover-mine.c)+(k===mine.k?0:2)}}).sort((a,b)=>a.s-b.s).slice(0,3);
+  if(sc.length)today=`<h3 class="h3">Your weather twins right now</h3><div class="twins">${sc.map(({x,k})=>`<div>${icon(k,!!x.cur.is_day)}<b>${esc(x.c[0])}</b><span>${tf(x.cur.temperature_2m)} · ${CATNAME[k].toLowerCase()}</span></div>`).join('')}</div>`}
+ const td=typicalDay();
+ $('#persona').innerHTML=`<div class="pers"><div><p class="ptitle">${title}</p><p class="whyh" style="margin:2px 0 12px">${desc} Your climate twin is <b>${esc(tw.name)}</b>${twins[1]?`, then ${esc(twins[1].c.name)} and ${esc(twins[2].c.name)}`:''}.</p>
+  <div class="ptr">${rows.map(([a,b,c])=>`<div><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div></div>
+  <div><svg viewBox="0 0 ${S} ${S+10}" class="radar" role="img" aria-label="Climate fingerprint compared with ${esc(tw.name)}">${o}</svg><div class="legend" style="justify-content:center"><span><i style="background:var(--acc)"></i>Here</span><span><i style="background:var(--mute)"></i>${esc(tw.name)}</span></div></div></div>
+  ${td?`<p class="tday">${esc(td)}</p>`:''}${today}
+  <p class="cap">Your figures come from 15 years of local data; city figures are rounded long-term averages for comparison.</p>`;
+}
+
+/* 14. records watch */
+function renderRecords(){
+ const D=state.d.days,el=$('#records'),rows=D.map(d=>({d,n:normFor(d.dk)})).filter(x=>x.n&&x.n.rh!=null&&x.n.rl!=null);
+ if(rows.length<3){$('#recband').hidden=true;return}$('#recband').hidden=false;
+ const dn=d=>d===D[0]?'Today':DAYN[ld(d.t).getUTCDay()];
+ const calls=rows.flatMap(({d,n})=>[{d,n,k:'hi',gap:n.rh-d.hi,txt:`${dn(d)}\u2019s high of ${tf(d.hi)} vs the ${n.rhy} record of ${tf(n.rh)}`},{d,n,k:'lo',gap:d.lo-n.rl,txt:`${dn(d)}\u2019s low of ${tf(d.lo)} vs the ${n.rly} record of ${tf(n.rl)}`}]).sort((a,b)=>a.gap-b.gap),best=calls[0];
+ let head=best.gap<=0?`Record ${best.k==='hi'?'high':'low'} possible: ${best.txt}.`:best.gap<=3?`Close call: ${best.txt}, just ${Math.round(dT(best.gap))}° short.`:`No records in reach this week. Closest: ${best.txt}, ${Math.round(dT(best.gap))}° short.`;
+ // records just set
+ const R=state.x.recent,set=[];if(R?.time)R.time.forEach((t,i)=>{if(t>=D[0].dk)return;const n=normFor(t);if(!n)return;const mx=R.temperature_2m_max[i],mn=R.temperature_2m_min[i];if(mx!=null&&n.rh!=null&&mx>n.rh)set.push(`${fmtDk(t)}: high of ${tf(mx)} beat the ${n.rhy} record (${tf(n.rh)})`);if(mn!=null&&n.rl!=null&&mn<n.rl)set.push(`${fmtDk(t)}: low of ${tf(mn)} beat the ${n.rly} record (${tf(n.rl)})`)});
+ el.innerHTML=`<p class="whyh">${esc(head)}</p>
+  <div class="recs">${rows.map(({d,n})=>{const a=n.rl,b=n.rh,P=v=>clamp((v-a)/(b-a)*100,0,100).toFixed(1),near=n.rh-d.hi<=2||d.lo-n.rl<=2;return `<div class="${near?'near':''}"><span>${d===D[0]?'Today':dn(d).slice(0,3)}</span><small class="rl">${tf(a)}<br><em>${n.rly}</em></small><div class="rbar"><i class="nb" style="left:${P(n.nl)}%;right:${100-P(n.nh)}%"></i><i class="fc" style="left:${P(d.lo)}%;right:${100-P(d.hi)}%;--tg:${tgrad(d.lo,d.hi)}"></i></div><small class="rh">${tf(b)}<br><em>${n.rhy}</em></small></div>`}).join('')}</div>
+  <div class="legend" style="margin-top:8px"><span><i style="background:var(--line)"></i>Normal range</span><span><i style="background:linear-gradient(90deg,#5aa2ff,#ff8a3d)"></i>Forecast low to high</span><span>Ends: record low and high since ${rows[0].n.since}</span></div>
+  ${set.length?`<p class="cap"><b>Records set this past week:</b> ${esc(set.join('; '))}.</p>`:''}`;
+}
+
+/* 15. streaks and oddities */
+function renderStreaks(){
+ const Y=yearData(),el=$('#streaks');if(!Y||Y.length<60){$('#streakband').hidden=true;return}$('#streakband').hidden=false;
+ const C=[],last=Y.at(-1),lastP=[...Y].reverse().find(r=>r[3]!=null)||last,ago=dk=>Math.round((Date.parse(dateKey(Date.now()))-Date.parse(dk))/864e5);
+ // wet or dry streak
+ let k=Y.lastIndexOf(lastP),wet=(lastP[3]??0)>=1,n=0;while(k>=0&&Y[k][3]!=null&&(Y[k][3]>=1)===wet){n++;k--}
+ let longest=0,cur=0,end=null;Y.forEach(r=>{if((r[3]??0)<1&&r[3]!=null){cur++;if(cur>longest){longest=cur;end=r[0]}}else cur=0});
+ C.push([wet?'Wet streak':'Dry streak',`${n} day${n===1?'':'s'}`,wet?`Rain or snow every day since ${fmtDk(Y[k+1][0])}.`:`Longest dry spell this year: ${longest} days, to ${fmtDk(end)}.`,wet?'var(--rain)':'#e0a100']);
+ // frost
+ const fr=Y.filter(r=>r[2]<=0);
+ if(!fr.length)C.push(['Frost','None','Not a single freezing night in the past year.','#5aa2ff']);
+ else if(last[2]<=0){let m=0;for(let j=Y.length-1;j>=0&&Y[j][2]<=0;j--)m++;C.push(['Freezing streak',`${m} night${m===1?'':'s'}`,`In a row at or below ${tf(0)}. ${fr.length} freezing nights in the past year.`,'#5aa2ff'])}
+ else C.push(['Since the last frost',`${ago(fr.at(-1)[0])} days`,`Last freezing night ${fmtDk(fr.at(-1)[0])}; ${fr.length} in the past year.`,'#5aa2ff']);
+ // above/below normal streak
+ if(state.x.longclim?.nrm){let m=0,s=null;for(let j=Y.length-1;j>=0;j--){const nn=nrmAt(Y[j][0]);if(!nn)break;const a=Y[j][1]-nn[0],sg=a>=0;if(s===null)s=sg;if(sg!==s)break;m++}
+  C.push([s?'Warm run':'Cold run',`${m} day${m===1?'':'s'}`,`In a row with ${s?'above':'below'}-normal highs.`,s?'var(--acc)':'var(--highc)'])
+  const l30=Y.slice(-30),p30=l30.reduce((a,r)=>a+(r[3]??0),0),n30=l30.reduce((a,r)=>a+(nrmAt(r[0])?.[2]??0),0);
+  if(n30>2)C.push(['Last 30 days',`${Math.round(p30/n30*100)}%`,`of normal rain and snow (${pr(p30)} vs ${pr(n30)}).`,'var(--rain)'])}
+ // biggest day-to-day swing
+ let sw=[0,0];for(let j=1;j<Y.length;j++){const d=Y[j][1]-Y[j-1][1];if(Math.abs(d)>Math.abs(sw[0]))sw=[d,j]}
+ if(sw[1])C.push(['Wildest day-to-day swing',`${Math.round(Math.abs(dT(sw[0])))}°`,`High went from ${tf(Y[sw[1]-1][1])} to ${tf(Y[sw[1]][1])} on ${fmtDk(Y[sw[1]][0])}.`,'#c84fd6']);
+ // hottest high in the last 30 days compared with normal
+ const l30=Y.slice(-30),w=l30.reduce((a,r)=>{const nn=nrmAt(r[0]);const an=nn?r[1]-nn[0]:0;return an>a[0]?[an,r]:a},[-99,null]);
+ if(w[1]&&w[0]>=3)C.push(['Oddest day lately',`+${Math.round(dT(w[0]))}°`,`${fmtDk(w[1][0])} hit ${tf(w[1][1])}, well above its normal high.`,'#ef7a2e']);
+ el.innerHTML=`<div class="odd">${C.slice(0,6).map(([a,b,c,col])=>`<div style="--c:${col}"><span>${a}</span><b>${b}</b><small>${esc(c)}</small></div>`).join('')}</div>`;
+}
+
+/* 16. season scorecard */
+function renderSeason(){
+ const Y=yearData(),N=state.x.longclim?.nrm,el=$('#season');if(!Y||!N){$('#seasonband').hidden=true;return}
+ const south=state.place.lat<0,names=south?['Summer','Autumn','Winter','Spring']:['Winter','Spring','Summer','Autumn'];
+ const now=ld(Date.now()),m=now.getUTCMonth(),si=Math.floor(((m+1)%12)/3),startOf=(y,s)=>{const sm=[11,2,5,8][s];return Date.UTC(sm===11&&m<2?y-1:y,sm,1)};
+ let s=si,a=startOf(now.getUTCFullYear(),si),b=Date.parse(dateKey(Date.now())),label=`${names[s]} so far`;
+ if((b-a)/864e5<7){s=(si+3)%4;b=a;const pm=[11,2,5,8][s],py=pm===11&&m<3?now.getUTCFullYear()-1:pm>m?now.getUTCFullYear()-1:now.getUTCFullYear();a=Date.UTC(py,pm,1);label=`Last ${names[s].toLowerCase()} (final)`}
+ const rows=Y.filter(r=>{const t=Date.parse(r[0]);return t>=a&&t<b});if(rows.length<5){$('#seasonband').hidden=true;return}$('#seasonband').hidden=false;
+ const nn=rows.map(r=>nrmAt(r[0])).filter(Boolean),avg=f=>rows.reduce((x,r)=>x+f(r),0)/rows.length;
+ const hi=avg(r=>r[1]),nhi=nn.reduce((x,n)=>x+n[0],0)/nn.length,lo=avg(r=>r[2]),nlo=nn.reduce((x,n)=>x+n[1],0)/nn.length;
+ const rain=rows.reduce((x,r)=>x+(r[3]??0),0),nrain=nn.reduce((x,n)=>x+n[2],0),sunR=rows.filter(r=>r[4]!=null),sun=sunR.reduce((x,r)=>x+r[4],0),nsun=sunR.reduce((x,r)=>x+(nrmAt(r[0])?.[3]??0),0),snow=rows.reduce((x,r)=>x+(r[5]??0),0);
+ const warmD=rows.filter(r=>{const n=nrmAt(r[0]);return n&&r[1]>n[0]}).length;
+ const met=[['Highs',hi-nhi,`${tf(hi)} on average vs ${tf(nhi)} normal`,'deg'],['Lows',lo-nlo,`${tf(lo)} vs ${tf(nlo)} normal`,'deg'],['Rain and snow',nrain>1?rain/nrain*100-100:null,`${pr(rain)} vs ${pr(nrain)} normal`,'pct'],['Sunshine',sunR.length>=rows.length*.8&&nsun>5?sun/nsun*100-100:null,`${Math.round(sun)} h vs ${Math.round(nsun)} h normal`,'pct']].filter(x=>x[1]!=null);
+ const bar=(v,u,n)=>{const span=u==='deg'?6:60,p=clamp(v/span,-1,1)*50,c=u==='deg'?'':`;background:${n==='Sunshine'?'#e0a100':'var(--rain)'}`;return `<div class="sbar2"><i class="mid"></i><i class="fill ${v>=0?'pos':'neg'}" style="${v>=0?`left:50%;width:${p}%`:`right:50%;width:${-p}%`}${c}"></i></div>`};
+ const words=[];const dh=hi-nhi;words.push(Math.abs(dh)<.7?'near-normal temperatures':dh>0?'warmer than normal':'colder than normal');if(nrain>1){const r=rain/nrain;words.push(r<.75?'drier':r>1.25?'wetter':'about normal rainfall')}
+ if(met.find(x=>x[0]==='Sunshine')){const r=sun/nsun;if(r>1.15)words.push('sunnier');else if(r<.85)words.push('greyer')}
+ el.innerHTML=`<p class="whyh">${label}: ${words.join(', ')}. ${rows.length} days in, ${Math.round(warmD/rows.length*100)}% had above-normal highs${snow>=1?`; ${state.units==='us'?(snow/2.54).toFixed(1)+' in':Math.round(snow)+' cm'} of snow`:''}.</p>
+  <div class="scard">${met.map(([n,v,d,u])=>`<div><span>${n}</span><b class="${u==='deg'?(v>=0?'up':'dn'):''}" style="${u==='deg'?'':`color:${n==='Sunshine'?'#d99a00':'var(--rain)'}`}">${u==='deg'?`${v>=0?'+':'\u2212'}${Math.abs(dT(v)).toFixed(1)}°`:`${v>=0?'+':'\u2212'}${Math.abs(Math.round(v))}%`}</b>${bar(v,u,n)}<small>${d}</small></div>`).join('')}</div>
+  <p class="cap">Meteorological seasons start on the first of ${south?'December, March, June and September':'March, June, September and December'}. Normals are the 15-year local average for the same dates.</p>`;
 }
 
 /* fade sections in as they scroll into view */
@@ -3283,10 +3472,10 @@ function startFlow(){
 const flowIO=new IntersectionObserver(es=>{flow.vis=es[0].isIntersecting});flowIO.observe($('#flow'));
 
 state.x={};
-try{Object.keys(localStorage).filter(k=>k.startsWith('wx-lclim-')).forEach(k=>localStorage.removeItem(k))}catch{}
+try{Object.keys(localStorage).filter(k=>(k.startsWith('wx-lclim-')||k.startsWith('wx-year-'))).forEach(k=>localStorage.removeItem(k))}catch{}
 async function loadExtras(p){
  const key=p.lat+','+p.lon;
- const [e,nc,al,sc,dr,cl,gl,aqf,mr,lc,gd,rc,yr,ps,at]=await Promise.allSettled([
+ const [e,nc,al,sc,dr,cl,gl,aqf,mr,lc,gd,rc,yr,ps,at,tw]=await Promise.allSettled([
   cached('ens'+key,55*60e3,()=>fetchEns(p)),
   fetchNowcast(p),
   fetchAlerts(p),
@@ -3299,12 +3488,13 @@ async function loadExtras(p){
   lsCached('wx-lclim2-'+placeKey(p),60*864e5,()=>fetchLongClim(p)),
   lsCached('wx-garden-'+placeKey(p),6*36e5,()=>fetchGarden(p)),
   cached('recent'+key,3*36e5,()=>fetchRecent(p)),
-  lsCached('wx-year-'+placeKey(p),12*36e5,()=>fetchYear(p)),
+  lsCached('wx-year2-'+placeKey(p),12*36e5,()=>fetchYear(p)),
   cached('past'+key,3*36e5,()=>fetchPast(p)),
-  cached('atmo'+key,55*60e3,()=>fetchAtmo(p))
+  cached('atmo'+key,55*60e3,()=>fetchAtmo(p)),
+  cached('twins',30*60e3,fetchTwins)
  ]);
  if(state.place!==p||!state.d)return;
- state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[],scores:sc.value||null,drift:dr.value||null,ens:e.value||null,clim:cl.value||null,glow:gl.value||null,aqf:aqf.value||null,marine:mr.value||null,longclim:lc.value||null,garden:gd.value||null,recent:rc.value||null,year:yr.value||null,past:ps.value||null,atmo:at.value||null};
+ state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[],scores:sc.value||null,drift:dr.value||null,ens:e.value||null,clim:cl.value||null,glow:gl.value||null,aqf:aqf.value||null,marine:mr.value||null,longclim:lc.value||null,garden:gd.value||null,recent:rc.value||null,year:yr.value||null,past:ps.value||null,atmo:at.value||null,twins:tw.value||null};
  // rebuild with locally tuned weights
  applyLocalWeights(state.x.scores);
  const d=build(...state.d.raw);d.raw=state.d.raw;d.grid=state.d.grid;d.at=state.d.at;state.d=d;
@@ -3380,7 +3570,7 @@ function renderCompare(){
 }
 
 const vt=(fn,on)=>on&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(fn):fn();
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();renderShould();renderPlanForm();renderPlan();renderReport();renderCommute();renderAir();renderCoast();renderGarden();renderSnow();renderPlanets();renderHistory();renderDew();renderWhy();renderClouds();renderScales();renderConf();renderStripes();renderYear();renderRose();$('#comfort').innerHTML=comfortHTML();renderBaro();renderSkyline();renderDaylight();renderAtmo();renderScrub();applyFx();renderGlance();if(state.sprung!==placeKey(state.place)){state.sprung=placeKey(state.place);$('#tiles').classList.remove('spring');void $('#tiles').offsetWidth;$('#tiles').classList.add('spring')}syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();renderShould();renderPlanForm();renderPlan();renderReport();renderCommute();renderAir();renderCoast();renderGarden();renderSnow();renderPlanets();renderHistory();renderDew();renderWhy();renderClouds();renderScales();renderConf();renderStripes();renderYear();renderRose();$('#comfort').innerHTML=comfortHTML();renderBaro();renderSkyline();renderDaylight();renderAtmo();renderPersona();renderRecords();renderStreaks();renderSeason();renderScrub();applyFx();renderGlance();if(state.sprung!==placeKey(state.place)){state.sprung=placeKey(state.place);$('#tiles').classList.remove('spring');void $('#tiles').offsetWidth;$('#tiles').classList.add('spring')}syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
