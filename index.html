@@ -67,6 +67,26 @@ button{cursor:pointer}
 #details b{font:500 26px/1.2 Outfit,sans-serif}
 #details small{color:var(--mute);font-size:13px}
 
+/* alerts, nowcast, hazards */
+#alerts:empty{display:none}
+#alerts{display:grid;gap:8px;margin-bottom:18px}
+#alerts details{background:rgba(0,0,0,.28);border-radius:14px;padding:12px 16px;border-left:6px solid var(--sev)}
+#alerts summary{cursor:pointer;font-weight:600;min-height:28px}
+#alerts summary small{display:block;font-weight:400;opacity:.9}
+#alerts .txt{white-space:pre-line;font-size:15px;margin-top:10px;max-height:340px;overflow:auto}
+#nowcast:empty{display:none}
+#nowcast{margin-top:10px;max-width:440px}
+#nowcast .bars{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:6px}
+#nowcast .bars i{flex:1;background:rgba(255,255,255,.85);border-radius:3px 3px 0 0;min-height:2px}
+#nowcast .ax{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-top:3px}
+#nowcast .nc{font-size:13px;opacity:.85;margin:4px 0 0}
+#hazards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 32px}
+#hazards li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
+#hazards li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sev);margin-top:6px}
+#hazards b{display:block;font:500 18px/1.3 Outfit,sans-serif}
+#hazards span{color:var(--mute)}
+#hazband{border-bottom:1px solid var(--line)}
+
 /* feel */
 .h3{font:500 20px/1.2 Outfit,sans-serif;margin:32px 0 14px}
 #feelNow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 40px;align-items:start}
@@ -233,6 +253,7 @@ footer a{color:inherit}
    <button id="locate" class="pill">Use my location</button>
    <button id="units" class="pill" aria-label="Switch units">°F</button>
   </div>
+  <div id="alerts"></div>
   <div id="heroGrid">
    <div>
     <p id="place">Loading…</p>
@@ -240,6 +261,7 @@ footer a{color:inherit}
     <p id="cond">Gathering forecasts from 7 weather models</p>
     <p id="hilo"></p>
     <p id="outlook"></p>
+    <div id="nowcast"></div>
     <div id="agree"></div>
     <div id="status"></div>
     <div id="err"></div>
@@ -248,6 +270,13 @@ footer a{color:inherit}
   </div>
  </div>
 </header>
+
+<section class="band" id="hazband" hidden>
+ <div class="wrap">
+  <h2>Heads up</h2>
+  <ul id="hazards"></ul>
+ </div>
+</section>
 
 <section class="band" id="feel">
  <div class="wrap">
@@ -290,7 +319,7 @@ footer a{color:inherit}
 <section class="band">
  <div class="wrap">
   <h2>Next 72 hours</h2>
-  <p class="sub">Consensus temperature (orange, with the shaded range across models) and dew point (green) use the left scale. Humidity (purple dashes) and chance of precipitation (blue bars) use the right scale. Hover or tap for detail.</p>
+  <p class="sub" id="chartnote">Consensus temperature (orange) and dew point (green) use the left scale. Humidity (purple dashes) and chance of precipitation (blue bars) use the right scale. Hover or tap for detail.</p>
   <div id="readout"></div>
   <svg id="chart" role="img" aria-label="Hourly temperature, dew point, humidity and precipitation chance chart"></svg>
  </div>
@@ -299,7 +328,7 @@ footer a{color:inherit}
 <section class="band" style="background:var(--soft)">
  <div class="wrap">
   <h2>7-day outlook</h2>
-  <p class="sub">The coloured bar is the consensus low to high. The faint halo shows how far individual models stray. Tap a day for the full detail, with ranges from the most accurate sources. The model comparison below follows the day you pick.</p>
+  <p class="sub">The coloured bar is the consensus low to high. The faint halo shows the likely range from more than 80 ensemble runs. Tap a day for the full detail, with ranges from the most accurate sources. The model comparison below follows the day you pick.</p>
   <ul id="days"></ul>
  </div>
 </section>
@@ -419,12 +448,14 @@ async function fetchGrid(p){
  const g={pts,lat:p.lat,time:arr[0].hourly.time.map(t=>t*1000),P:arr.map(o=>o.hourly.pressure_msl)};
  gridCache={key,at:Date.now(),g};return g;
 }
+const MEMO={};
+async function cached(key,ttl,fn){const m=MEMO[key];if(m&&Date.now()-m.at<ttl)return m.v;const v=await fn();MEMO[key]={at:Date.now(),v};return v}
 async function fetchAll(p){
  const H='temperature_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,dew_point_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high';
  const base=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
  const [a,b,g,c,n]=await Promise.allSettled([
   getJSON(`https://api.open-meteo.com/v1/forecast?${base}&hourly=${H}&models=${MODELS.map(m=>m.id).join(',')}&forecast_days=8`),
-  getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=is_day,wind_direction_10m,pressure_msl,visibility,dew_point_2m&hourly=wind_direction_10m,wind_speed_10m&daily=sunrise,sunset,uv_index_max&forecast_days=8`),
+  getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=is_day,wind_direction_10m,pressure_msl,visibility,dew_point_2m&hourly=wind_direction_10m,wind_speed_10m,snowfall,cape,soil_temperature_0cm,visibility&daily=sunrise,sunset,uv_index_max&forecast_days=8`),
   fetchGrid(p),
   getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat}&longitude=${p.lon}&current=us_aqi,pm2_5`),
   nws(p)
@@ -484,6 +515,7 @@ function build(a,b,c,n){
  }).filter(d=>d.per.length);
 
  const bh=b?.hourly,wh=bh?bh.time.map((s,i)=>({t:ep(s),dir:bh.wind_direction_10m[i],spd:bh.wind_speed_10m[i]})):[];
+ if(bh){const ix=new Map(bh.time.map((s,i)=>[ep(s),i]));hours.forEach(h=>{const i=ix.get(h.t);if(i==null)return;h.snow=bh.snowfall?.[i]??null;h.cape=bh.cape?.[i]??null;h.tsurf=bh.soil_temperature_0cm?.[i]??null;h.vis=bh.visibility?.[i]??null})}
  return {hours,days,avail,wh,hasNws:!!(n&&n.length),cur:b?.current,aq:c?.current,at:Date.now()};
 }
 
@@ -516,7 +548,7 @@ function renderHero(){
  $('#hilo').textContent=`High ${tf(D[0].hi)} · Low ${tf(D[0].lo)} · Feels like ${tf(app)}`;
  $('#outlook').textContent=outlook(H,i);
  const n=avail.length+(hasNws?1:0),[,cw]=conf(D[0].sd);
- $('#agree').innerHTML=`${dots(conf(D[0].sd)[0])}<span>${n} sources · ${esc(cw.toLowerCase())} agreement today, highs within ±${Math.max(.5,dT(D[0].sd)).toFixed(1)}°</span>`;
+ $('#agree').innerHTML=`${dots(conf(D[0].sd)[0])}<span>${n} sources${state.d.ens?` + ${state.d.ens.n} ensemble runs`:''} · ${esc(cw.toLowerCase())} agreement today, highs within ±${Math.max(.5,dT(D[0].sd)).toFixed(1)}°</span>`;
  $('#art').innerHTML=icon(a.cat,day);
  $('#status').textContent=`Updated ${hm(state.d.at)} local time · ${new Date(state.d.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} on your clock`;
 }
@@ -540,11 +572,14 @@ function drawChart(){
  if(!state.d)return;
  const i0=nowIdx(),H=state.d.hours.slice(i0,i0+SPAN),W=chart.clientWidth,Ht=330,pl=40,pr2=44,top=14,pb=290;
  if(!W||H.length<2)return;
- const vals=H.flatMap(h=>[h.lo,h.hi,h.dew]).filter(v=>v!=null).map(T),mn=Math.floor(Math.min(...vals))-2,mx=Math.ceil(Math.max(...vals))+2;
+ const vals=H.flatMap(h=>[h.lo,h.hi,h.dew,h.e10,h.e90]).filter(v=>v!=null).map(T),mn=Math.floor(Math.min(...vals))-2,mx=Math.ceil(Math.max(...vals))+2;
  const x=i=>pl+i*(W-pl-pr2)/(H.length-1),y=v=>top+(mx-T(v))*(pb-top)/(mx-mn),yv=v=>top+(mx-v)*(pb-top)/(mx-mn),yp=pc=>pb-pc/100*(pb-top);
  const step=(mx-mn)>40?10:5,ticks=[];for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step)ticks.push(v);
  const line=(f,sc=y)=>H.map((h,i)=>{const v=f(h);return v==null?'':`${i&&f(H[i-1])!=null?'L':'M'}${x(i).toFixed(1)} ${sc(v).toFixed(1)}`}).join('');
- const band=`M${H.map((h,i)=>`${x(i).toFixed(1)} ${y(h.hi).toFixed(1)}`).join('L')}L${H.map((h,i)=>`${x(i).toFixed(1)} ${y(h.lo).toFixed(1)}`).reverse().join('L')}Z`;
+ const hasE=H.filter(h=>h.e10!=null).length>H.length*.8,lo1=h=>hasE?h.e10??h.lo:h.lo,hi1=h=>hasE?h.e90??h.hi:h.hi;
+ const band=`M${H.map((h,i)=>`${x(i).toFixed(1)} ${y(hi1(h)).toFixed(1)}`).join('L')}L${H.map((h,i)=>`${x(i).toFixed(1)} ${y(lo1(h)).toFixed(1)}`).reverse().join('L')}Z`;
+ const band2=hasE?`M${H.map((h,i)=>`${x(i).toFixed(1)} ${y(h.e75??h.temp).toFixed(1)}`).join('L')}L${H.map((h,i)=>`${x(i).toFixed(1)} ${y(h.e25??h.temp).toFixed(1)}`).reverse().join('L')}Z`:'';
+ $('#chartnote').textContent=`Consensus temperature (orange) and dew point (green) use the left scale. ${hasE?`The light orange fan holds 80% of ${state.d.ens.n} ensemble runs and the darker band the middle half, so the true temperature should usually fall inside it.`:'The shaded band is the range across models.'} Humidity (purple dashes) and chance of precipitation (blue bars) use the right scale. Hover or tap for detail.`;
  const bw=Math.max(1.5,(W-pl-pr2)/H.length-1.5);
  const bars=H.map((h,i)=>h.pop?`<rect x="${(x(i)-bw/2).toFixed(1)}" y="${yp(h.pop).toFixed(1)}" width="${bw.toFixed(1)}" height="${(pb-yp(h.pop)).toFixed(1)}" fill="var(--rain)" opacity=".26"/>`:'').join('');
  const every=W<560?12:6;
@@ -558,12 +593,12 @@ function drawChart(){
  const ltxt=labs.map(([t,c,yy])=>`<text x="${W-pr2-6}" y="${Math.min(pb-4,yy).toFixed(1)}" text-anchor="end" style="fill:${c};font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${t}</text>`).join('');
  const cursor=hv!=null&&H[hv]?`<line x1="${x(hv)}" x2="${x(hv)}" y1="${top}" y2="${pb}" stroke="var(--ink)" stroke-width="1"/><circle cx="${x(hv)}" cy="${y(H[hv].temp)}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>${H[hv].dew!=null?`<circle cx="${x(hv)}" cy="${y(H[hv].dew)}" r="4.5" fill="var(--dew)" stroke="var(--bg)" stroke-width="2"/>`:''}${H[hv].rh!=null?`<circle cx="${x(hv)}" cy="${yp(H[hv].rh)}" r="4.5" fill="var(--hum)" stroke="var(--bg)" stroke-width="2"/>`:''}`:'';
  chart.setAttribute('viewBox',`0 0 ${W} ${Ht}`);
- chart.innerHTML=`${yl}${yr}${xl}${bars}<path d="${band}" fill="var(--acc)" opacity=".13"/>
+ chart.innerHTML=`${yl}${yr}${xl}${bars}<path d="${band}" fill="var(--acc)" opacity=".13"/>${band2?`<path d="${band2}" fill="var(--acc)" opacity=".18"/>`:''}
  <path d="${line(h=>h.rh,yp)}" fill="none" stroke="var(--hum)" stroke-width="2" stroke-dasharray="6 4"/>
  <path d="${line(h=>h.dew)}" fill="none" stroke="var(--dew)" stroke-width="2.5" stroke-linejoin="round"/>
  <path d="${line(h=>h.temp)}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${ltxt}${cursor}`;
  const h=H[hv??0];
- $('#readout').innerHTML=`<span>${hv==null?'Now':esc(DOW[ld(h.t).getUTCDay()]+' '+hh(h.t))}</span><span><span class="k" style="color:var(--acc)">${esc(tf(h.temp))}</span> temperature</span><span><span class="k" style="color:var(--dew)">${esc(tf(h.dew))}</span> dew point</span><span><span class="k" style="color:var(--hum)">${h.rh==null?'--':Math.round(h.rh)}%</span> humidity</span><span><span class="k" style="color:var(--rain)">${h.pop==null?'--':Math.round(h.pop)}%</span> chance of precipitation</span><span>${esc(CATNAME[h.cat])} · wind ${esc(spd(h.wind))}</span>`;
+ $('#readout').innerHTML=`<span>${hv==null?'Now':esc(DOW[ld(h.t).getUTCDay()]+' '+hh(h.t))}</span><span><span class="k" style="color:var(--acc)">${esc(tf(h.temp))}</span> temperature</span><span><span class="k" style="color:var(--dew)">${esc(tf(h.dew))}</span> dew point</span><span><span class="k" style="color:var(--hum)">${h.rh==null?'--':Math.round(h.rh)}%</span> humidity</span><span><span class="k" style="color:var(--rain)">${h.pop==null?'--':Math.round(h.pop)}%</span> chance of precipitation</span><span>${esc(CATNAME[h.cat])} · wind ${esc(spd(h.wind))}</span>${h.e10!=null?`<span>80% range ${esc(tf(h.e10))} to ${esc(tf(h.e90))}</span>`:''}`;
 }
 const chartRO=new ResizeObserver(drawChart);chartRO.observe(chart);
 const pick=e=>{const i0=nowIdx(),n=Math.min(SPAN,state.d.hours.length-i0),r=chart.getBoundingClientRect(),sx=r.width/chart.clientWidth;const i=Math.round((e.clientX-r.left-40*sx)/(r.width-84*sx)*(n-1));state.hover=Math.max(0,Math.min(n-1,i));drawChart()};
@@ -605,18 +640,19 @@ function dayMore(d){
   ['UV index',d.sun?.uv==null?'--':Math.round(d.sun.uv),d.sun?.uv>=6?'High, so protect your skin':d.sun?.uv>=3?'Moderate':'Low'],
   ['Daylight',d.sun?dur((d.sun.set-d.sun.rise)/36e5):'--',d.sun?`Sunrise ${hm(d.sun.rise)} · sunset ${hm(d.sun.set)}`:''],
   (()=>{const m=moonDay(d.dk);return ['Moon',`${phaseName(m.phase)}, ${Math.round(m.frac*100)}% lit`,`Rises ${m.rise?hm(m.rise):'—'} · sets ${m.set?hm(m.set):'—'} · tonight: ${moonVerdict(moonHours(Date.parse(d.dk+'T12:00Z')-OFF,Date.parse(d.dk+'T12:00Z')-OFF+864e5),m.frac,true).toLowerCase()}`]})(),
+  ...(d.ens?[['Ensemble',`${d.ens.n} runs`,`80% give a high of ${tf(d.ens.hi10)} to ${tf(d.ens.hi90)} and a low of ${tf(d.ens.lo10)} to ${tf(d.ens.lo90)}${d.ens.pop!=null?`; ${Math.round(d.ens.pop)}% bring at least ${state.units==='us'?'0.04 in':'1 mm'} of precipitation`:''}`]]:[]),
   ['Confidence',cw,`Sources agree on the high within ±${Math.max(.5,dT(d.sd||0)).toFixed(1)}°`]
  ];
  const sum=`${CATNAME[d.cat]}. ${feelWords(agg(hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}).length?hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}):hs,d.sun?.uv))}`;
  return `<div class="more" id="more${d.dk}"><p class="sum">${esc(sum)}</p>${items.map(([k,v,sub])=>`<div><span>${k}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`).join('')}<p class="src">Ranges use the ${top.length} most accurate sources available for this day: ${esc(top.map(x=>x.m.name).join(', '))}.</p></div>`;
 }
 function renderDays(){
- const D=state.d.days,lo=Math.min(...D.map(d=>d.minLo)),hi=Math.max(...D.map(d=>d.maxHi)),p=v=>((v-lo)/(hi-lo||1)*100).toFixed(1);
+ const D=state.d.days,sLo=d=>d.ens?Math.min(d.ens.lo10,d.lo):d.minLo,sHi=d=>d.ens?Math.max(d.ens.hi90,d.hi):d.maxHi,lo=Math.min(...D.map(sLo)),hi=Math.max(...D.map(sHi)),p=v=>((v-lo)/(hi-lo||1)*100).toFixed(1);
  $('#days').innerHTML=D.map((d,i)=>{const [n,w]=conf(d.sd),op=state.open.has(d.dk);return `<li><button data-i="${i}" aria-pressed="${i===state.sel}" aria-expanded="${op}" aria-controls="more${d.dk}">
   <span class="d">${i?DOW[ld(d.t).getUTCDay()]:'Today'}${moonSVG(moonDay(d.dk).noon,state.place.lat,'mi',20)}</span>${icon(d.cat,true)}
   <span class="p">${d.pop!=null&&d.pop>=10?Math.round(d.pop)+'%':''}</span>
   <span class="lo num">${tf(d.lo)}</span>
-  <span class="track"><i class="sp" style="left:${p(d.minLo)}%;right:${100-p(d.maxHi)}%"></i><i class="cn" style="left:${p(d.lo)}%;right:${100-p(d.hi)}%"></i></span>
+  <span class="track"><i class="sp" style="left:${p(sLo(d))}%;right:${100-p(sHi(d))}%"></i><i class="cn" style="left:${p(d.lo)}%;right:${100-p(d.hi)}%"></i></span>
   <span class="hi num">${tf(d.hi)}</span>
   <span class="conf">${dots(n)}${w}</span><svg class="chev" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>${op?dayMore(d):''}</li>`}).join('');
 }
@@ -1058,12 +1094,127 @@ $('#rplay').addEventListener('click',()=>playRadar(!radar.timer));
 $('#rslider').addEventListener('input',e=>{playRadar(false);showFrame(+e.target.value)});
 setInterval(()=>{if(radar.map)loadFrames()},10*60*1000);
 
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderFeel();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();drawChart()}
+/* ===================== EXTRAS: loaded after the main forecast ===================== */
+const inUS=p=>!(p.lat<17||p.lat>72||p.lon>-64||p.lon<-180);
+const q=(a,f)=>{if(!a.length)return null;const i=(a.length-1)*f,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)};
+
+/* 1. Ensembles: every member of ECMWF ENS, GFS ensemble and ICON EPS */
+const ENS=[['ecmwf_ifs025','ECMWF ensemble'],['gfs025','GFS ensemble'],['icon_seamless','ICON ensemble']];
+async function fetchEns(p){
+ const rs=await Promise.allSettled(ENS.map(([id])=>getJSON(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${p.lat}&longitude=${p.lon}&hourly=temperature_2m,precipitation&models=${id}&forecast_days=8&timeformat=unixtime`)));
+ const members=[],used=[];
+ rs.forEach((r,k)=>{if(r.status!=='fulfilled')return;const h=r.value.hourly,tk=Object.keys(h).filter(x=>x.startsWith('temperature_2m'));if(!tk.length)return;
+  used.push([ENS[k][1],tk.length]);
+  tk.forEach(key=>members.push({time:h.time.map(t=>t*1000),T:h[key],P:h[key.replace('temperature_2m','precipitation')]||[]}))});
+ return members.length?{members,used,n:members.length}:null;
+}
+function applyEns(d,e){
+ const byT=new Map();
+ e.members.forEach(m=>m.time.forEach((t,i)=>{const o=byT.get(t)||{T:[],P:[]};if(m.T[i]!=null)o.T.push(m.T[i]);if(m.P[i]!=null)o.P.push(m.P[i]);byT.set(t,o)}));
+ d.hours.forEach(h=>{const o=byT.get(h.t);if(h.pop0===undefined)h.pop0=h.pop;if(!o)return;
+  if(o.T.length>=10){const a=o.T.sort((x,y)=>x-y);h.e10=q(a,.1);h.e25=q(a,.25);h.e75=q(a,.75);h.e90=q(a,.9)}
+  if(o.P.length>=10){h.epop=o.P.filter(v=>v>=.1).length/o.P.length*100;h.pop=h.nw?.pop!=null?(h.epop+h.nw.pop)/2:h.epop}});
+ d.days.forEach(day=>{
+  const his=[],los=[],wet=[];
+  e.members.forEach(m=>{const ts=[],ps=[];m.time.forEach((t,i)=>{if(dateKey(t)!==day.dk)return;if(m.T[i]!=null)ts.push(m.T[i]);if(m.P[i]!=null)ps.push(m.P[i])});
+   if(ts.length>=6){his.push(Math.max(...ts));los.push(Math.min(...ts))}if(ps.length>=6)wet.push(ps.reduce((a,b)=>a+b,0))});
+  if(his.length<10)return;
+  his.sort((a,b)=>a-b);los.sort((a,b)=>a-b);
+  if(day.pop0===undefined)day.pop0=day.pop;
+  const ep=wet.length?wet.filter(v=>v>=1).length/wet.length*100:null,np=day.per.find(x=>x.m===NWS)?.pop;
+  day.ens={n:his.length,hi10:q(his,.1),hi90:q(his,.9),lo10:q(los,.1),lo90:q(los,.9),pop:ep,wet:wet.length};
+  if(ep!=null)day.pop=np!=null?(ep+np)/2:ep;
+ });
+ d.ens=e;
+}
+
+/* 4. Minute-by-minute precipitation (15-minute steps, next 3 hours) */
+const hiRes=p=>(p.lat>21&&p.lat<53&&p.lon>-130&&p.lon<-60)||(p.lat>35&&p.lat<72&&p.lon>-12&&p.lon<32);
+async function fetchNowcast(p){const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&minutely_15=precipitation,snowfall&forecast_minutely_15=13&past_minutely_15=1&timeformat=unixtime`);
+ const m=r.minutely_15;return m?m.time.map((t,i)=>({t:t*1000,p:m.precipitation?.[i]??0,s:m.snowfall?.[i]??0})):null}
+function renderNowcast(){
+ const box=$('#nowcast'),m=state.x?.nowcast;if(!m){box.innerHTML='';return}
+ const now=Date.now(),sl=m.filter(x=>x.t+9e5>now).slice(0,12);if(!sl.length){box.innerHTML='';return}
+ const wet=x=>x.p>=.1,mins=t=>Math.max(0,Math.round((t-now)/6e4)),snowy=sl.some(x=>x.s>0&&x.s*7>=x.p),kind=snowy?'Snow':'Rain';
+ const peak=Math.max(...sl.map(x=>x.p))*4,word=peak<2.5?'Light':peak<7.6?'Moderate':'Heavy';
+ let line;
+ if(!sl.some(wet))line=`No ${snowy?'snow':'rain'} expected in the next 3 hours.`;
+ else if(wet(sl[0])){const dry=sl.findIndex((x,i)=>i>0&&!wet(x)&&(!sl[i+1]||!wet(sl[i+1])));line=dry<0?`${word} ${kind.toLowerCase()} now, continuing for at least 3 hours.`:`${word} ${kind.toLowerCase()} now, easing in about ${mins(sl[dry].t)} minutes (around ${hm(sl[dry].t)}).`}
+ else{const st=sl.find(wet),en=sl.findIndex(x=>x.t>st.t&&!wet(x));line=`${word} ${kind.toLowerCase()} starting in about ${mins(st.t)} minutes (around ${hm(st.t)})${en>0?`, lasting about ${Math.round((sl[en].t-st.t)/6e4)} minutes`:''}.`}
+ const any=sl.some(wet),mx=Math.max(1,...sl.map(x=>x.p));
+ box.innerHTML=`<b>${esc(line)}</b>${any?`<div class="bars" role="img" aria-label="Precipitation in 15-minute steps for the next 3 hours">${sl.map(x=>`<i style="height:${Math.max(2,x.p/mx*44).toFixed(0)}px;opacity:${x.p>=.1?1:.35}" title="${esc(hm(x.t))}: ${esc(pr(x.p))}"></i>`).join('')}</div><div class="ax"><span>Now</span><span>+1 h</span><span>+2 h</span><span>+3 h</span></div>`:''}${hiRes(state.place)?'':'<p class="nc">Detailed short-range data isn\'t available here, so this is smoothed from the hourly forecast.</p>'}`;
+ if(any)$('#outlook').style.display='none';else $('#outlook').style.display='';
+}
+
+/* 12. Official alerts (US National Weather Service) */
+async function fetchAlerts(p){if(!inUS(p))return [];const r=await getJSON(`https://api.weather.gov/alerts/active?point=${p.lat.toFixed(4)},${p.lon.toFixed(4)}`);return (r.features||[]).map(f=>f.properties)}
+function renderAlerts(){
+ const a=state.x?.alerts||[],sev={Extreme:'#ff3b30',Severe:'#ff6b35',Moderate:'#ffb020',Minor:'#ffe066'};
+ $('#alerts').innerHTML=a.map(x=>`<details style="--sev:${sev[x.severity]||'#ffe066'}"><summary>${esc(x.event||'Weather alert')}<small>${esc(x.headline||'')}</small></summary><div class="txt">${esc(x.description||'')}${x.instruction?'\n\n'+esc(x.instruction):''}</div></details>`).join('');
+}
+
+/* 11. Hazards for the next 36 hours */
+function hazards(){
+ const H=state.d.hours,i0=nowIdx(),win=H.slice(i0,i0+36),out=[],hr=h=>ld(h.t).getUTCHours(),D=state.d.days;
+ const add=(sev,title,body)=>out.push({sev,title,body});
+ const span=a=>a.length?`${hh(a[0].t)}${a.length>1?` to ${hh(a[a.length-1].t+36e5)}`:''}`:'';
+ const when=t=>{const k=dateKey(t),dk=dateKey(Date.now());return k===dk?(ld(t).getUTCHours()>=18?'tonight':'today'):k===dateKey(Date.now()+864e5)?'tomorrow':DAYN[ld(t).getUTCDay()]};
+ // freezing rain
+ const frz=win.filter(h=>[56,57,66,67].includes(h.code)&&(h.pop??0)>=40);
+ if(frz.length)add('#ff3b30','Freezing rain',`Expected ${when(frz[0].t)} ${span(frz)}. Rain will freeze on contact, so roads, paths and cars may glaze over.`);
+ // frost on cars: next morning 2–9 am
+ const morn=win.filter(h=>hr(h)>=2&&hr(h)<=9&&h.t>Date.now());
+ if(morn.length){const mn=morn.reduce((a,h)=>h.temp<a.temp?h:a,morn[0]),surf=Math.min(...morn.map(h=>h.tsurf??h.temp)),calm=morn.filter(h=>(h.wind??0)<12).length>=morn.length/2,clear=morn.filter(h=>(h.cloud??100)<50).length>=morn.length/2,moist=(mn.rh??0)>=75;
+  const level=mn.temp<=-1||surf<=-1?'likely':(mn.temp<=1.5||surf<=0)&&(clear||calm)&&moist?'likely':mn.temp<=3&&clear&&calm&&moist?'possible':null;
+  if(level)add(level==='likely'?'#5aa2ff':'#9fc3ff',`Frost on cars ${level} ${when(mn.t)} morning`,`Low of ${tf(mn.temp)} around ${hh(mn.t)}${clear?' under clear skies':''}. Allow a few extra minutes to clear the windshield.`)}
+ // black ice: surface at or below freezing after wet weather
+ const ice=win.filter((h,k)=>(h.tsurf??h.temp)<=.3&&H.slice(Math.max(0,i0+k-12),i0+k+1).some(x=>(x.pr??0)>=.3||(x.snow??0)>0)&&!frz.includes(h));
+ if(ice.length)add('#5aa2ff','Icy patches possible',`Surfaces may freeze ${when(ice[0].t)} ${span(ice.slice(0,1))} after recent wet weather. Take care on untreated roads, bridges and paths.`);
+ // snow accumulation
+ const sn=win.reduce((a,h)=>a+(h.snow??0),0);
+ if(sn>=1){const s=win.filter(h=>(h.snow??0)>0);add(sn>=10?'#ff6b35':'#9fc3ff',`Snow: ${state.units==='us'?(sn/2.54).toFixed(1)+' in':sn.toFixed(0)+' cm'} possible`,`Falling mainly ${when(s[0].t)} ${span(s.length>1?[s[0],s[s.length-1]]:s)}.`)}
+ // heavy rain in any 6-hour window
+ let best=0,bt=null;for(let k=0;k+6<=win.length;k++){const v=win.slice(k,k+6).reduce((a,h)=>a+(h.pr??0),0);if(v>best){best=v;bt=win[k].t}}
+ if(best>=15)add(best>=40?'#ff3b30':'#ffb020','Heavy rain',`About ${pr(best)} in 6 hours from around ${hh(bt)} ${when(bt)}. Watch for standing water and flooding in low spots.`);
+ // thunderstorms
+ const ts=win.filter(h=>h.cat==='storm'||((h.cape??0)>=1000&&(h.pop??0)>=30));
+ if(ts.length){const cp=Math.max(...ts.map(h=>h.cape??0));add(cp>=2500?'#ff6b35':'#ffb020',`Thunderstorms possible ${when(ts[0].t)}`,`Most likely ${span(ts.length>1?[ts[0],ts[ts.length-1]]:ts)}.${cp>=2500?' The atmosphere is very unstable, so storms could be strong with hail and damaging gusts.':''} When thunder roars, go indoors.`)}
+ // wind
+ const g=win.reduce((a,h)=>(h.gust??0)>(a.gust??0)?h:a,win[0]);
+ if((g.gust??0)>=60)add(g.gust>=90?'#ff3b30':'#ffb020',`${g.gust>=90?'Damaging':'Strong'} wind gusts`,`Up to ${spd(g.gust)} around ${hh(g.t)} ${when(g.t)}. Secure loose items outdoors.`);
+ // fog
+ const fog=win.filter(h=>h.cat==='fog'||(h.vis!=null&&h.vis<1000));
+ if(fog.length)add('#9aa6b8',`Fog ${when(fog[0].t)}`,`Visibility may drop below ${state.units==='us'?'half a mile':'1 km'} ${span(fog.length>1?[fog[0],fog[fog.length-1]]:fog)}. Use low-beam headlights.`);
+ // heat and cold
+ const hot=win.reduce((a,h)=>(h.app??-99)>(a.app??-99)?h:a,win[0]),cold=win.reduce((a,h)=>(h.app??99)<(a.app??99)?h:a,win[0]);
+ if((hot.app??0)>=32)add(hot.app>=40?'#ff3b30':'#ff6b35',hot.app>=40?'Extreme heat':'Heat',`Feels like ${tf(hot.app)} around ${hh(hot.t)} ${when(hot.t)}. Drink plenty of water and limit time in the midday sun.`);
+ if((cold.app??0)<=-18)add(cold.app<=-28?'#ff3b30':'#5aa2ff','Dangerous cold',`Feels like ${tf(cold.app)} around ${hh(cold.t)} ${when(cold.t)}. Exposed skin can get frostbite quickly.`);
+ // UV
+ if((D[0].sun?.uv??0)>=8&&Date.now()<D[0].sun.set)add('#b36bff','Very high UV today',`UV index up to ${Math.round(D[0].sun.uv)} around midday. Unprotected skin can burn in under 15 minutes.`);
+ return out;
+}
+function renderHazards(){const hz=hazards();$('#hazband').hidden=!hz.length;$('#hazards').innerHTML=hz.map(h=>`<li style="--sev:${h.sev}"><div><b>${esc(h.title)}</b><span>${esc(h.body)}</span></div></li>`).join('')}
+
+state.x={};
+async function loadExtras(p){
+ const key=p.lat+','+p.lon;
+ const [e,nc,al]=await Promise.allSettled([
+  cached('ens'+key,55*60e3,()=>fetchEns(p)),
+  fetchNowcast(p),
+  fetchAlerts(p)
+ ]);
+ if(state.place!==p||!state.d)return;
+ state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[]};
+ if(e.value)applyEns(state.d,e.value);
+ render();
+}
+
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderAlerts();renderNowcast();renderHazards();renderFeel();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
  $('#status').textContent='Fetching forecasts…';
- try{state.d=await fetchAll(p);state.sel=0;state.open=new Set();render();initRadar()}
+ try{const d=await fetchAll(p);const prevX=state.place===p?state.x:{};state.d=d;state.x=prevX||{};state.sel=0;state.open=new Set();render();initRadar();loadExtras(p)}
  catch(e){const net=/load failed|failed to fetch|networkerror/i.test(e.message);$('#err').textContent=net?"Couldn't reach the weather services. If you opened this file in an app's preview (such as the Claude app), that viewer blocks internet access. Open it from a web address in Safari or Chrome instead.":`Couldn't load the forecast (${e.message}). Try again in a moment.`;$('#place').textContent=state.place.name;$('#cond').textContent='Forecast unavailable';$('#err').style.display='block';$('#status').textContent=''}
 }
 
