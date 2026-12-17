@@ -24,6 +24,12 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 - **Conditions tiles:** gauges for wind (compass), pressure, humidity, UV, air quality, rain, visibility, sun and moon. Tap a tile for more detail.
 - **Week at a glance:** a temperature wave across 7 days with rain bars and the normal high. Tap a day for its full detail.
 - **Sticky header** with the place and current temperature as you scroll, and a "Behind the forecast" drawer for model comparisons and the method.
+- **Should I…?** Quick yes/no answers: umbrella, park with my daughter (and when), golf (and tee time), windows open tonight, scraping the car, watering the lawn, sunscreen, shorts.
+- **Plan an outing** for any day, time window and saved place; **commute** forecast for both ends of the trip, with rain, ice, fog, gusts and low-sun glare called out.
+- **Forecast report card:** how the blended forecast has done here against what actually happened, compared with each single model.
+- **Air quality forecast** (72 hours, with what's driving it) and **pollen** (Europe only, from CAMS); **coast and tides** near the sea; **snow day odds** scaled to how snowy your area normally is, plus a snow report; **garden and lawn** (soil temperature and moisture, water balance, frost dates, growing degree days).
+- **Planets and sky events:** which planets are up tonight and where, the next meteor showers with moonlight and cloud, and the next eclipse. **Weather history** and a 1940-to-now **climate trend** for this time of year.
+- **Feel:** rain beads on the glass when it's raining, frost creeps into the corners on freezing days, heat shimmer on hot ones (preview with `?fx=rain`, `?fx=frost` or `?fx=heat`). Drag the slider in the hero to scrub the sky through the next 24 hours. Tiles tilt under your finger and gauges spring into place. A StandBy view (the screen icon) shows a big clock and the weather for a phone on its side, and the last forecast loads instantly, even offline.
 
 ## How it works
 - A plain static site (`index.html`) with no build step and no API keys.

@@ -411,6 +411,51 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
 .wave{animation:wave 4s linear infinite}@keyframes wave{to{transform:translateX(60px)}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
 [hidden]{display:none!important}
+/* reactive glass */
+section.band>.wrap{position:relative}
+#rainfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.fx-rain section.band>.wrap{-webkit-backdrop-filter:blur(34px) saturate(1.25);backdrop-filter:blur(34px) saturate(1.25)}
+.fx-rain section.band>.wrap::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 40%,rgba(255,255,255,.07));mix-blend-mode:soft-light}
+.fx-frost section.band>.wrap::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg stroke='white' stroke-width='1.1' fill='none' opacity='.7'%3E%3Cpath d='M0 0l60 60M14 0l14 22M0 14l22 14M30 0l12 30M0 30l30 12M44 28l18 4M28 44l4 18M60 60l20 6M60 60l6 20'/%3E%3C/g%3E%3C/svg%3E") left top/140px no-repeat,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg stroke='white' stroke-width='1.1' fill='none' opacity='.7'%3E%3Cpath d='M140 0L80 60M126 0l-14 22M140 14l-22 14M110 0L98 30M140 30l-30 12M96 28l-18 4M112 44l-4 18M80 60l-20 6M80 60l-6 20'/%3E%3C/g%3E%3C/svg%3E") right top/140px no-repeat,
+ radial-gradient(circle at 0 0,rgba(255,255,255,.55),transparent 110px),radial-gradient(circle at 100% 0,rgba(255,255,255,.5),transparent 110px),radial-gradient(circle at 0 100%,rgba(255,255,255,.35),transparent 80px),radial-gradient(circle at 100% 100%,rgba(255,255,255,.35),transparent 80px);
+ animation:frostin 3.5s ease-out both;opacity:.85}
+@keyframes frostin{from{opacity:0;filter:blur(6px)}}
+:root[data-theme=dark] .fx-frost section.band>.wrap::after{opacity:.45}
+@media (prefers-color-scheme:dark){.fx-frost section.band>.wrap::after{opacity:.4}}
+/* scrubber */
+#scrubber{margin-top:16px;max-width:460px}
+#scrubrow{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px}
+#scrubhint{opacity:.8}.scrubbing #scrubhint{display:none}
+#scrublab{font-weight:600}
+#scrubnow{display:none;margin-left:auto;height:32px}.scrubbing #scrubnow{display:inline-flex}
+#scrub{width:100%;height:32px;margin:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
+#scrub::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(255,255,255,.25))}
+#scrub::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.5)}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#scrub::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
+#scrubticks{display:flex;justify-content:space-between;font-size:12px;opacity:.75}
+.scrubbing #nowcast,.scrubbing #outlook,.scrubbing #normal{opacity:.35;transition:opacity .3s}
+/* gauge springs */
+.spring .ndl{animation:spring 1.1s cubic-bezier(.3,1.6,.5,1) both;transform-box:view-box;transform-origin:50px 52px}
+.spring .tile:nth-child(3) .ndl{animation-delay:.08s}.spring .tile:nth-child(5) .ndl{animation-delay:.16s}.spring .tile:nth-child(6) .ndl{animation-delay:.24s}
+@keyframes spring{from{transform:rotate(-70deg);opacity:0}}
+.spring .wave{animation:wave 4s linear infinite,fillup 1.2s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes fillup{from{transform:translateY(40px)}}
+.tile,.sq,.trip,.pc{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s;will-change:transform}
+@media(prefers-reduced-motion:reduce){.spring .ndl,.spring .wave{animation:none}}
+/* glance / StandBy */
+#glancebtn{width:44px;padding:0;display:grid;place-items:center}
+#glance{position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,var(--s0),var(--s1));color:#fff;cursor:pointer;overflow:hidden}
+#glance .gsky{position:absolute;inset:0;width:100%;height:100%}
+#glance .gsky .drift{opacity:.55}
+.gin{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;padding:max(5vw,env(safe-area-inset-left)) max(6vw,env(safe-area-inset-right));text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.gclock{font:200 min(24vw,40vh)/0.9 Outfit,sans-serif;letter-spacing:-.04em}.gclock small{font-size:.22em;font-weight:300;margin-left:.2em;letter-spacing:0}
+.gdate{font:400 min(4.4vw,5.5vh) Outfit,sans-serif;opacity:.9;margin:1vh 0 4vh}
+.gwx{display:flex;align-items:center;gap:3vw}.gwx svg{width:min(14vw,20vh);height:min(14vw,20vh);flex:none;color:#fff}
+.gwx b{display:block;font:300 min(9vw,14vh)/1 Outfit,sans-serif}.gwx span{display:block;font-size:min(3.4vw,4.2vh);opacity:.9}.gwx .gp{opacity:.65;margin-top:.6vh}
+
 .plan{display:grid;gap:6px}
 .plan>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--soft)}
 .plan>div.off{opacity:.55}
@@ -520,6 +565,8 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
 <body>
 <div id="bg" aria-hidden="true"></div>
 <button id="mini" type="button" aria-label="Back to top"></button>
+<canvas id="rainfx" aria-hidden="true"></canvas>
+<div id="glance" hidden role="dialog" aria-label="StandBy view. Tap to close."><svg class="gsky" aria-hidden="true"></svg><div class="gin"><div class="gclock"></div><div class="gdate"></div><div class="gwx"></div></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 <radialGradient id="gSun" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#ffb000"/></radialGradient>
@@ -542,6 +589,7 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
    </div>
    <button id="locate" class="pill">Use my location</button>
    <button id="units" class="pill" aria-label="Switch units">°F</button>
+   <button id="glancebtn" class="pill" aria-label="StandBy view" title="StandBy view"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 12h3m4 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   </div>
   <div id="chips" role="toolbar" aria-label="Saved places"></div>
   <div id="alerts"></div>
@@ -555,6 +603,7 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
     <p id="outlook"></p>
     <div id="nowcast"></div>
     <div id="agree"></div>
+    <div id="scrubber"><div id="scrubrow"><span id="scrubhint">Drag to see the next 24 hours</span><span id="scrublab"></span><button id="scrubnow" class="chip" type="button">Now</button></div><input id="scrub" type="range" min="0" max="96" value="0" aria-label="Scrub through the next 24 hours"><div id="scrubticks"></div></div>
     <div id="status"></div>
     <div id="err"></div>
    </div>
@@ -977,20 +1026,20 @@ function segArc(v,max,segs){ // segs: [[upTo,colour],...]
  segs.forEach(([u,c])=>{out+=`<path d="${ARC(50,52,40,A(prev)+1.5,A(Math.min(u,max))-1.5)}" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" opacity=".28"/>`;prev=u});
  let lit='';prev=0;segs.forEach(([u,c])=>{if(v>prev){lit+=`<path d="${ARC(50,52,40,A(prev)+1.5,Math.max(A(prev)+1.6,A(Math.min(u,v))-1.5))}" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none"/>`}prev=u});
  const [mx,my]=P2(50,52,40,A(v)),col=(segs.find(s=>v<=s[0])||segs[segs.length-1])[1];
- return `<svg viewBox="0 0 100 100">${out}${lit}<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="6.5" fill="var(--solid)" stroke="${col}" stroke-width="3" style="filter:drop-shadow(var(--glow) ${col})"/></svg>`;
+ return `<svg viewBox="0 0 100 100">${out}${lit}<circle class="ndl" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="6.5" fill="var(--solid)" stroke="${col}" stroke-width="3" style="filter:drop-shadow(var(--glow) ${col})"/></svg>`;
 }
 function compassG(from){
  let t='';for(let i=0;i<72;i++){const a=i*5,[x0,y0]=P2(50,50,44,a),[x1,y1]=P2(50,50,i%18===0?37:i%2?42:40,a);t+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--mute)" stroke-width="${i%18===0?1.6:.8}" opacity="${i%18===0?.9:.45}"/>`}
  const L=[['N',0],['E',90],['S',180],['W',270]].map(([n,a])=>{const [x,y]=P2(50,50,31.5,a);return `<text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--mute)">${n}</text>`}).join('');
  if(from==null)return `<svg viewBox="0 0 100 100">${t}${L}</svg>`;
  const [tx,ty]=P2(50,50,40,from),[hx2,hy]=P2(50,50,40,from+180),[l1x,l1y]=P2(hx2,hy,10,from+180-155),[l2x,l2y]=P2(hx2,hy,10,from+180+155);
- return `<svg viewBox="0 0 100 100">${t}${L}<g style="filter:drop-shadow(var(--glow) var(--acc))"><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4" fill="none" stroke="var(--acc)" stroke-width="2.5"/><line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${hx2.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/><path d="M${hx2.toFixed(1)} ${hy.toFixed(1)}L${l1x.toFixed(1)} ${l1y.toFixed(1)}L${l2x.toFixed(1)} ${l2y.toFixed(1)}Z" fill="var(--acc)"/></g><circle cx="50" cy="50" r="22" fill="var(--solid)" opacity=".94"/></svg>`;
+ return `<svg viewBox="0 0 100 100">${t}${L}<g class="ndl" style="filter:drop-shadow(var(--glow) var(--acc))"><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4" fill="none" stroke="var(--acc)" stroke-width="2.5"/><line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${hx2.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/><path d="M${hx2.toFixed(1)} ${hy.toFixed(1)}L${l1x.toFixed(1)} ${l1y.toFixed(1)}L${l2x.toFixed(1)} ${l2y.toFixed(1)}Z" fill="var(--acc)"/></g><circle cx="50" cy="50" r="22" fill="var(--solid)" opacity=".94"/></svg>`;
 }
 function pressG(p,d3){
  const A=v=>-125+250*clamp((v-975)/70,0,1),[nx,ny]=P2(50,52,40,A(1013)),[nx2,ny2]=P2(50,52,47,A(1013));
  let ticks='';for(let v=980;v<=1040;v+=10){const [a,b]=P2(50,52,46,A(v)),[c,d]=P2(50,52,43,A(v));ticks+=`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="var(--mute)" stroke-width="1" opacity=".6"/>`}
  const [mx,my]=P2(50,52,40,A(p??1013)),col=d3==null||Math.abs(d3)<.5?'var(--ink)':d3<0?'var(--lowc)':'var(--highc)';
- return `<svg viewBox="0 0 100 100"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="var(--lowc)"/><stop offset=".5" stop-color="var(--mute)"/><stop offset="1" stop-color="var(--highc)"/></linearGradient></defs><path d="${ARC(50,52,40,-125,125)}" stroke="url(#pg)" stroke-width="5" stroke-linecap="round" fill="none" opacity=".45"/>${ticks}<line x1="${nx.toFixed(1)}" y1="${ny.toFixed(1)}" x2="${nx2.toFixed(1)}" y2="${ny2.toFixed(1)}" stroke="var(--ink)" stroke-width="2"/>${p==null?'':`<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="6.5" fill="var(--solid)" stroke="${col}" stroke-width="3" style="filter:drop-shadow(var(--glow) ${col})"/>`}</svg>`;
+ return `<svg viewBox="0 0 100 100"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="var(--lowc)"/><stop offset=".5" stop-color="var(--mute)"/><stop offset="1" stop-color="var(--highc)"/></linearGradient></defs><path d="${ARC(50,52,40,-125,125)}" stroke="url(#pg)" stroke-width="5" stroke-linecap="round" fill="none" opacity=".45"/>${ticks}<line x1="${nx.toFixed(1)}" y1="${ny.toFixed(1)}" x2="${nx2.toFixed(1)}" y2="${ny2.toFixed(1)}" stroke="var(--ink)" stroke-width="2"/>${p==null?'':`<circle class="ndl" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="6.5" fill="var(--solid)" stroke="${col}" stroke-width="3" style="filter:drop-shadow(var(--glow) ${col})"/>`}</svg>`;
 }
 function dropG(rh){
  const d='M50 8C50 8 20 44 20 64a30 30 0 0 0 60 0C80 44 50 8 50 8z',lv=94-(clamp(rh??0,0,100)/100)*86,id='dc'+Math.random().toString(36).slice(2,7);
@@ -1444,7 +1493,96 @@ function renderHistory(){
  box.innerHTML=`${wk?`<p class="airsum"><b>${esc(wk.split(':')[0])}:</b>${esc(wk.slice(wk.indexOf(':')+1))}</p>`:''}<div class="gg">${items.map(([k,v,s])=>`<div><span>${k}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('')}</div>${trend}`;
 }
 
-{let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.d)renderHistory()},250)})}
+{let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.d)renderHistory()},250)})}/* ===== 1. Weather-reactive glass: rain on the cards, frost, heat shimmer ===== */
+const FX=new URLSearchParams(location.search).get('fx');
+function fxMode(){
+ if(FX)return FX;
+ const h=state.d.hours[nowIdx()],nc=state.x.nowcast,rainNow=nc?.slice(0,3).some(x=>x.p>=.3&&!(x.s>0));
+ if((rainNow||(WET.includes(h.cat)&&h.cat!=='snow'&&(h.pop??0)>=60))&&h.temp>1)return 'rain';
+ if((h.app??h.temp)<=-1||(h.temp<=0.5&&(h.tsurf??h.temp)<=0))return 'frost';
+ if((h.app??h.temp)>=31)return 'heat';
+ return '';
+}
+const fx={drops:[],raf:0,mode:''};
+function applyFx(){
+ const m=state.scrubT?'':fxMode();if(m===fx.mode)return;fx.mode=m;
+ document.documentElement.classList.remove('fx-rain','fx-frost','fx-heat');if(m)document.documentElement.classList.add('fx-'+m);
+ const cv=$('#rainfx');cancelAnimationFrame(fx.raf);
+ if(m!=='rain'||matchMedia('(prefers-reduced-motion: reduce)').matches){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);return}
+ const ctx=cv.getContext('2d'),dpr=devicePixelRatio||1,size=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr};size();addEventListener('resize',size);
+ const mk=()=>({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight,r:2.2+Math.random()*3.2,v:0,stick:Math.random()*120,trail:[]});
+ fx.drops=[...Array(Math.round(Math.min(40,innerWidth/14)))].map(mk);
+ const step=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);
+  for(const d of fx.drops){if(d.stick>0){d.stick--;}else{d.v=Math.min(4.5,d.v+.05+d.r*.012);d.y+=d.v;d.x+=Math.sin(d.y/23)*.25}
+   if(d.stick<=0)d.trail.push([d.x,d.y]);if(d.trail.length>26)d.trail.shift();
+   if(d.trail.length>1){ctx.strokeStyle='rgba(120,150,200,.22)';ctx.lineWidth=d.r*.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...d.trail[0]);d.trail.forEach(p=>ctx.lineTo(...p));ctx.stroke()}
+   ctx.fillStyle='rgba(10,30,70,.16)';ctx.beginPath();ctx.ellipse(d.x+.6,d.y+1.4,d.r*1.05,d.r*1.2,0,0,Math.PI*2);ctx.fill();
+   const g=ctx.createRadialGradient(d.x-d.r*.3,d.y-d.r*.4,d.r*.1,d.x,d.y,d.r*1.2);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.45,'rgba(200,220,245,.45)');g.addColorStop(1,'rgba(90,120,170,.35)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(d.x,d.y,d.r,d.r*1.15,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(d.x-d.r*.35,d.y-d.r*.4,d.r*.28,0,Math.PI*2);ctx.fill();
+   if(d.y>innerHeight+30){Object.assign(d,mk(),{y:Math.random()*innerHeight*.6,stick:40+Math.random()*200})}
+   else if(d.stick<=0&&Math.random()<.004){d.stick=20+Math.random()*90;d.v=0}}
+  fx.raf=requestAnimationFrame(step)};
+ if(!document.hidden)step();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(fx.raf);else if(fx.mode==='rain'){fx.mode='';applyFx()}});
+
+/* ===== 2. Scrub the sky through the next 24 hours ===== */
+function hourAt(t){const H=state.d.hours;let i=H.findIndex(h=>h.t>t)-1;return H[Math.max(0,i)]}
+function renderScrub(){
+ const r=$('#scrub');r.max=24*4;if(!state.scrubT)r.value=0;
+ const H=state.d.hours,i=nowIdx();
+ $('#scrubticks').innerHTML=[0,6,12,18,24].map(k=>`<span>${k?hh(Date.now()+k*36e5):'Now'}</span>`).join('');
+}
+let scrubRaf=0,scrubTimer=0;
+function scrubTo(t){
+ state.scrubT=t;const h=hourAt(t),{lat,lon}=state.place,day=sunAltAz(t,lat,lon).alt>-3,sky=(day?SKY:NIGHT)[h.cat];
+ document.documentElement.style.setProperty('--s0',sky[0]);document.documentElement.style.setProperty('--s1',sky[1]);state.heroSky=sky;
+ cancelAnimationFrame(countRaf);$('#now').textContent=tf(h.temp);$('#cond').textContent=CATNAME[h.cat];
+ $('#scrublab').textContent=`${whenW(t).replace(/^./,c=>c.toUpperCase())} ${hm(t)} · feels ${tf(h.app)}${(h.pop??0)>=20?` · ${Math.round(h.pop)}% rain`:''}`;
+ $('#hero').classList.add('scrubbing');applyFx();renderSky();
+}
+function scrubEnd(){state.scrubT=null;$('#hero').classList.remove('scrubbing');$('#scrub').value=0;$('#scrublab').textContent='';shownT=state.heroT;renderHero();renderSky();fx.mode='-';applyFx()}
+$('#scrub').addEventListener('input',e=>{const v=+e.target.value;clearTimeout(scrubTimer);cancelAnimationFrame(scrubRaf);
+ if(v===0){scrubEnd();return}scrubRaf=requestAnimationFrame(()=>scrubTo(Date.now()+v*15*6e4))});
+$('#scrub').addEventListener('change',()=>{clearTimeout(scrubTimer);scrubTimer=setTimeout(scrubEnd,20000)});
+$('#scrubnow').addEventListener('click',()=>{clearTimeout(scrubTimer);scrubEnd()});
+
+/* ===== 4. Tactile: tilt tiles toward the finger, spring gauges, light haptics ===== */
+{const tl=e=>{const t=e.target.closest?.('.tile,.sq,.trip,.pc');if(!t||e.pointerType==='mouse'&&!t.matches(':hover'))return t;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform=`perspective(600px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*7).toFixed(2)}deg) scale(1.015)`;return t};
+ let last=null;document.addEventListener('pointermove',e=>{const t=tl(e);if(last&&last!==t)last.style.transform='';last=t},{passive:true});
+ document.addEventListener('pointerdown',e=>{last=tl(e)},{passive:true});
+ ['pointerup','pointercancel','pointerleave'].forEach(k=>document.addEventListener(k,()=>{if(last){last.style.transform='';last=null}},{passive:true}));
+ document.addEventListener('click',e=>{if(e.target.closest('.tile,.chip,#star,#wave,#days button,.ghost,#scrubnow,#glancebtn,.pc'))navigator.vibrate?.(8)});}
+
+/* ===== 10. StandBy / glance view ===== */
+let glanceTimer=0,wakeLock=null;
+function renderGlance(){
+ const g=$('#glance');if(g.hidden||!state.d)return;
+ const H=state.d.hours,i=nowIdx(),h=H[i],D=state.d.days[0],nowL=ld(Date.now()),hr=nowL.getUTCHours(),mi=String(nowL.getUTCMinutes()).padStart(2,'0');
+ const nc=state.x.nowcast,soon=nc?.find(x=>x.t>Date.now()&&x.p>=.1),nr=H.slice(i,i+24).find(x=>(x.pop??0)>=50);
+ const rain=soon?`Rain in ${Math.max(1,Math.round((soon.t-Date.now())/6e4))} min`:nr?`Rain likely ${whenW(nr.t)} ${hh(nr.t)}`:'Dry for the next 24 hours';
+ g.querySelector('.gclock').innerHTML=state.units==='us'?`${hr%12||12}:${mi}<small>${hr<12?'am':'pm'}</small>`:`${String(hr).padStart(2,'0')}:${mi}`;
+ g.querySelector('.gdate').textContent=`${DAYN[nowL.getUTCDay()]}, ${nowL.toLocaleDateString([], {month:'long',day:'numeric',timeZone:'UTC'})}`;
+ g.querySelector('.gwx').innerHTML=`${icon(h.cat,state.heroDay)}<div><b>${tf(state.heroT??h.temp)}</b><span>${esc($('#cond').textContent)} · H ${tf(D.hi)} L ${tf(D.lo)}</span><span>${esc(rain)}</span><span class="gp">${esc(shortName(state.place))}</span></div>`;
+ const sv=g.querySelector('svg.gsky');drawSky(sv,innerWidth,innerHeight,Date.now());
+}
+async function openGlance(){
+ const g=$('#glance');g.hidden=false;renderGlance();glanceTimer=setInterval(renderGlance,20000);
+ try{await g.requestFullscreen?.()}catch{}try{wakeLock=await navigator.wakeLock?.request('screen')}catch{}
+}
+function closeGlance(){$('#glance').hidden=true;clearInterval(glanceTimer);try{document.fullscreenElement&&document.exitFullscreen()}catch{}try{wakeLock?.release()}catch{}wakeLock=null}
+$('#glancebtn').addEventListener('click',openGlance);$('#glance').addEventListener('click',closeGlance);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#glance').hidden)closeGlance()});
+
+/* ===== 11. Offline and instant start ===== */
+function saveLast(){try{const d=state.d;if(!d?.raw)return;localStorage.setItem('wx-last',JSON.stringify({p:state.place,at:d.at,raw:d.raw,grid:d.grid}))}catch{try{localStorage.removeItem('wx-last')}catch{}}}
+function restoreLast(){
+ try{const o=JSON.parse(localStorage.getItem('wx-last'));if(!o||!o.raw||(state.place&&!sameP(o.p,state.place)))return false;if(Date.now()-o.at>36*36e5)return false;
+  if(!state.place)state.place=o.p;applyLocalWeights(lsGet('wx-score2-'+placeKey(o.p),7*864e5));
+  const d=build(...o.raw);d.raw=o.raw;d.grid=o.grid;d.at=o.at;state.d=d;state.dPlace=o.p;state.x={};render();$('#status').textContent=`Saved forecast from ${hm(o.at)} · updating…`;return true}catch(e){return false}
+}
+
 /* fade sections in as they scroll into view */
 document.documentElement.classList.add('anim');
 {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});document.querySelectorAll('section.band').forEach(x=>io.observe(x))}
@@ -2269,9 +2407,10 @@ function renderActs(){
 
 /* 5. Live sky behind the hero */
 let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-function renderSky(){
- const svg=$('#sky'),hero=$('#hero'),W=hero.clientWidth,Hh=hero.clientHeight;if(!W||!state.d)return;
- seed=7;const {lat,lon}=state.place,now=Date.now(),h=state.d.hours[nowIdx()],sun=sunAltAz(now,lat,lon),mo=moonAltAz(now,lat,lon),wnd=windAt(now);
+function renderSky(){const hero=$('#hero');if(!state.d||!hero.clientWidth)return;drawSky($('#sky'),hero.clientWidth,hero.clientHeight,state.scrubT??Date.now())}
+function drawSky(svg,W,Hh,t){
+ if(!W||!state.d)return;
+ seed=7;const {lat,lon}=state.place,now=t,h=hourAt(t),sun=sunAltAz(now,lat,lon),mo=moonAltAz(now,lat,lon),wnd=windAt(now);
  const north=lat>=0,X=az=>{let f=north?(az-90)/180:(270-((az+180)%360))/180;return W*(.08+.84*Math.max(0,Math.min(1,f)))},hz=Hh*.97,Y=alt=>hz-(Hh*.85)*Math.sin(Math.max(0,alt)*RAD);
  const cl=(h.cl??h.cloud??0)/100,cm=(h.cm??0)/100,chi=(h.chi??0)/100,wet=WET.includes(h.cat)&&(h.pop??0)>=40,storm=h.cat==='storm'&&(h.pop??0)>=40;
  let out=`<defs><radialGradient id="sg"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset=".35" stop-color="#ffd25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient>
@@ -2310,7 +2449,7 @@ function renderSky(){
 /* 12. layered landscape along the bottom of the hero */
 function mixHex(a,b,f){const A=hx(a),B=hx(b);return '#'+A.map((v,k)=>Math.round(v+(B[k]-v)*f).toString(16).padStart(2,'0')).join('')}
 function landscape(W,Hh,h){
- const sky=state.heroSky||['#1f6fd6','#6fb2f6'],H=state.d.hours,i=nowIdx(),past=H.slice(Math.max(0,i-12),i+1);
+ const sky=state.heroSky||['#1f6fd6','#6fb2f6'],H=state.d.hours,i=Math.max(0,H.indexOf(h)),past=H.slice(Math.max(0,i-12),i+1);
  const snowy=h.cat==='snow'||past.reduce((a,x)=>a+(x.snow??0),0)>=.3||(state.d.days[0].cat==='snow'&&(h.temp??5)<=1);
  const wet=!snowy&&(WET.includes(h.cat)&&(h.pop??0)>=40||H.slice(Math.max(0,i-3),i+1).some(x=>(x.pr??0)>=.2));
  const ridge=(base,amp,freq,ph)=>{const pts=[];for(let k=0;k<=24;k++){const x=k/24*W;pts.push([x,Hh-base-amp*(.55*Math.sin(k*freq+ph)+.3*Math.sin(k*freq*2.3+ph*1.7)+.15*Math.sin(k*freq*4.1+ph*.6))])}return pts};
@@ -2318,11 +2457,14 @@ function landscape(W,Hh,h){
  const fill=(pts)=>`${smooth(pts)}L${W} ${Hh}L0 ${Hh}Z`;
  const c1=mixHex(sky[1],'#0b1424',.42),c2=mixHex(sky[1],'#08101c',.68);
  let o=`<defs><linearGradient id="lh1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c1}" stop-opacity=".55"/><stop offset="1" stop-color="${c1}" stop-opacity=".85"/></linearGradient><linearGradient id="lh2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c2}" stop-opacity=".75"/><stop offset="1" stop-color="${c2}" stop-opacity=".95"/></linearGradient></defs>`;
+ const hot=FX==='heat'||(!FX&&(h.app??h.temp)>=31);
+ if(hot)o+=`<defs><filter id="heat" x="0" y="-20%" width="100%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="1" seed="3"><animate attributeName="baseFrequency" dur="4s" values="0.012 0.09;0.014 0.12;0.012 0.09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="7"/></filter><linearGradient id="hz" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffcf8a" stop-opacity="0"/><stop offset="1" stop-color="#ffb35c" stop-opacity=".28"/></linearGradient></defs><rect x="0" y="${Hh*.55}" width="${W}" height="${Hh*.45}" fill="url(#hz)"/><g filter="url(#heat)">`;
  o+=`<path d="${fill(back)}" fill="url(#lh1)"/>`;
  if(snowy)o+=`<path d="${smooth(back)}" fill="none" stroke="#f4f8ff" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;
  o+=`<path d="${fill(front)}" fill="url(#lh2)"/>`;
  if(snowy)o+=`<path d="${smooth(front)}" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity=".92"/>`;
  if(wet){o+=`<path d="${smooth(front)}" fill="none" stroke="#dbe8ff" stroke-width="2" opacity=".45"/>`;for(let k=0;k<7;k++){const x=W*(.08+k*.13+rnd()*.04);o+=`<ellipse class="twk" cx="${x.toFixed(0)}" cy="${(Hh-8-rnd()*10).toFixed(0)}" rx="${(10+rnd()*16).toFixed(0)}" ry="1.6" fill="#dbe8ff" style="--o:.35;opacity:.35;--d:${(2+rnd()*2).toFixed(1)}s;--dl:-${(rnd()*3).toFixed(1)}s"/>`}}
+ if(hot)o+='</g>';
  return o;
 }
 const skyRO=new ResizeObserver(()=>renderSky());skyRO.observe($('#hero'));
@@ -2469,13 +2611,13 @@ function renderCompare(){
 }
 
 const vt=(fn,on)=>on&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(fn):fn();
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();renderShould();renderPlanForm();renderPlan();renderReport();renderCommute();renderAir();renderCoast();renderGarden();renderSnow();renderPlanets();renderHistory();syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();renderShould();renderPlanForm();renderPlan();renderReport();renderCommute();renderAir();renderCoast();renderGarden();renderSnow();renderPlanets();renderHistory();renderScrub();applyFx();renderGlance();if(state.sprung!==placeKey(state.place)){state.sprung=placeKey(state.place);$('#tiles').classList.remove('spring');void $('#tiles').offsetWidth;$('#tiles').classList.add('spring')}syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
  $('#status').textContent='Fetching forecasts…';
- try{const d=await fetchAll(p);const prevX=state.place===p?state.x:{};const swap=state.d&&state.dPlace&&!sameP(state.dPlace,p);state.d=d;state.dPlace=p;state.x=prevX||{};state.sel=0;state.open=new Set();if(swap)shownT=null;vt(render,swap);initRadar();loadExtras(p);loadCompare()}
- catch(e){const net=/load failed|failed to fetch|networkerror/i.test(e.message);$('#err').textContent=net?"Couldn't reach the weather services. If you opened this file in an app's preview (such as the Claude app), that viewer blocks internet access. Open it from a web address in Safari or Chrome instead.":`Couldn't load the forecast (${e.message}). Try again in a moment.`;$('#place').textContent=state.place.name;$('#cond').textContent='Forecast unavailable';$('#err').style.display='block';$('#status').textContent=''}
+ try{const d=await fetchAll(p);const prevX=state.place===p?state.x:{};const swap=state.d&&state.dPlace&&!sameP(state.dPlace,p);state.d=d;state.dPlace=p;state.x=prevX||{};state.sel=0;state.open=new Set();if(swap)shownT=null;vt(render,swap);saveLast();initRadar();loadExtras(p);loadCompare()}
+ catch(e){if(state.d&&state.dPlace&&sameP(state.dPlace,p)){$('#status').textContent=`Offline · showing the forecast from ${hm(state.d.at)}`;return}const net=/load failed|failed to fetch|networkerror/i.test(e.message);$('#err').textContent=net?"Couldn't reach the weather services. If you opened this file in an app's preview (such as the Claude app), that viewer blocks internet access. Open it from a web address in Safari or Chrome instead.":`Couldn't load the forecast (${e.message}). Try again in a moment.`;$('#place').textContent=state.place.name;$('#cond').textContent='Forecast unavailable';$('#err').style.display='block';$('#status').textContent=''}
 }
 
 /* search */
@@ -2497,6 +2639,7 @@ $('#locate').addEventListener('click',locate);
 $('#units').addEventListener('click',()=>{state.units=state.units==='us'?'metric':'us';save('wx-units',state.units);shownT=null;vt(render,true)});
 
 const DEFAULT={name:'New York',sub:'New York, United States',lat:40.7128,lon:-74.006};
+restoreLast();
 if(state.place)go(state.place);else if(navigator.geolocation)locate();else go(DEFAULT);
 setInterval(()=>state.place&&go(state.place),15*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.place&&state.d&&Date.now()-state.d.at>10*60*1000)go(state.place)});
