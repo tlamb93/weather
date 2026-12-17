@@ -138,6 +138,16 @@ button{cursor:pointer}
 #moon .phases small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
 #days .d{display:flex;align-items:center;gap:6px}
 #days .d .mi{width:16px;height:16px;flex:none}
+#moonsee{grid-column:1/-1;margin-top:20px;padding:16px 18px;border-radius:14px;background:var(--soft)}
+#moonsee h4{margin:0 0 4px;font:500 19px/1.3 Outfit,sans-serif}
+#moonsee p{margin:0 0 12px;color:var(--mute)}
+.sky{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}
+.sky div{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sky i{display:block;width:100%;height:46px;border-radius:8px;position:relative}
+.sky i::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff8dc;opacity:var(--o);box-shadow:0 0 10px rgba(255,248,220,var(--o))}
+.sky div.best i{outline:3px solid var(--acc);outline-offset:1px}
+.sky small{font-size:13px;color:var(--mute);white-space:nowrap}
+.sky b{font-size:13px;font-weight:500}
 @media(max-width:600px){#moon{grid-template-columns:1fr}#days .d .mi{display:none}}
 
 /* radar */
@@ -410,7 +420,7 @@ async function fetchGrid(p){
  gridCache={key,at:Date.now(),g};return g;
 }
 async function fetchAll(p){
- const H='temperature_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,dew_point_2m';
+ const H='temperature_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,dew_point_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high';
  const base=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
  const [a,b,g,c,n]=await Promise.allSettled([
   getJSON(`https://api.open-meteo.com/v1/forecast?${base}&hourly=${H}&models=${MODELS.map(m=>m.id).join(',')}&forecast_days=8`),
@@ -434,7 +444,7 @@ function build(a,b,c,n){
  const hours=H.time.map((s,i)=>{
   const t=ep(s),ms={};
   for(const m of avail){const g=k=>H[k+'_'+m.id]?.[i]??null;const temp=g('temperature_2m');if(temp==null)continue;
-   ms[m.id]={m,temp,app:g('apparent_temperature'),pr:g('precipitation'),code:g('weather_code'),cloud:g('cloud_cover'),wind:g('wind_speed_10m'),gust:g('wind_gusts_10m'),rh:g('relative_humidity_2m'),dew:g('dew_point_2m')}}
+   ms[m.id]={m,temp,app:g('apparent_temperature'),pr:g('precipitation'),code:g('weather_code'),cloud:g('cloud_cover'),wind:g('wind_speed_10m'),gust:g('wind_gusts_10m'),rh:g('relative_humidity_2m'),dew:g('dew_point_2m'),cl:g('cloud_cover_low'),cm:g('cloud_cover_mid'),chi:g('cloud_cover_high')}}
   const L=Object.values(ms),nw=nmap.get(t);
   const W=k=>wm(L.map(x=>[x[k],x.m.w]));
   const tl=L.map(x=>[x.temp,x.m.w]);if(nw)tl.push([nw.temp,NWS.w]);
@@ -447,7 +457,7 @@ function build(a,b,c,n){
   if(!k||(WET.includes(k)&&(pop??0)<35))k=cloudCat(cloud);
   const codes=L.map(x=>x.code).filter(cd=>cd!=null&&cat(cd)===k);
   const temps=tl.filter(x=>x[0]!=null).map(x=>x[0]);
-  return {t,ms,nw,temp:wm(tl),sd:wsd(tl),lo:temps.length?Math.min(...temps):null,hi:temps.length?Math.max(...temps):null,app:W('app'),pr:W('pr'),pop,cloud,wind:W('wind')??nw?.wind??null,gust:W('gust'),rh:W('rh')??nw?.rh??null,dew:W('dew')??nw?.dew??null,cat:k,code:codes.length?Math.max(...codes):null};
+  return {t,ms,nw,temp:wm(tl),sd:wsd(tl),lo:temps.length?Math.min(...temps):null,hi:temps.length?Math.max(...temps):null,app:W('app'),pr:W('pr'),pop,cloud,wind:W('wind')??nw?.wind??null,gust:W('gust'),rh:W('rh')??nw?.rh??null,dew:W('dew')??nw?.dew??null,cl:W('cl'),cm:W('cm'),chi:W('chi'),cat:k,code:codes.length?Math.max(...codes):null};
  }).filter(h=>h.temp!=null);
 
  const bd=b?.daily,sunT={};
@@ -594,7 +604,7 @@ function dayMore(d){
   ['Cloud cover',cloud==null?'--':`${Math.round(cloud)}%`,cloud==null?'':cloud<25?'Mostly sunny':cloud<60?'Mix of sun and cloud':cloud<85?'Mostly cloudy':'Overcast'],
   ['UV index',d.sun?.uv==null?'--':Math.round(d.sun.uv),d.sun?.uv>=6?'High, so protect your skin':d.sun?.uv>=3?'Moderate':'Low'],
   ['Daylight',d.sun?dur((d.sun.set-d.sun.rise)/36e5):'--',d.sun?`Sunrise ${hm(d.sun.rise)} · sunset ${hm(d.sun.set)}`:''],
-  (()=>{const m=moonDay(d.dk);return ['Moon',`${phaseName(m.phase)}, ${Math.round(m.frac*100)}% lit`,`Rises ${m.rise?hm(m.rise):'—'} · sets ${m.set?hm(m.set):'—'}`]})(),
+  (()=>{const m=moonDay(d.dk);return ['Moon',`${phaseName(m.phase)}, ${Math.round(m.frac*100)}% lit`,`Rises ${m.rise?hm(m.rise):'—'} · sets ${m.set?hm(m.set):'—'} · tonight: ${moonVerdict(moonHours(Date.parse(d.dk+'T12:00Z')-OFF,Date.parse(d.dk+'T12:00Z')-OFF+864e5),m.frac,true).toLowerCase()}`]})(),
   ['Confidence',cw,`Sources agree on the high within ±${Math.max(.5,dT(d.sd||0)).toFixed(1)}°`]
  ];
  const sum=`${CATNAME[d.cat]}. ${feelWords(agg(hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}).length?hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}):hs,d.sun?.uv))}`;
@@ -955,6 +965,36 @@ function moonDay(dk){ // phase at local noon plus rise/set for a local date
  const t0=Date.parse(dk+'T00:00Z')-OFF,il=moonIllum(t0+12*36e5);
  return MOON_CACHE[key]={...il,...moonTimes(t0,state.place.lat,state.place.lon),noon:t0+12*36e5};
 }
+/* How much the sky in front of the moon is blocked, 0-100. Low and mid cloud block it; thin high cloud only dims it. */
+function blocked(h){
+ if(h.cat==='fog')return 100;
+ let v=h.cl!=null&&h.cm!=null&&h.chi!=null?100*(1-(1-h.cl/100)*(1-h.cm/100)*(1-.5*h.chi/100)):h.cloud??50;
+ if(WET.includes(h.cat)&&(h.pop??0)>=60)v=Math.max(v,90);
+ return Math.max(0,Math.min(100,v));
+}
+// Moon-up hours after dark between two times, with how blocked each one is
+function moonHours(t0,t1){
+ const {lat,lon}=state.place;
+ return state.d.hours.filter(h=>h.t>=t0&&h.t<t1&&!h.day).map(h=>({h,t:h.t,alt:moonAltAz(h.t+18e5,lat,lon).alt/RAD,b:blocked(h)})).filter(x=>x.alt>=5);
+}
+const seeWord=b=>b<20?'Clear':b<45?'Mostly clear':b<70?'Partly hidden':b<88?'Mostly hidden':'Hidden';
+function moonVerdict(list,frac,short){
+ if(frac<.03)return short?'New moon, so not visible':['New moon','The moon is too close to the sun to see, whatever the clouds do.'];
+ if(!list.length)return short?'Not up after dark':['Not up after dark','The moon is only above the horizon during daylight in this window, so look for it in the daytime sky.'];
+ const avg=list.reduce((p,x)=>p+x.b,0)/list.length,best=list.reduce((a,x)=>x.b<a.b-2?x:a,list[0]),clearShare=list.filter(x=>x.b<45).length/list.length;
+ const hiOnly=list.filter(x=>x.h.chi!=null&&x.h.chi>=50&&(x.h.cl??0)<25&&(x.h.cm??0)<25).length>=list.length/2;
+ const rain=list.some(x=>WET.includes(x.h.cat)&&(x.h.pop??0)>=60);
+ let head,body;
+ if(avg<20){head='Easy to see';body='Skies look clear while the moon is up.'}
+ else if(avg<45||clearShare>=.6){head='Should be visible';body='Some cloud around, but the moon should show for most of the time it is up.'}
+ else if(avg<70||clearShare>=.25){head='Hit and miss';body='Clouds will come and go, so you may need to wait for a gap.'}
+ else if(avg<88){head='Hard to see';body='Mostly cloudy, with only brief glimpses likely.'}
+ else{head='Hidden by cloud';body=rain?'Rain clouds will likely hide the moon the whole time it is up.':'Thick cloud will likely hide the moon the whole time it is up.'}
+ if(short)return `${head}${best.b<70&&avg>=20?`, best around ${hh(best.t)}`:''}`;
+ if(avg>=20&&best.b<70)body+=` Best chance around ${hh(best.t)}, when about ${Math.round(best.b)}% of the sky is blocked.`;
+ if(hiOnly&&avg<70)body+=' Much of the cloud is thin and high, so the moon may look hazy or have a halo.';
+ return [head,body];
+}
 function renderMoon(){
  const {lat}=state.place,now=Date.now(),il=moonIllum(now),md=moonDay(dateKey(now)),age=il.phase*29.53;
  const ph=nextPhases(now),dleft=t=>{const k=Math.round((Date.parse(dateKey(t)+'T00:00Z')-Date.parse(dateKey(now)+'T00:00Z'))/864e5);return k===0?'today':k===1?'tomorrow':`in ${k} days`};
@@ -966,7 +1006,14 @@ function renderMoon(){
   <div><dt>Moonrise</dt><dd>${esc(rt)}<small>${esc(rsub)}</small></dd></div>
   <div><dt>Moonset</dt><dd>${esc(st)}<small>${esc(ssub)}</small></dd></div></dl>
   <div class="phases">${ph.map(x=>`<div>${moonSVG(x.t,lat)}<span><b>${esc(x.name)}</b><small>${esc(dstr(x.t))}, ${esc(hm(x.t))}<br>${esc(dleft(x.t))}</small></span></div>`).join('')}</div>
-  <p class="cap">Moonrise and moonset are for today, local time. Bearings are degrees clockwise from true north. Times are calculated, so allow a few minutes either way.</p></div>`;
+  <p class="cap">Moonrise and moonset are for today, local time. Bearings are degrees clockwise from true north. Times are calculated, so allow a few minutes either way.</p></div>${tonightHTML(now)}`;
+}
+function tonightHTML(now){
+ const list=moonHours(now-36e5,now+24*36e5),{frac}=moonIllum(now),[head,body]=moonVerdict(list,frac);
+ const best=list.length?list.reduce((a,x)=>x.b<a.b-2?x:a,list[0]):null;
+ const win=list.length?`${hh(list[0].t)} to ${hh(list[list.length-1].t+36e5)}`:'';
+ const strip=list.length&&frac>=.03?`<div class="sky" role="img" aria-label="Hourly cloud cover while the moon is up">${list.map(x=>`<div class="${x===best&&x.b<70?'best':''}"><i style="--o:${(1-x.b/100*.92).toFixed(2)};background:color-mix(in srgb,#8d97a8 ${Math.round(x.b)}%,#141c3a)"></i><b>${Math.round(x.b)}%</b><small>${hh(x.t)}</small></div>`).join('')}</div>`:'';
+ return `<div id="moonsee"><h4>Seeing the moon tonight: ${esc(head)}</h4><p>${esc(body)}${win?` The moon is up after dark from about ${esc(win)}.`:''}</p>${strip}${strip?'<p class="cap">Each square is an hour with the moon up after dark. The number is how much of the sky is blocked by cloud, counting low and mid cloud fully and thin high cloud at half. The brighter the moon, the clearer the view.</p>':''}</div>`;
 }
 
 /* ===== radar (RainViewer frames over a CARTO / OpenStreetMap base map) ===== */
