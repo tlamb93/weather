@@ -7,7 +7,11 @@ A weather app that combines 7 global forecast models (ECMWF, UK Met Office, DWD 
 On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 
 ## Features
-- Consensus forecast, 48-hour chart, 7-day outlook and a model-by-model comparison.
+- Consensus forecast and a model-by-model comparison.
+- **72-hour chart:** temperature, dew point, humidity and chance of precipitation on one graph.
+- **7-day outlook:** tap a day for full detail (highs, lows, feels-like, precipitation timing, wind, gusts, humidity, dew point, cloud, UV, daylight), with ranges from the four most accurate sources.
+- **Live radar:** the last two hours of rain and snow, animated ([RainViewer](https://www.rainviewer.com/)) over a CARTO / OpenStreetMap base map.
+- **Sun and daylight:** sunrise and sunset times and compass bearings, whether days are getting longer or shorter, and a countdown to the longest and shortest days.
 - **What it feels like:** a plain-English description of the conditions and what to wear, for right now and for tomorrow morning, afternoon and night.
 - **Pressure** in hPa against the 1013 hPa average, with a rising/falling arrow and the 3-hour change.
 - **Wind and pressure systems:** a live sea-level pressure map about 1,800 km across, built from a 7x7 grid of points. It shows where the highs and lows are, where they'll be in 24 hours, and how they're steering the wind.
