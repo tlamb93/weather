@@ -322,6 +322,7 @@ section.band{padding-block:7px}
 section.band>.wrap{background:var(--card);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);border:1px solid var(--cardline);border-radius:26px;padding:clamp(18px,2.6vw,30px);box-shadow:0 10px 40px rgba(10,20,50,.10),inset 0 1px 0 rgba(255,255,255,.08)}
 #hero+section.band{padding-top:0}
 footer.band{color:color-mix(in srgb,var(--ink) 70%,transparent);font-size:13px}
+footer .made{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}footer .made b{font-weight:600;color:var(--ink)}
 footer a{color:inherit}
 h2{font:600 12.5px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 14px;display:flex;align-items:center;gap:8px}
 h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:var(--glow) var(--acc)}
@@ -1015,7 +1016,9 @@ section.band>.wrap{position:relative}
 </section>
 
 <footer class="band" style="padding-block:24px">
- <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.</div>
+ <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
+  <div class="made"><b>Consensus Weather</b> · Version 1.25 · Updated December 17, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+ </div>
 </footer>
 
 <script>

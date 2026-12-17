@@ -42,3 +42,6 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 
 ## Run locally
 Serve the folder with any static server, for example `npx serve .`, and open the printed address.
+
+## Author
+Created by Tony Lamb. © 2026 Tony Lamb. All rights reserved.
