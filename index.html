@@ -401,7 +401,7 @@ footer a{color:inherit}
 <section class="band" id="actband" hidden style="background:var(--soft)">
  <div class="wrap">
   <h2>Best times</h2>
-  <p class="sub">The best window in the next day and a half for each activity, picked from the hourly consensus.</p>
+  <p class="sub">Best window for each in the next 36 hours.</p>
   <div id="acts"></div>
  </div>
 </section>
@@ -413,7 +413,7 @@ footer a{color:inherit}
 <section class="band">
  <div class="wrap">
   <h2>Live radar</h2>
-  <p class="sub" id="rsub">Rain and snow picked up by weather radar over the last two hours. Press play to watch it move.</p>
+  <p class="sub" id="rsub">Rain and snow over the last 2 hours. Press play to animate.</p>
   <div id="radar"></div>
   <div id="rctl"><button id="rplay">Play</button><input id="rslider" type="range" min="0" max="0" value="0" aria-label="Radar frame time"><span id="rtime"></span></div>
   <div class="scale"><span>Light</span><i></i><span>Heavy</span></div>
@@ -438,7 +438,7 @@ footer a{color:inherit}
 <section class="band">
  <div class="wrap">
   <h2>Next 72 hours</h2>
-  <p class="sub" id="chartnote">Consensus temperature (orange) and dew point (green) use the left scale. Humidity (purple dashes) and chance of precipitation (blue bars) use the right scale. Hover or tap for detail.</p>
+  <p class="sub" id="chartnote">Temperature (orange) and dew point (green) on the left scale, humidity (purple) and rain chance (blue bars) on the right. Tap for detail.</p>
   <div id="readout"></div>
   <svg id="chart" role="img" aria-label="Hourly temperature, dew point, humidity and precipitation chance chart"></svg>
  </div>
@@ -447,7 +447,7 @@ footer a{color:inherit}
 <section class="band" style="background:var(--soft)">
  <div class="wrap">
   <h2>7-day outlook</h2>
-  <p class="sub">The coloured bar is the consensus low to high. The faint halo shows the likely range from the ensemble runs, and the thin mark is the normal high for the date. Tap a day for the full detail, with ranges from the most accurate sources. The model comparison below follows the day you pick.</p>
+  <p class="sub">Bar: low to high. Halo: likely range. Tick: normal high. Tap a day for details.</p>
   <ul id="days"></ul>
  </div>
 </section>
@@ -455,7 +455,7 @@ footer a{color:inherit}
 <section class="band" id="cmpband" hidden>
  <div class="wrap">
   <h2>Your places side by side</h2>
-  <p class="sub" id="cmpsub">Each place uses the best single model for that location, so it loads quickly. Tap a place to open its full consensus forecast.</p>
+  <p class="sub" id="cmpsub">Quick single-model forecast per place. Tap one for the full forecast.</p>
   <p id="cmpsum"></p>
   <div id="cmp"></div>
  </div>
@@ -474,15 +474,15 @@ footer a{color:inherit}
  <div class="wrap">
   <h2>How the consensus is built</h2>
   <div id="how">
-   <div><h3>Many models, one answer</h3><p>Each forecast centre runs its own physics model. Averaging them cancels out the errors of any single one. On average this beats every individual model.</p></div>
-   <div><h3>Weighted by track record</h3><p>Models with better global verification scores count for more, then the weights are tuned to how each model has actually done at your location over the last month. ECMWF leads, followed by the UK Met Office, ICON, Météo-France, GFS, GEM and JMA. In the US, the NWS forecast is blended in at high weight because forecasters have already corrected it locally.</p></div>
-   <div><h3>Confidence you can see</h3><p>When the models agree, confidence is high. When they spread apart, it drops, and the chart and daily bars show you by how much. The chance of rain is the share of models that predict it, combined with the NWS probability where available.</p></div>
+   <div><h3>Many models, one answer</h3><p>Seven global models are averaged so their individual errors cancel out. The blend beats any single model.</p></div>
+   <div><h3>Weighted by track record</h3><p>Better-verified models count more, then weights are tuned to each model's last month of accuracy where you are. In the US, the forecaster-checked NWS forecast gets extra weight.</p></div>
+   <div><h3>Confidence you can see</h3><p>Close agreement means high confidence; spread shows up as shading on the chart and bars. Rain chance is the share of model runs that predict rain.</p></div>
   </div>
  </div>
 </section>
 
 <footer class="band" style="padding-block:24px">
- <div class="wrap">Forecast data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), which serves models from ECMWF, UK Met Office, DWD, Météo-France, NOAA, ECCC and JMA. US forecasts also come from the <a href="https://www.weather.gov/">National Weather Service</a>. Normals (1991–2020) and records come from ERA5 reanalysis, which can differ a little from a local weather station. The model weights start from published verification rankings and are tuned to each model's recent accuracy at your location.</div>
+ <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis. Radar by RainViewer.</div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -662,7 +662,7 @@ function outlook(H,i){
  if(!wetNow){const w=next.find(h=>(h.pop??0)>=50);
   if(w){const kind=w.cat==='snow'?'Snow':w.cat==='storm'?'Storms':'Rain';return `${kind} likely from about ${hh(w.t)} (${Math.round(w.pop)}% chance).`}
   const mx=Math.max(...next.map(h=>h.pop??0));
-  return mx>=25?`Mostly dry for the next 24 hours, with a slight chance of a shower (up to ${Math.round(mx)}%).`:'Dry for the next 24 hours.'}
+  return mx>=25?`Mostly dry for 24 hours (shower chance up to ${Math.round(mx)}%).`:'Dry for the next 24 hours.'}
  const d=next.find(h=>(h.pop??0)<30);
  return d?`Precipitation easing by about ${hh(d.t)}.`:'Wet weather continues for the next 24 hours.';
 }
@@ -709,7 +709,7 @@ function drawChart(){
  const hasE=H.filter(h=>h.e10!=null).length>H.length*.8,lo1=h=>hasE?h.e10??h.lo:h.lo,hi1=h=>hasE?h.e90??h.hi:h.hi;
  const band=`M${H.map((h,i)=>`${x(i).toFixed(1)} ${y(hi1(h)).toFixed(1)}`).join('L')}L${H.map((h,i)=>`${x(i).toFixed(1)} ${y(lo1(h)).toFixed(1)}`).reverse().join('L')}Z`;
  const band2=hasE?`M${H.map((h,i)=>`${x(i).toFixed(1)} ${y(h.e75??h.temp).toFixed(1)}`).join('L')}L${H.map((h,i)=>`${x(i).toFixed(1)} ${y(h.e25??h.temp).toFixed(1)}`).reverse().join('L')}Z`:'';
- $('#chartnote').textContent=`Consensus temperature (orange) and dew point (green) use the left scale. ${hasE?`The light orange fan holds 80% of ${state.d.ens.n} ensemble runs and the darker band the middle half, so the true temperature should usually fall inside it.`:'The shaded band is the range across models.'} Humidity (purple dashes) and chance of precipitation (blue bars) use the right scale. Hover or tap for detail.`;
+ $('#chartnote').textContent=`Consensus temperature (orange) and dew point (green) use the left scale. ${hasE?`Shading: where 80% (light) and 50% (dark) of ${state.d.ens.n} ensemble runs land.`:'The shaded band is the range across models.'} Humidity (purple dashes) and chance of precipitation (blue bars) use the right scale. Hover or tap for detail.`;
  const bw=Math.max(1.5,(W-pl-pr2)/H.length-1.5);
  const bars=H.map((h,i)=>h.pop?`<rect x="${(x(i)-bw/2).toFixed(1)}" y="${yp(h.pop).toFixed(1)}" width="${bw.toFixed(1)}" height="${(pb-yp(h.pop)).toFixed(1)}" fill="var(--rain)" opacity=".26"/>`:'').join('');
  const every=W<560?12:6;
@@ -940,42 +940,42 @@ function renderWind(){
  const sideLow=d8(pl.lowBear),sideHigh=d8(pl.lowBear+180);
  // where
  const where=[];
- if(!L0.edge&&L0.dist>150)where.push(`The nearest low-pressure centre (${Math.round(L0.p)} hPa) is about ${km(L0.dist)} to the ${d8(L0.bear)}.`);
- else if(!L0.edge)where.push(`A low-pressure centre (${Math.round(L0.p)} hPa) is almost directly over you.`);
- else where.push(`Pressure falls toward the ${d8(L0.bear)}, where a low sits more than ${km(900)} away.`);
- if(!H0.edge&&H0.dist>150)where.push(`High pressure (${Math.round(H0.p)} hPa) is centred about ${km(H0.dist)} to the ${d8(H0.bear)}.`);
- else if(!H0.edge)where.push(`A high-pressure centre (${Math.round(H0.p)} hPa) is sitting right over you, which usually means light winds and settled weather.`);
- else where.push(`Pressure rises toward the ${d8(H0.bear)}, where high pressure lies more than ${km(900)} away.`);
+ if(!L0.edge&&L0.dist>150)where.push(`Low (${Math.round(L0.p)} hPa): ${km(L0.dist)} ${d8(L0.bear)}.`);
+ else if(!L0.edge)where.push(`Low (${Math.round(L0.p)} hPa): almost overhead.`);
+ else where.push(`Low: beyond ${km(900)} to the ${d8(L0.bear)}.`);
+ if(!H0.edge&&H0.dist>150)where.push(`High (${Math.round(H0.p)} hPa): ${km(H0.dist)} ${d8(H0.bear)}.`);
+ else if(!H0.edge)where.push(`High (${Math.round(H0.p)} hPa): overhead, so light winds and settled weather.`);
+ else where.push(`High: beyond ${km(900)} to the ${d8(H0.bear)}.`);
  // moving
  const mv=[],track=(a,b,name)=>{
   if(a.edge||b.edge){return}
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-  if(d<120){mv.push(`The ${name} is barely moving.`);return}
+  if(d<120){mv.push(`The ${name} is nearly stationary.`);return}
   const closer=b.dist<a.dist-100,away=b.dist>a.dist+100;
-  mv.push(`The ${name} is moving ${d8(Math.atan2(dx,dy)*180/Math.PI)} at about ${kmh(d/24)}${closer?', getting closer to you':away?', moving away from you':', passing by at about the same distance'}.`);
+  mv.push(`The ${name} heads ${d8(Math.atan2(dx,dy)*180/Math.PI)} at ${kmh(d/24)}${closer?', toward you':away?', away from you':', passing by'}.`);
  };
  track(L0,L1,'low');track(H0,H1,'high');
- if(!mv.length)mv.push('Both systems sit beyond the edge of the map, so their exact tracks are not clear. The pressure trend where you are is the best guide.');
+ if(!mv.length)mv.push('Both systems are off the map; your local pressure trend is the best guide.');
  const [,tw]=trendWords(d3);
- if(d3!=null)mv.push(Math.abs(d3)<.5?'Pressure where you are is steady, so no big change is on the way in the next few hours.':
-  d3<0?`Pressure where you are is ${tw.toLowerCase()} (${d3.toFixed(1)} hPa in 3 hours). Low pressure is moving in, so expect more cloud, wind and a chance of rain${Math.abs(d3)>=3.6?'. A drop this fast often means a stormy spell':''}.`:
-  `Pressure where you are is ${tw.toLowerCase()} (+${d3.toFixed(1)} hPa in 3 hours). High pressure is building, which usually brings clearing skies and calmer weather.`);
+ if(d3!=null)mv.push(Math.abs(d3)<.5?'Local pressure is steady: no big change soon.':
+  d3<0?`Local pressure ${tw.toLowerCase()} (${d3.toFixed(1)} hPa/3 h): more cloud, wind and rain likely${Math.abs(d3)>=3.6?'. A drop this fast often signals a storm':''}.`:
+  `Local pressure ${tw.toLowerCase()} (+${d3.toFixed(1)} hPa/3 h): clearing and calmer weather likely.`);
  // wind
- const wd=[],strength=pl.mag<.4?'Pressure differences across the region are small, so the wind is generally light.':pl.mag<1?'The pressure difference across the region is moderate, enough for a steady breeze.':pl.mag<1.8?'Pressure changes fairly quickly across the region, which drives a fresh to strong wind.':'Pressure changes steeply across the region, which drives strong, gusty wind.';
- if(tropics)wd.push('Near the equator the Earth\'s spin hardly turns the wind, so air flows more directly from high pressure to low.');
- else wd.push(`Air flows from high pressure toward low pressure. The Earth's spin turns it, so in the ${nh?'Northern':'Southern'} Hemisphere it circles ${nh?'counter-clockwise':'clockwise'} around lows and ${nh?'clockwise':'counter-clockwise'} around highs. With lower pressure to your ${sideLow} and higher pressure to your ${sideHigh}, that pattern points to a ${adj(nh?pl.lowBear-120:pl.lowBear+120)} wind here.`);
+ const wd=[],strength=pl.mag<.4?'Small pressure differences: light wind.':pl.mag<1?'Moderate pressure differences: a steady breeze.':pl.mag<1.8?'Tight pressure differences: fresh to strong wind.':'Very tight pressure differences: strong, gusty wind.';
+ if(tropics)wd.push('Near the equator, air flows almost straight from high to low.');
+ else wd.push(`Air circles ${nh?'counter-clockwise':'clockwise'} around lows and ${nh?'clockwise':'counter-clockwise'} around highs. With the low to your ${sideLow} and the high to your ${sideHigh}, that means a ${adj(nh?pl.lowBear-120:pl.lowBear+120)} wind here.`);
  if(w&&w.spd!=null){
-  if(w.spd<6)wd.push(`Right now the air is nearly calm (${kmh(w.spd)}), so local effects such as hills, valleys or a nearby coast decide the direction.`);
+  if(w.spd<6)wd.push(`Nearly calm now (${kmh(w.spd)}); local terrain sets the direction.`);
   else{const exp=nh?pl.lowBear-120:pl.lowBear+120,off=Math.abs(((w.dir-exp+540)%360)-180);
-   wd.push(`The wind is blowing from the ${d8(w.dir)} at ${kmh(w.spd)}${tropics?'.':off<=50?', which matches the pressure pattern.':', a little different from what the pressure pattern alone suggests. Local terrain, a coastline or a passing front can bend it.'}`)}
+   wd.push(`Now: ${kmh(w.spd)} from the ${d8(w.dir)}${tropics?'.':off<=50?', as expected.':', bent by terrain, coast or a front.'}`)}
  }
  wd.push(strength);
  if(w&&w24&&w.spd>=8&&w24.spd>=8){const turn=((w24.dir-w.dir+540)%360)-180,s=nh?1:-1;
-  if(Math.abs(turn)>=35)wd.push(`By this time tomorrow the wind turns ${turn>0?'clockwise':'counter-clockwise'} to come from the ${d8(w24.dir)}. ${turn*s>0?'A shift like this usually happens after a front has passed. Expect cooler, drier air behind it, often with gusts at first.':'A shift like this usually happens ahead of an approaching low. Expect cloud to thicken and rain to become more likely.'}`);
-  else wd.push(`The wind keeps roughly the same direction through tomorrow, from the ${d8(w24.dir)}.`);
+  if(Math.abs(turn)>=35)wd.push(`Tomorrow it swings to the ${d8(w24.dir)}: ${turn*s>0?'a front passing, then cooler, drier, gusty air.':'a low approaching, so thicker cloud and rain more likely.'}`);
+  else wd.push(`Holds from the ${d8(w24.dir)} through tomorrow.`);
  }
- const rule=tropics?'Near the equator the usual rule doesn\'t apply well, because the Earth\'s spin has little effect there.':
-  `Stand with your back to the wind. In the ${nh?'Northern':'Southern'} Hemisphere, low pressure is on your ${nh?'left':'right'} and a little ahead of you, and high pressure is on your ${nh?'right':'left'}. This is known as Buys Ballot's law.`;
+ const rule=tropics?'The usual rule breaks down near the equator.':
+  `Back to the wind: low pressure is on your ${nh?'left':'right'}, high on your ${nh?'right':'left'} (Buys Ballot's law).`;
  const lowName=L0.edge?`Lower pressure to the ${d8(L0.bear)}`:`A low to the ${d8(L0.bear)}`,highName=H0.edge?`higher pressure to the ${d8(H0.bear)}`:`a high to the ${d8(H0.bear)}`;
  $('#wsub').textContent=`${lowName} and ${highName} are ${w&&w.spd>=6?`behind today's ${adj(w.dir)} wind`:'setting the pattern here, though the air is nearly calm right now'}.`;
  $('#wtext').innerHTML=[['Where the systems are',where],['How they are moving',mv],['What it means for the wind',wd]].map(([t,ps])=>`<section><h3>${t}</h3>${ps.map(x=>`<p>${esc(x)}</p>`).join('')}</section>`).join('')+`<section class="rule"><h3>Read it yourself</h3><p>${esc(rule)}</p></section>`;
@@ -1016,7 +1016,7 @@ function drawMap(){
   <circle cx="200" cy="200" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>${(()=>{const a=((w?.dir??0)+90)*Math.PI/180,x=200+Math.sin(a)*20,y=200-Math.cos(a)*20;return `<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="${x<196?"end":x>204?"start":"middle"}" style="font-weight:600">You</text>`})()}
   ${mark(L,true)}${mark(Hc,false)}`;
  const when=WT[state.mt][1]?`${DOW[ld(g.time[ti]).getUTCDay()]} ${hh(g.time[ti])}`:'now';
- $('#mapcap').textContent=`Sea-level pressure ${when}, about ${km(1800)} across. Grey lines are isobars every ${step} hPa; red is lower pressure, blue is higher. Dashed arrows show where each centre will be 24 hours later. A + means the centre is beyond the map edge. Moving streaks trace the wind at that time.`;
+ $('#mapcap').textContent=`Pressure ${when}, ${km(1800)} across. Red is low, blue is high, lines every ${step} hPa. Dashed arrows show each centre's position in 24 hours; streaks show the wind.`;
 }
 
 /* ===== sun: directions, day length, solstices ===== */
@@ -1061,7 +1061,7 @@ function renderSun(){
   ['Daylight today',dur(len),`${trend} Today is ${chg}.`],
   ['Most daylight',kMax===0?'Today':dateOf(kMax),`${when(kMax)[0].toUpperCase()+when(kMax).slice(1)} · ${dur(L[kMax])} of daylight`],
   ['Least daylight',kMin===0?'Today':dateOf(kMin),`${when(kMin)[0].toUpperCase()+when(kMin).slice(1)} · ${dur(L[kMin])} of daylight`],...glowItems()];
- $('#sun').innerHTML=`${dial}<div><h3>Sun and daylight</h3><dl>${items.map(([k,v,sub])=>`<div><dt>${k}</dt><dd>${esc(v)}<small>${esc(sub)}</small></dd></div>`).join('')}</dl><p class="cap">The arc traces the sun's path across the sky today. Grey ticks mark the furthest north and south the sunrise and sunset reach during the year. Bearings are degrees clockwise from true north.</p></div>`;
+ $('#sun').innerHTML=`${dial}<div><h3>Sun and daylight</h3><dl>${items.map(([k,v,sub])=>`<div><dt>${k}</dt><dd>${esc(v)}<small>${esc(sub)}</small></dd></div>`).join('')}</dl><p class="cap">Arc: today's sun path. Grey ticks: the year's extreme sunrise and sunset points. Bearings from true north.</p></div>`;
 }
 
 /* ===== moon =====
@@ -1148,7 +1148,7 @@ function moonHours(t0,t1){
 const seeWord=b=>b<20?'Clear':b<45?'Mostly clear':b<70?'Partly hidden':b<88?'Mostly hidden':'Hidden';
 function moonVerdict(list,frac,short){
  if(frac<.03)return short?'New moon, so not visible':['New moon','The moon is too close to the sun to see, whatever the clouds do.'];
- if(!list.length)return short?'Not up after dark':['Not up after dark','The moon is only above the horizon during daylight in this window, so look for it in the daytime sky.'];
+ if(!list.length)return short?'Not up after dark':['Not up after dark','Only up in daylight, so look for it in the daytime sky.'];
  const avg=list.reduce((p,x)=>p+x.b,0)/list.length,best=list.reduce((a,x)=>x.b<a.b-2?x:a,list[0]),clearShare=list.filter(x=>x.b<45).length/list.length;
  const hiOnly=list.filter(x=>x.h.chi!=null&&x.h.chi>=50&&(x.h.cl??0)<25&&(x.h.cm??0)<25).length>=list.length/2;
  const rain=list.some(x=>WET.includes(x.h.cat)&&(x.h.pop??0)>=60);
@@ -1174,14 +1174,14 @@ function renderMoon(){
   <div><dt>Moonrise</dt><dd>${esc(rt)}<small>${esc(rsub)}</small></dd></div>
   <div><dt>Moonset</dt><dd>${esc(st)}<small>${esc(ssub)}</small></dd></div></dl>
   <div class="phases">${ph.map(x=>`<div>${moonSVG(x.t,lat)}<span><b>${esc(x.name)}</b><small>${esc(dstr(x.t))}, ${esc(hm(x.t))}<br>${esc(dleft(x.t))}</small></span></div>`).join('')}</div>
-  <p class="cap">Moonrise and moonset are for today, local time. Bearings are degrees clockwise from true north. Times are calculated, so allow a few minutes either way.</p></div>${tonightHTML(now)}`;
+  <p class="cap">Today's times, ± a few minutes. Bearings from true north.</p></div>${tonightHTML(now)}`;
 }
 function tonightHTML(now){
  const list=moonHours(now-36e5,now+24*36e5),{frac}=moonIllum(now),[head,body]=moonVerdict(list,frac);
  const best=list.length?list.reduce((a,x)=>x.b<a.b-2?x:a,list[0]):null;
  const win=list.length?`${hh(list[0].t)} to ${hh(list[list.length-1].t+36e5)}`:'';
  const strip=list.length&&frac>=.03?`<div class="sky" role="img" aria-label="Hourly cloud cover while the moon is up">${list.map(x=>`<div class="${x===best&&x.b<70?'best':''}"><i style="--o:${(1-x.b/100*.92).toFixed(2)};background:color-mix(in srgb,#8d97a8 ${Math.round(x.b)}%,#141c3a)"></i><b>${Math.round(x.b)}%</b><small>${hh(x.t)}</small></div>`).join('')}</div>`:'';
- return `<div id="moonsee"><h4>Seeing the moon tonight: ${esc(head)}</h4><p>${esc(body)}${win?` The moon is up after dark from about ${esc(win)}.`:''}</p>${strip}${strip?'<p class="cap">Each square is an hour with the moon up after dark. The number is how much of the sky is blocked by cloud, counting low and mid cloud fully and thin high cloud at half. The brighter the moon, the clearer the view.</p>':''}</div>`;
+ return `<div id="moonsee"><h4>Seeing the moon tonight: ${esc(head)}</h4><p>${esc(body)}${win?` The moon is up after dark from about ${esc(win)}.`:''}</p>${strip}${strip?'<p class="cap">Each square is an hour with the moon up after dark, showing % of sky blocked by cloud. Brighter means clearer.</p>':''}</div>`;
 }
 
 /* ===== radar (RainViewer frames over a CARTO / OpenStreetMap base map) ===== */
@@ -1274,7 +1274,7 @@ function renderNowcast(){
  else if(wet(sl[0])){const dry=sl.findIndex((x,i)=>i>0&&!wet(x)&&(!sl[i+1]||!wet(sl[i+1])));line=dry<0?`${word} ${kind.toLowerCase()} now, continuing for at least 3 hours.`:`${word} ${kind.toLowerCase()} now, easing in about ${mins(sl[dry].t)} minutes (around ${hm(sl[dry].t)}).`}
  else{const st=sl.find(wet),en=sl.findIndex(x=>x.t>st.t&&!wet(x));line=`${word} ${kind.toLowerCase()} starting in about ${mins(st.t)} minutes (around ${hm(st.t)})${en>0?`, lasting about ${Math.round((sl[en].t-st.t)/6e4)} minutes`:''}.`}
  const any=sl.some(wet),mx=Math.max(1,...sl.map(x=>x.p));
- box.innerHTML=`<b>${esc(line)}</b>${any?`<div class="bars" role="img" aria-label="Precipitation in 15-minute steps for the next 3 hours">${sl.map(x=>`<i style="height:${Math.max(2,x.p/mx*44).toFixed(0)}px;opacity:${x.p>=.1?1:.35}" title="${esc(hm(x.t))}: ${esc(pr(x.p))}"></i>`).join('')}</div><div class="ax"><span>Now</span><span>+1 h</span><span>+2 h</span><span>+3 h</span></div>`:''}${hiRes(state.place)?'':'<p class="nc">Detailed short-range data isn\'t available here, so this is smoothed from the hourly forecast.</p>'}`;
+ box.innerHTML=`<b>${esc(line)}</b>${any?`<div class="bars" role="img" aria-label="Precipitation in 15-minute steps for the next 3 hours">${sl.map(x=>`<i style="height:${Math.max(2,x.p/mx*44).toFixed(0)}px;opacity:${x.p>=.1?1:.35}" title="${esc(hm(x.t))}: ${esc(pr(x.p))}"></i>`).join('')}</div><div class="ax"><span>Now</span><span>+1 h</span><span>+2 h</span><span>+3 h</span></div>`:''}${hiRes(state.place)?'':'<p class="nc">Estimated from the hourly forecast (no detailed data here).</p>'}`;
  if(any)$('#outlook').style.display='none';else $('#outlook').style.display='';
 }
 
@@ -1293,36 +1293,36 @@ function hazards(){
  const when=t=>{const k=dateKey(t),dk=dateKey(Date.now());return k===dk?(ld(t).getUTCHours()>=18?'tonight':'today'):k===dateKey(Date.now()+864e5)?'tomorrow':DAYN[ld(t).getUTCDay()]};
  // freezing rain
  const frz=win.filter(h=>[56,57,66,67].includes(h.code)&&(h.pop??0)>=40);
- if(frz.length)add('#ff3b30','Freezing rain',`Expected ${when(frz[0].t)} ${span(frz)}. Rain will freeze on contact, so roads, paths and cars may glaze over.`);
+ if(frz.length)add('#ff3b30','Freezing rain',`Expected ${when(frz[0].t)} ${span(frz)}. Ice will glaze roads and cars.`);
  // frost on cars: next morning 2–9 am
  const morn=win.filter(h=>hr(h)>=2&&hr(h)<=9&&h.t>Date.now());
  if(morn.length){const mn=morn.reduce((a,h)=>h.temp<a.temp?h:a,morn[0]),surf=Math.min(...morn.map(h=>h.tsurf??h.temp)),calm=morn.filter(h=>(h.wind??0)<12).length>=morn.length/2,clear=morn.filter(h=>(h.cloud??100)<50).length>=morn.length/2,moist=(mn.rh??0)>=75;
   const level=mn.temp<=-1||surf<=-1?'likely':(mn.temp<=1.5||surf<=0)&&(clear||calm)&&moist?'likely':mn.temp<=3&&clear&&calm&&moist?'possible':null;
-  if(level)add(level==='likely'?'#5aa2ff':'#9fc3ff',`Frost on cars ${level} ${when(mn.t)} morning`,`Low of ${tf(mn.temp)} around ${hh(mn.t)}${clear?' under clear skies':''}. Allow a few extra minutes to clear the windshield.`)}
+  if(level)add(level==='likely'?'#5aa2ff':'#9fc3ff',`Frost on cars ${level} ${when(mn.t)} morning`,`Low of ${tf(mn.temp)} around ${hh(mn.t)}${clear?' under clear skies':''}. Allow time to scrape.`)}
  // black ice: surface at or below freezing after wet weather
  const ice=win.filter((h,k)=>(h.tsurf??h.temp)<=.3&&H.slice(Math.max(0,i0+k-12),i0+k+1).some(x=>(x.pr??0)>=.3||(x.snow??0)>0)&&!frz.includes(h));
- if(ice.length)add('#5aa2ff','Icy patches possible',`Surfaces may freeze ${when(ice[0].t)} ${span(ice.slice(0,1))} after recent wet weather. Take care on untreated roads, bridges and paths.`);
+ if(ice.length)add('#5aa2ff','Icy patches possible',`Surfaces may freeze ${when(ice[0].t)} ${span(ice.slice(0,1))} after wet weather. Watch bridges and paths.`);
  // snow accumulation
  const sn=win.reduce((a,h)=>a+(h.snow??0),0);
  if(sn>=1){const s=win.filter(h=>(h.snow??0)>0);add(sn>=10?'#ff6b35':'#9fc3ff',`Snow: ${state.units==='us'?(sn/2.54).toFixed(1)+' in':sn.toFixed(0)+' cm'} possible`,`Falling mainly ${when(s[0].t)} ${span(s.length>1?[s[0],s[s.length-1]]:s)}.`)}
  // heavy rain in any 6-hour window
  let best=0,bt=null;for(let k=0;k+6<=win.length;k++){const v=win.slice(k,k+6).reduce((a,h)=>a+(h.pr??0),0);if(v>best){best=v;bt=win[k].t}}
- if(best>=15)add(best>=40?'#ff3b30':'#ffb020','Heavy rain',`About ${pr(best)} in 6 hours from around ${hh(bt)} ${when(bt)}. Watch for standing water and flooding in low spots.`);
+ if(best>=15)add(best>=40?'#ff3b30':'#ffb020','Heavy rain',`About ${pr(best)} in 6 hours from around ${hh(bt)} ${when(bt)}. Flooding possible in low spots.`);
  // thunderstorms
  const ts=win.filter(h=>h.cat==='storm'||((h.cape??0)>=1000&&(h.pop??0)>=30));
- if(ts.length){const cp=Math.max(...ts.map(h=>h.cape??0));add(cp>=2500?'#ff6b35':'#ffb020',`Thunderstorms possible ${when(ts[0].t)}`,`Most likely ${span(ts.length>1?[ts[0],ts[ts.length-1]]:ts)}.${cp>=2500?' The atmosphere is very unstable, so storms could be strong with hail and damaging gusts.':''} When thunder roars, go indoors.`)}
+ if(ts.length){const cp=Math.max(...ts.map(h=>h.cape??0));add(cp>=2500?'#ff6b35':'#ffb020',`Thunderstorms possible ${when(ts[0].t)}`,`Most likely ${span(ts.length>1?[ts[0],ts[ts.length-1]]:ts)}.${cp>=2500?' Could be strong, with hail and damaging gusts.':''} Thunder means go indoors.`)}
  // wind
  const g=win.reduce((a,h)=>(h.gust??0)>(a.gust??0)?h:a,win[0]);
- if((g.gust??0)>=60)add(g.gust>=90?'#ff3b30':'#ffb020',`${g.gust>=90?'Damaging':'Strong'} wind gusts`,`Up to ${spd(g.gust)} around ${hh(g.t)} ${when(g.t)}. Secure loose items outdoors.`);
+ if((g.gust??0)>=60)add(g.gust>=90?'#ff3b30':'#ffb020',`${g.gust>=90?'Damaging':'Strong'} wind gusts`,`Up to ${spd(g.gust)} around ${hh(g.t)} ${when(g.t)}. Secure loose items.`);
  // fog
  const fog=win.filter(h=>h.cat==='fog'||(h.vis!=null&&h.vis<1000));
- if(fog.length)add('#9aa6b8',`Fog ${when(fog[0].t)}`,`Visibility may drop below ${state.units==='us'?'half a mile':'1 km'} ${span(fog.length>1?[fog[0],fog[fog.length-1]]:fog)}. Use low-beam headlights.`);
+ if(fog.length)add('#9aa6b8',`Fog ${when(fog[0].t)}`,`Visibility may drop below ${state.units==='us'?'half a mile':'1 km'} ${span(fog.length>1?[fog[0],fog[fog.length-1]]:fog)}. Use low beams.`);
  // heat and cold
  const hot=win.reduce((a,h)=>(h.app??-99)>(a.app??-99)?h:a,win[0]),cold=win.reduce((a,h)=>(h.app??99)<(a.app??99)?h:a,win[0]);
- if((hot.app??0)>=32)add(hot.app>=40?'#ff3b30':'#ff6b35',hot.app>=40?'Extreme heat':'Heat',`Feels like ${tf(hot.app)} around ${hh(hot.t)} ${when(hot.t)}. Drink plenty of water and limit time in the midday sun.`);
- if((cold.app??0)<=-18)add(cold.app<=-28?'#ff3b30':'#5aa2ff','Dangerous cold',`Feels like ${tf(cold.app)} around ${hh(cold.t)} ${when(cold.t)}. Exposed skin can get frostbite quickly.`);
+ if((hot.app??0)>=32)add(hot.app>=40?'#ff3b30':'#ff6b35',hot.app>=40?'Extreme heat':'Heat',`Feels like ${tf(hot.app)} around ${hh(hot.t)} ${when(hot.t)}. Hydrate and avoid midday sun.`);
+ if((cold.app??0)<=-18)add(cold.app<=-28?'#ff3b30':'#5aa2ff','Dangerous cold',`Feels like ${tf(cold.app)} around ${hh(cold.t)} ${when(cold.t)}. Frostbite risk.`);
  // UV
- if((D[0].sun?.uv??0)>=8&&Date.now()<D[0].sun.set)add('#b36bff','Very high UV today',`UV index up to ${Math.round(D[0].sun.uv)} around midday. Unprotected skin can burn in under 15 minutes.`);
+ if((D[0].sun?.uv??0)>=8&&Date.now()<D[0].sun.set)add('#b36bff','Very high UV today',`UV index up to ${Math.round(D[0].sun.uv)} around midday. Burn time under 15 min.`);
  return out;
 }
 function renderHazards(){const hz=hazards();$('#hazband').hidden=!hz.length;$('#hazards').innerHTML=hz.map(h=>`<li style="--sev:${h.sev}"><div><b>${esc(h.title)}</b><span>${esc(h.body)}</span></div></li>`).join('')}
@@ -1360,7 +1360,7 @@ function renderTrack(){
  const sc=state.x.scores,box=$('#track');if(!sc){box.innerHTML='';return}
  const rows=MODELS.filter(m=>sc[m.id]).map(m=>({m,...sc[m.id]})).sort((a,b)=>a.mae-b.mae),mx=Math.max(...rows.map(r=>r.mae)),days=Math.max(...rows.map(r=>r.days));
  const e=v=>`${dT(v).toFixed(1)}°`;
- box.innerHTML=`<h3>Local track record</h3><p class="sub">How far off each model's next-day temperature forecast has been here over the last ${days} days, checked against ERA5 reanalysis (a reconstruction of past weather from observations). The consensus now gives more weight to the models that have done best where you are.</p>
+ box.innerHTML=`<h3>Local track record</h3><p class="sub">Each model's average next-day temperature error here over the last ${days} days. The best performers now count more in the consensus.</p>
  <div class="trow head"><div>Model</div><div>Average miss</div><div class="r">Avg. miss</div><div class="r hit">Rain days right</div><div class="r">Weight change</div></div>
  ${rows.map((r,i)=>`<div class="trow ${i?'':'best'}"><div class="nm">${esc(r.m.name)}</div><div class="eb"><i style="width:${(r.mae/mx*100).toFixed(1)}%"></i></div><div class="r">${e(r.mae)}${Math.abs(r.bias)>=.6?`<small style="display:block;color:var(--mute);font-size:13px">runs ${r.bias>0?'warm':'cold'}</small>`:''}</div><div class="r hit">${r.hit==null?'—':Math.round(r.hit*100)+'%'}</div><div class="r">${r.m.f?`<span class="${r.m.f>=1?'up':'dn'}">${r.m.f>=1?'+':''}${Math.round((r.m.f-1)*100)}%</span>`:'—'}</div></div>`).join('')}`;
 }
@@ -1496,7 +1496,7 @@ function renderActs(){
  const when=t=>{const k=dateKey(t),nh=ld(Date.now()).getUTCHours();return k===dateKey(Date.now())?(ld(t).getUTCHours()>=18?'Tonight':'Today'):k===dateKey(Date.now()+864e5)?(ld(t).getUTCHours()<5&&nh>=15?'Tonight':'Tomorrow'):DAYN[ld(t).getUTCDay()]};
  $('#actband').hidden=false;
  $('#acts').innerHTML=A.map(([name,len,f,why])=>{const b=bestWindow(hs,len,f);
-  if(!b||b.v<.3)return `<div style="--c:var(--mute)"><h4>${name}</h4><span class="q">Not great</span><b>No good window</b><p>${name==='Stargazing'?'Too cloudy or too bright in the next day and a half.':'Conditions stay poor through the next day and a half.'}</p></div>`;
+  if(!b||b.v<.3)return `<div style="--c:var(--mute)"><h4>${name}</h4><span class="q">Not great</span><b>No good window</b><p>${name==='Stargazing'?'Too cloudy or bright for 36 hours.':'Poor for the next 36 hours.'}</p></div>`;
   const q=b.v>=.75?['Great','light-dark(#0b8a6c,#3fd1a8)']:b.v>=.55?['Good','var(--rain)']:['Fair','var(--mute)'],mid=b.w[Math.floor(b.w.length/2)];
   return `<div style="--c:${q[1]}"><h4>${name}</h4><span class="q">${q[0]}</span><b>${when(b.w[0].t)} ${hh(b.w[0].t)} to ${hh(b.w[b.w.length-1].t+36e5)}</b><p>${esc(why(mid))}</p></div>`}).join('');
 }
@@ -1664,7 +1664,7 @@ function renderCompare(){
   ${isSaved(r.p)?`<button class="rm" data-rm="${placeKey(r.p)}" aria-label="Remove ${esc(shortName(r.p))}">×</button>`:''}
   <header>${icon(cat(w.code),w.isDay)}<div><h3>${esc(shortName(r.p))}</h3><span>${esc(c&&!isSaved(r.p)?'Current place, not saved':(r.p.sub||''))}</span></div><span class="big">${tf(c&&state.d?state.heroT??w.now:w.now)}</span></header>
   <div class="wk">${w.days.map((d,j)=>`<div class="${best[j]===i?'win':''}" title="${best[j]===i?'Most comfortable of your places this day':''}"><span class="d">${j?d.dow:'Today'}</span>${icon(d.cat,true)}<span class="h">${tf(d.hi)}</span><br><span class="l">${tf(d.lo)}</span><div class="p">${(d.pop??0)>=20?Math.round(d.pop)+'%':''}</div></div>`).join('')}</div>
-  </div>`}).join('')+`<p class="sub" style="grid-column:1/-1;margin:0">Shaded days mark the place with the most comfortable weather that day: closest to 72°F (22°C) and least chance of rain.</p>`;
+  </div>`}).join('')+`<p class="sub" style="grid-column:1/-1;margin:0">Shaded: the most comfortable place each day (nearest 72°F / 22°C, driest).</p>`;
  $('#cmp').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();setSaved(getSaved().filter(x=>placeKey(x)!==rm.dataset.rm));renderPlaces();loadCompare();return}
   const pc=e.target.closest('.pc');if(!pc)return;const p=list.find(x=>placeKey(x)===pc.dataset.k);if(p&&!sameP(p,state.place)){go(p);scrollTo({top:0,behavior:'smooth'})}};
  $('#cmp').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pc')){e.preventDefault();e.target.click()}};
