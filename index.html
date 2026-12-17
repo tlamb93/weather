@@ -87,6 +87,31 @@ button{cursor:pointer}
 #hazards span{color:var(--mute)}
 #hazband{border-bottom:1px solid var(--line)}
 
+/* changes, track record, drift */
+#chgband{border-bottom:1px solid var(--line)}
+#changes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px 32px}
+#changes li{font-size:17px;padding-left:28px;position:relative}
+#changes li::before{position:absolute;left:0;top:0;font-weight:700;color:var(--c)}
+#changes li.up::before{content:"\2191"}#changes li.down::before{content:"\2193"}
+#track{margin-top:36px}
+#track h3{font:500 22px/1.2 Outfit,sans-serif;margin:0 0 6px}
+.trow{display:grid;grid-template-columns:minmax(0,11em) minmax(80px,1fr) 6.5em 6em 7.5em;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.trow.head{border:0;color:var(--mute);font-size:13px;padding:0}
+.trow .r{text-align:right}
+.trow .eb{height:10px;border-radius:5px;background:var(--line);position:relative}
+.trow .eb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--rain)}
+.trow.best .eb i{background:var(--acc)}
+.trow .nm{font-weight:600}
+.trow .up{color:light-dark(#0b8a6c,#3fd1a8)}.trow .dn{color:var(--lowc)}
+@media(max-width:640px){.trow{grid-template-columns:minmax(0,1fr) 5.5em 6em;row-gap:6px}.trow .eb{grid-column:1/-1;order:5}.trow .hit{display:none}}
+#days .drift{grid-column:1/-1}
+#days .drift .cols{display:flex;gap:6px;align-items:flex-end;margin-top:6px;overflow-x:auto}
+#days .drift .cols div{flex:0 0 auto;min-width:58px;text-align:center}
+#days .drift .cols i{display:block;margin:0 auto 4px;width:26px;border-radius:4px 4px 0 0;background:var(--acc);opacity:.75}
+#days .drift .cols div.now i{opacity:1}
+#days .drift .cols b{display:block;font:500 15px Outfit,sans-serif}
+#days .drift .cols small{font-size:13px;color:var(--mute)}
+
 /* feel */
 .h3{font:500 20px/1.2 Outfit,sans-serif;margin:32px 0 14px}
 #feelNow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 40px;align-items:start}
@@ -278,6 +303,13 @@ footer a{color:inherit}
  </div>
 </section>
 
+<section class="band" id="chgband" hidden>
+ <div class="wrap">
+  <h2 id="chgtitle">What's changed</h2>
+  <ul id="changes"></ul>
+ </div>
+</section>
+
 <section class="band" id="feel">
  <div class="wrap">
   <h2>What it feels like</h2>
@@ -338,6 +370,7 @@ footer a{color:inherit}
   <h2 id="mtitle">How the models compare</h2>
   <p class="sub" id="msub"></p>
   <div id="models"></div>
+  <div id="track"></div>
  </div>
 </section>
 
@@ -346,7 +379,7 @@ footer a{color:inherit}
   <h2>How the consensus is built</h2>
   <div id="how">
    <div><h3>Many models, one answer</h3><p>Each forecast centre runs its own physics model. Averaging them cancels out the errors of any single one. On average this beats every individual model.</p></div>
-   <div><h3>Weighted by track record</h3><p>Models with better global verification scores count for more. ECMWF leads, followed by the UK Met Office, ICON, Météo-France, GFS, GEM and JMA. In the US, the NWS forecast is blended in at high weight because forecasters have already corrected it locally.</p></div>
+   <div><h3>Weighted by track record</h3><p>Models with better global verification scores count for more, then the weights are tuned to how each model has actually done at your location over the last month. ECMWF leads, followed by the UK Met Office, ICON, Météo-France, GFS, GEM and JMA. In the US, the NWS forecast is blended in at high weight because forecasters have already corrected it locally.</p></div>
    <div><h3>Confidence you can see</h3><p>When the models agree, confidence is high. When they spread apart, it drops, and the chart and daily bars show you by how much. The chance of rain is the share of models that predict it, combined with the NWS probability where available.</p></div>
   </div>
  </div>
@@ -461,7 +494,8 @@ async function fetchAll(p){
   nws(p)
  ]);
  if(a.status!=='fulfilled')throw a.reason;
- const d=build(a.value,b.value,c.value,n.value);d.grid=g.value||null;return d;
+ applyLocalWeights(lsGet('wx-score-'+placeKey(p),12*36e5));
+ const raw=[a.value,b.value,c.value,n.value],d=build(...raw);d.raw=raw;d.grid=g.value||null;return d;
 }
 
 // Per-source daily extremes for the expanded day view
@@ -644,7 +678,7 @@ function dayMore(d){
   ['Confidence',cw,`Sources agree on the high within ±${Math.max(.5,dT(d.sd||0)).toFixed(1)}°`]
  ];
  const sum=`${CATNAME[d.cat]}. ${feelWords(agg(hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}).length?hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}):hs,d.sun?.uv))}`;
- return `<div class="more" id="more${d.dk}"><p class="sum">${esc(sum)}</p>${items.map(([k,v,sub])=>`<div><span>${k}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`).join('')}<p class="src">Ranges use the ${top.length} most accurate sources available for this day: ${esc(top.map(x=>x.m.name).join(', '))}.</p></div>`;
+ return `<div class="more" id="more${d.dk}"><p class="sum">${esc(sum)}</p>${items.map(([k,v,sub])=>`<div><span>${k}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`).join('')}${driftHTML(d)}<p class="src">Ranges use the ${top.length} most accurate sources available for this day: ${esc(top.map(x=>x.m.name).join(', '))}.</p></div>`;
 }
 function renderDays(){
  const D=state.d.days,sLo=d=>d.ens?Math.min(d.ens.lo10,d.lo):d.minLo,sHi=d=>d.ens?Math.max(d.ens.hi90,d.hi):d.maxHi,lo=Math.min(...D.map(sLo)),hi=Math.max(...D.map(sHi)),p=v=>((v-lo)/(hi-lo||1)*100).toFixed(1);
@@ -1195,21 +1229,108 @@ function hazards(){
 }
 function renderHazards(){const hz=hazards();$('#hazband').hidden=!hz.length;$('#hazards').innerHTML=hz.map(h=>`<li style="--sev:${h.sev}"><div><b>${esc(h.title)}</b><span>${esc(h.body)}</span></div></li>`).join('')}
 
+/* localStorage cache */
+const placeKey=p=>`${(+p.lat).toFixed(2)},${(+p.lon).toFixed(2)}`;
+function lsGet(k,ttl){try{const o=JSON.parse(localStorage.getItem(k));return o&&Date.now()-o.at<ttl?o.v:null}catch{return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify({at:Date.now(),v}))}catch{}}
+async function lsCached(k,ttl,fn){const v=lsGet(k,ttl);if(v)return v;const n=await fn();if(n)lsSet(k,n);return n}
+const ymd=t=>new Date(t).toISOString().slice(0,10);
+
+/* 2. Local track record: each model's next-day forecasts over the last month vs. ERA5 reanalysis here */
+async function fetchScores(p){
+ const truthP=getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${ymd(Date.now()-33*864e5)}&end_date=${ymd(Date.now()-864e5)}&hourly=temperature_2m,precipitation&timeformat=unixtime`);
+ const runs=await Promise.allSettled(MODELS.map(m=>getJSON(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=temperature_2m_previous_day1,precipitation_previous_day1&models=${m.id}&past_days=33&forecast_days=1&timeformat=unixtime`)));
+ const tr=await truthP,obs=new Map(),obsP=new Map();
+ tr.hourly.time.forEach((t,i)=>{if(tr.hourly.temperature_2m[i]!=null)obs.set(t,tr.hourly.temperature_2m[i]);if(tr.hourly.precipitation[i]!=null)obsP.set(t,tr.hourly.precipitation[i])});
+ const out={};
+ runs.forEach((r,k)=>{if(r.status!=='fulfilled')return;const h=r.value.hourly,tk=Object.keys(h).find(x=>x.startsWith('temperature_2m_previous_day1')),pk=Object.keys(h).find(x=>x.startsWith('precipitation_previous_day1'));if(!tk)return;
+  let e=0,n=0,bias=0;const dayF={},dayO={};
+  h.time.forEach((t,i)=>{const f=h[tk][i],o=obs.get(t);if(f!=null&&o!=null){e+=Math.abs(f-o);bias+=f-o;n++}
+   const dk=ymd(t*1000),fp=pk?h[pk][i]:null,op=obsP.get(t);if(fp!=null&&op!=null){dayF[dk]=(dayF[dk]||0)+fp;dayO[dk]=(dayO[dk]||0)+op}});
+  const days=Object.keys(dayO),hit=days.length?days.filter(d=>(dayF[d]>=1)===(dayO[d]>=1)).length/days.length:null;
+  if(n>=24*7)out[MODELS[k].id]={mae:e/n,bias:bias/n,hours:n,days:Math.round(n/24),hit};
+ });
+ return Object.keys(out).length>=3?out:null;
+}
+function applyLocalWeights(sc){
+ MODELS.forEach(m=>{m.w0??=m.w;m.w=m.w0;m.f=null});
+ if(!sc)return;
+ const maes=Object.values(sc).map(x=>x.mae).sort((a,b)=>a-b),med=maes[Math.floor(maes.length/2)];
+ MODELS.forEach(m=>{const s=sc[m.id];if(!s)return;m.f=Math.max(.6,Math.min(1.6,(med/s.mae)**1.5));m.w=m.w0*m.f});
+}
+function renderTrack(){
+ const sc=state.x.scores,box=$('#track');if(!sc){box.innerHTML='';return}
+ const rows=MODELS.filter(m=>sc[m.id]).map(m=>({m,...sc[m.id]})).sort((a,b)=>a.mae-b.mae),mx=Math.max(...rows.map(r=>r.mae)),days=Math.max(...rows.map(r=>r.days));
+ const e=v=>`${dT(v).toFixed(1)}°`;
+ box.innerHTML=`<h3>Local track record</h3><p class="sub">How far off each model's next-day temperature forecast has been here over the last ${days} days, checked against ERA5 reanalysis (a reconstruction of past weather from observations). The consensus now gives more weight to the models that have done best where you are.</p>
+ <div class="trow head"><div>Model</div><div>Average miss</div><div class="r">Avg. miss</div><div class="r hit">Rain days right</div><div class="r">Weight change</div></div>
+ ${rows.map((r,i)=>`<div class="trow ${i?'':'best'}"><div class="nm">${esc(r.m.name)}</div><div class="eb"><i style="width:${(r.mae/mx*100).toFixed(1)}%"></i></div><div class="r">${e(r.mae)}${Math.abs(r.bias)>=.6?`<small style="display:block;color:var(--mute);font-size:13px">runs ${r.bias>0?'warm':'cold'}</small>`:''}</div><div class="r hit">${r.hit==null?'—':Math.round(r.hit*100)+'%'}</div><div class="r">${r.m.f?`<span class="${r.m.f>=1?'up':'dn'}">${r.m.f>=1?'+':''}${Math.round((r.m.f-1)*100)}%</span>`:'—'}</div></div>`).join('')}`;
+}
+
+/* 3a. What changed since the last visit */
+function snapshot(d){return d.days.map(x=>({dk:x.dk,hi:x.hi,lo:x.lo,pop:x.pop}))}
+function diffSnap(old,d){
+ const out=[];
+ for(const o of old.v){const n=d.days.find(x=>x.dk===o.dk);if(!n)continue;
+  const name=n.dk===d.days[0].dk?'Today':DAYN[ld(n.t).getUTCDay()],dh=n.hi-o.hi,dl=n.lo-o.lo,dp=(n.pop??0)-(o.pop??0);
+  if(Math.abs(dh)>=2)out.push({s:Math.abs(dh),dir:dh>0?'up':'down',c:dh>0?'var(--acc)':'var(--rain)',t:`${name}'s high is now ${tf(n.hi)}, ${dh>0?'up':'down'} from ${tf(o.hi)}`});
+  if(Math.abs(dl)>=2.5)out.push({s:Math.abs(dl)*.8,dir:dl>0?'up':'down',c:dl>0?'var(--acc)':'var(--rain)',t:`${name}'s low is now ${tf(n.lo)}, ${dl>0?'up':'down'} from ${tf(o.lo)}`});
+  if(Math.abs(dp)>=20)out.push({s:Math.abs(dp)/8,dir:dp>0?'up':'down',c:'var(--rain)',t:`Chance of rain ${name==='Today'?'today':'on '+name} ${dp>0?'rose':'dropped'} from ${Math.round(o.pop??0)}% to ${Math.round(n.pop??0)}%`});
+ }
+ return out.sort((a,b)=>b.s-a.s).slice(0,6);
+}
+function ago(ms){const m=Math.round(ms/6e4);return m<60?`${m} minutes ago`:m<48*60?`${Math.round(m/60)} hour${Math.round(m/60)===1?'':'s'} ago`:`${Math.round(m/1440)} days ago`}
+function trackChanges(p){
+ const k='wx-snap-'+placeKey(p);let old=null;try{old=JSON.parse(localStorage.getItem(k))}catch{}
+ if(!state.x.chg&&old&&Date.now()-old.at>=20*6e4)state.x.chg={at:old.at,list:diffSnap(old,state.d)};
+ try{localStorage.setItem(k,JSON.stringify({at:Date.now(),v:snapshot(state.d)}))}catch{}
+}
+function renderChanges(){
+ const c=state.x.chg,list=c?.list||[];$('#chgband').hidden=!list.length;if(!list.length)return;
+ $('#chgtitle').textContent=`Since you last checked, ${ago(Date.now()-c.at)}`;
+ $('#changes').innerHTML=list.map(x=>`<li class="${x.dir}" style="--c:${x.c}">${esc(x.t)}</li>`).join('');
+}
+
+/* 3b. Forecast drift: how each day's forecast has moved over the past week (ECMWF runs) */
+async function fetchDrift(p){
+ const L=[1,2,3,4,5,6,7],v=['temperature_2m','precipitation',...L.flatMap(n=>[`temperature_2m_previous_day${n}`,`precipitation_previous_day${n}`])].join(',');
+ const r=await getJSON(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=${v}&models=ecmwf_ifs025&forecast_days=7&timeformat=unixtime`),h=r.hourly,key=b=>Object.keys(h).find(x=>x===b||x.startsWith(b+'_'));
+ const out={};
+ [0,...L].forEach(n=>{const tk=key(n?`temperature_2m_previous_day${n}`:'temperature_2m'),pk=key(n?`precipitation_previous_day${n}`:'precipitation');if(!tk)return;
+  const by={};h.time.forEach((t,i)=>{const dk=dateKey(t*1000),o=by[dk]??={T:[],P:0,np:0};if(h[tk][i]!=null)o.T.push(h[tk][i]);if(pk&&h[pk][i]!=null){o.P+=h[pk][i];o.np++}});
+  Object.entries(by).forEach(([dk,o])=>{if(o.T.length<18)return;(out[dk]??=[]).push({lead:n,hi:Math.max(...o.T),lo:Math.min(...o.T),pr:o.np>=18?o.P:null})})});
+ Object.values(out).forEach(a=>a.sort((x,y)=>y.lead-x.lead));
+ return out;
+}
+function driftHTML(d){
+ const a=state.x.drift?.[d.dk];if(!a||a.length<3)return '';
+ const lo=Math.min(...a.map(x=>x.hi)),hi=Math.max(...a.map(x=>x.hi)),first=a[0],last=a[a.length-1],dh=last.hi-first.hi;
+ const prs=a.filter(x=>x.pr!=null),dpr=prs.length>=2?prs[prs.length-1].pr-prs[0].pr:0;
+ const say=`${Math.abs(dh)<1?`The forecast high has held steady over the last ${first.lead} days`:`The forecast high has ${dh>0?'risen':'fallen'} ${Math.abs(dT(dh)).toFixed(0)}° over the last ${first.lead} days`}${prs.length>=2&&Math.abs(dpr)>=2?`, and expected precipitation has ${dpr>0?'increased':'decreased'} from ${pr(prs[0].pr)} to ${pr(prs[prs.length-1].pr)}`:''}. ${hi-lo>=2.5?'A forecast that keeps moving like this is less certain, so expect further changes.':hi-lo<1.2?'A forecast this steady is usually reliable.':''}`;
+ return `<div class="drift"><span>Forecast trend (ECMWF)</span><b>${esc(say)}</b><div class="cols">${a.map(x=>`<div class="${x.lead?'':'now'}"><i style="height:${(8+(x.hi-lo)/((hi-lo)||1)*34).toFixed(0)}px"></i><b>${tf(x.hi)}</b><small>${x.lead?`${x.lead} day${x.lead>1?'s':''} ago`:'Now'}</small></div>`).join('')}</div></div>`;
+}
+
 state.x={};
 async function loadExtras(p){
  const key=p.lat+','+p.lon;
- const [e,nc,al]=await Promise.allSettled([
+ const [e,nc,al,sc,dr]=await Promise.allSettled([
   cached('ens'+key,55*60e3,()=>fetchEns(p)),
   fetchNowcast(p),
-  fetchAlerts(p)
+  fetchAlerts(p),
+  lsCached('wx-score-'+placeKey(p),12*36e5,()=>fetchScores(p)),
+  cached('drift'+key,3*36e5,()=>fetchDrift(p))
  ]);
  if(state.place!==p||!state.d)return;
- state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[]};
+ state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[],scores:sc.value||null,drift:dr.value||null,ens:e.value||null};
+ // rebuild with locally tuned weights
+ applyLocalWeights(state.x.scores);
+ const d=build(...state.d.raw);d.raw=state.d.raw;d.grid=state.d.grid;d.at=state.d.at;state.d=d;
  if(e.value)applyEns(state.d,e.value);
+ trackChanges(p);
  render();
 }
 
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderAlerts();renderNowcast();renderHazards();renderFeel();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();drawChart()}
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderAlerts();renderNowcast();renderHazards();renderFeel();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
