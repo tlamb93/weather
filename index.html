@@ -66,6 +66,42 @@ button{cursor:pointer}
 #details b{font:500 26px/1.2 Outfit,sans-serif}
 #details small{color:var(--mute);font-size:13px}
 
+/* feel */
+.h3{font:500 20px/1.2 Outfit,sans-serif;margin:32px 0 14px}
+#feelNow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+#feelNow .big{font:500 clamp(22px,2.8vw,30px)/1.25 Outfit,sans-serif;margin:0 0 8px}
+#feelNow p{margin:0 0 6px}
+.note{color:var(--mute)}
+.wearlab{font-size:14px;color:var(--mute);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.chips li{background:var(--soft);border-radius:18px;padding:6px 14px;font-size:15px}
+#feelTmr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px}
+.part header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.part header svg{width:52px;height:52px;flex:none}
+.part h4{margin:0;font:500 19px Outfit,sans-serif}
+.part header span{color:var(--mute);font-size:14px}
+.part p{margin:0 0 10px}
+@media(max-width:700px){#feelNow{grid-template-columns:1fr}}
+
+/* pressure trend */
+.trend{display:inline-block;width:22px;height:22px;vertical-align:-3px;margin-left:6px}
+
+/* wind & pressure */
+#wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 44px;align-items:start}
+#mapbox{max-width:520px;width:100%}
+#pmap{width:100%;height:auto;display:block;background:var(--bg);border-radius:16px}
+#pmap text{font:13px Inter,sans-serif;fill:var(--ink)}
+#wtimes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#wtimes button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#wtimes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cap{font-size:14px;color:var(--mute);margin:10px 0 0}
+#wtext h3{font:500 20px/1.2 Outfit,sans-serif;margin:0 0 6px}
+#wtext section{margin-bottom:22px}
+#wtext p{margin:0 0 8px}
+#wtext .rule{background:var(--bg);border-radius:14px;padding:14px 16px}
+:root{--lowc:light-dark(#d93f3f,#ff6b6b);--highc:light-dark(#2f6fe0,#6aa5ff)}
+@media(max-width:800px){#wgrid{grid-template-columns:1fr}#mapbox{margin:0 auto}}
+
 /* chart */
 #readout{min-height:52px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-bottom:6px}
 #readout b{font:500 24px Outfit,sans-serif}
@@ -149,8 +185,32 @@ footer a{color:inherit}
  </div>
 </header>
 
-<section class="band" style="padding-block:24px">
+<section class="band" id="feel">
+ <div class="wrap">
+  <h2>What it feels like</h2>
+  <div id="feelNow"></div>
+  <h3 class="h3" id="tmrTitle">Tomorrow</h3>
+  <div id="feelTmr"></div>
+ </div>
+</section>
+
+<section class="band" style="padding-block:8px 28px">
  <div class="wrap" id="details"></div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+ <div class="wrap">
+  <h2>Wind and pressure systems</h2>
+  <p class="sub" id="wsub">Reading the pressure map around you…</p>
+  <div id="wgrid">
+   <div id="mapbox">
+    <div id="wtimes" role="group" aria-label="Map time"></div>
+    <svg id="pmap" viewBox="0 0 400 400" role="img" aria-label="Sea-level pressure map centred on your location"></svg>
+    <p class="cap" id="mapcap"></p>
+   </div>
+   <div id="wtext"></div>
+  </div>
+ </div>
 </section>
 
 <section class="band">
@@ -271,17 +331,31 @@ async function nws(p){
  const h=await getJSON(pt.properties.forecastHourly);
  return h.properties.periods.map(x=>({t:Date.parse(x.startTime),temp:x.temperatureUnit==='F'?(x.temperature-32)*5/9:x.temperature,pop:x.probabilityOfPrecipitation?.value??null,wind:parseFloat(x.windSpeed)*1.609,text:x.shortForecast}));
 }
+/* Pressure grid: 7x7 points, 300 km apart, centred on the location (about 1800 km across). Refetched at most hourly. */
+const GN=7,GS=300;let gridCache=null;
+async function fetchGrid(p){
+ const key=p.lat+','+p.lon;
+ if(gridCache&&gridCache.key===key&&Date.now()-gridCache.at<55*60e3)return gridCache.g;
+ const kx=Math.max(5,111.32*Math.cos(p.lat*Math.PI/180)),pts=[];
+ for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const x=(i-(GN-1)/2)*GS,y=(j-(GN-1)/2)*GS;
+  pts.push({x,y,lat:Math.max(-89.9,Math.min(89.9,p.lat+y/110.57)),lon:((p.lon+x/kx+540)%360)-180})}
+ const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(q=>q.lat.toFixed(3)).join(',')}&longitude=${pts.map(q=>q.lon.toFixed(3)).join(',')}&hourly=pressure_msl&past_days=1&forecast_days=3&timeformat=unixtime&timezone=GMT`);
+ const arr=Array.isArray(r)?r:[r];
+ const g={pts,lat:p.lat,time:arr[0].hourly.time.map(t=>t*1000),P:arr.map(o=>o.hourly.pressure_msl)};
+ gridCache={key,at:Date.now(),g};return g;
+}
 async function fetchAll(p){
  const H='temperature_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,relative_humidity_2m';
  const base=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
- const [a,b,c,n]=await Promise.allSettled([
+ const [a,b,g,c,n]=await Promise.allSettled([
   getJSON(`https://api.open-meteo.com/v1/forecast?${base}&hourly=${H}&models=${MODELS.map(m=>m.id).join(',')}&forecast_days=8`),
-  getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=is_day,wind_direction_10m,pressure_msl,visibility,dew_point_2m&daily=sunrise,sunset,uv_index_max&forecast_days=8`),
+  getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=is_day,wind_direction_10m,pressure_msl,visibility,dew_point_2m&hourly=wind_direction_10m,wind_speed_10m&daily=sunrise,sunset,uv_index_max&forecast_days=8`),
+  fetchGrid(p),
   getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat}&longitude=${p.lon}&current=us_aqi,pm2_5`),
   nws(p)
  ]);
  if(a.status!=='fulfilled')throw a.reason;
- return build(a.value,b.value,c.value,n.value);
+ const d=build(a.value,b.value,c.value,n.value);d.grid=g.value||null;return d;
 }
 
 function build(a,b,c,n){
@@ -331,7 +405,8 @@ function build(a,b,c,n){
   return {dk,t:hs[0].t,per,hi:wm(hiL),lo:wm(loL),sd,pop,pr:wm(wet.map(x=>[x.pr,x.m.w])),cat:k,minLo:Math.min(...per.map(x=>x.lo)),maxHi:Math.max(...per.map(x=>x.hi)),wind:Math.max(...hs.map(h=>h.wind??0)),sun:sunT[dk]};
  }).filter(d=>d.per.length);
 
- return {hours,days,avail,hasNws:!!(n&&n.length),cur:b?.current,aq:c?.current,at:Date.now()};
+ const bh=b?.hourly,wh=bh?bh.time.map((s,i)=>({t:ep(s),dir:bh.wind_direction_10m[i],spd:bh.wind_speed_10m[i]})):[];
+ return {hours,days,avail,wh,hasNws:!!(n&&n.length),cur:b?.current,aq:c?.current,at:Date.now()};
 }
 
 /* rendering */
@@ -377,10 +452,10 @@ function renderDetails(){
   ['UV index',D[0].sun?.uv==null?'--':Math.round(D[0].sun.uv),D[0].sun?.uv>=6?'High, so protect your skin':D[0].sun?.uv>=3?'Moderate':'Low'],
   ['Air quality',aq?.us_aqi==null?'--':Math.round(aq.us_aqi),aq?.us_aqi==null?'':aqiName(aq.us_aqi)],
   ['Sunrise',D[0].sun?hm(D[0].sun.rise):'--',D[0].sun?`Sunset ${hm(D[0].sun.set)}`:''],
-  ['Pressure',cur?.pressure_msl==null?'--':state.units==='us'?(cur.pressure_msl*0.02953).toFixed(2)+' inHg':Math.round(cur.pressure_msl)+' hPa',''],
+  null,
   ['Visibility',cur?.visibility==null?'--':state.units==='us'?Math.round(cur.visibility/1609)+' mi':Math.round(cur.visibility/1000)+' km','']
  ];
- $('#details').innerHTML=items.map(([k,v,s])=>`<div><span>${k}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('');
+ $('#details').innerHTML=items.map(it=>it?`<div><span>${it[0]}</span><b>${esc(it[1])}</b><small>${esc(it[2])}</small></div>`:pressureTile()).join('');
 }
 
 const chart=$('#chart');
@@ -444,7 +519,220 @@ function renderModels(){
   +[...d.per].sort((a,b)=>b.m.w-a.m.w).map(x=>row(x)).join('');
 }
 
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderDetails();renderDays();renderModels();drawChart()}
+/* ===== pressure ===== */
+const NORMAL=1013.25;
+const dirs8=['north','northeast','east','southeast','south','southwest','west','northwest'];
+const dirsS=['N','NE','E','SE','S','SW','W','NW'];
+const d8=b=>dirs8[Math.round(((b%360)+360)%360/45)%8];
+const ds8=b=>dirsS[Math.round(((b%360)+360)%360/45)%8];
+const adj=b=>({north:'northerly',northeast:'northeasterly',east:'easterly',southeast:'southeasterly',south:'southerly',southwest:'southwesterly',west:'westerly',northwest:'northwesterly'})[d8(b)];
+const km=k=>state.units==='us'?`${Math.round(k/1.609/10)*10} miles`:`${Math.round(k/10)*10} km`;
+const kmh=k=>state.units==='us'?`${Math.round(k/1.609)} mph`:`${Math.round(k)} km/h`;
+const tIdx=(arr,t)=>{let i=arr.findIndex(x=>x>t)-1;return i<0?arr.length-1:i};
+const CI=(GN*GN-1)/2;
+function presSeries(){
+ const g=state.d.grid;
+ if(g){const i=tIdx(g.time,Date.now()),s=g.P[CI],at=k=>s[k]??null;
+  return {p:at(i),d3:at(i)!=null&&at(i-3)!=null?at(i)-at(i-3):null,n3:at(i+3)!=null&&at(i)!=null?at(i+3)-at(i):null}}
+ return {p:state.d.cur?.pressure_msl??null,d3:null,n3:null};
+}
+function trendWords(d){
+ if(d==null)return ['','Trend unavailable'];
+ const a=Math.abs(d),dir=d>0?'Rising':'Falling';
+ if(a<0.5)return ['steady','Steady'];
+ const rate=a<1.6?'slowly':a<3.6?'':a<6?'quickly':'very rapidly';
+ return [d>0?'up':'down',`${dir}${rate?' '+rate:''}`];
+}
+function arrow(kind){
+ const rot={up:-45,down:45,steady:0}[kind];if(rot==null)return '';
+ return `<svg class="trend" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(${rot} 12 12)"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="${kind==='down'?'var(--lowc)':kind==='up'?'var(--highc)':'currentColor'}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+}
+function pressureTile(){
+ const {p,d3}=presSeries();if(p==null)return '<div><span>Pressure</span><b>--</b></div>';
+ const [k,w]=trendWords(d3),diff=p-NORMAL;
+ const vs=Math.abs(diff)<1?'right at the 1013 hPa average':`${Math.abs(diff).toFixed(0)} ${diff>0?'above':'below'} the 1013 hPa average`;
+ return `<div><span>Pressure</span><b>${Math.round(p)} hPa${arrow(k)}</b><small>${esc(w)}${d3!=null&&Math.abs(d3)>=.5?`, ${Math.abs(d3).toFixed(1)} hPa in 3 h`:''}</small><small>${esc(vs)}</small></div>`;
+}
+
+/* ===== what it feels like ===== */
+function agg(hs,uv){
+ const v=k=>hs.map(h=>h[k]).filter(x=>x!=null),mean=a=>a.length?a.reduce((p,x)=>p+x,0)/a.length:null;
+ const app=v('app'),tm=v('temp'),pop=Math.max(0,...v('pop'));
+ const cnt={};hs.forEach(h=>cnt[h.cat]=(cnt[h.cat]||0)+1);
+ let cat=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+ if(pop>=50){const w=hs.filter(h=>WET.includes(h.cat));if(w.length)cat=w[0].cat}
+ return {app:mean(app),appMin:Math.min(...app),appMax:Math.max(...app),temp:mean(tm),wind:mean(v('wind')),gust:Math.max(0,...v('gust')),rh:mean(v('rh')),pop,cat,day:hs.filter(h=>h.day).length>=hs.length/2,uv:uv??0};
+}
+function feelWords(a){
+ const t=a.app;
+ const base=t<-15?'Dangerously cold':t<-5?'Bitterly cold':t<2?'Very cold':t<8?'Cold':t<13?'Chilly':t<18?'Cool':t<23?'Comfortable':t<27?'Warm':t<32?'Hot':'Very hot';
+ const bits=[];
+ if(a.gust>=60||a.wind>=40)bits.push('very windy');else if(a.wind>=22)bits.push('breezy');
+ if(a.temp>=21&&a.rh>=70)bits.push('muggy');else if(a.temp<12&&a.rh>=85)bits.push('damp');
+ let sky='';
+ if(WET.includes(a.cat)&&a.pop>=50)sky=a.cat==='snow'?'with snow falling':a.cat==='storm'?'with thunderstorms around':'with rain';
+ else if(a.cat==='fog')sky='in fog';
+ else if(a.cat==='clear')sky=a.day?'with plenty of sunshine':'under clear skies';
+ else if(a.cat==='partly')sky=a.day?'with some sun between clouds':'with patchy cloud';
+ else sky='under grey skies';
+ const list=bits.length?(bits.length>1?`, ${bits[0]} and ${bits[1]}`:` and ${bits[0]}`):'';
+ return `${base}${list} ${sky}.`;
+}
+function feelDetail(a,now){
+ const out=[],d=a.app-a.temp;
+ if(d<=-3)out.push(`The wind makes ${tf(a.temp)} feel more like ${tf(a.app)}.`);
+ else if(d>=3)out.push(`The humidity makes ${tf(a.temp)} feel more like ${tf(a.app)}.`);
+ else if(now)out.push(`It feels about the same as the ${tf(a.temp)} on the thermometer.`);
+ if(a.app<-15)out.push('Exposed skin can get frostbite within 30 minutes. Cover up fully.');
+ else if(a.app>=32)out.push('Drink plenty of water and avoid hard exercise in the middle of the day.');
+ if(a.day&&a.uv>=6&&a.cat!=='cloudy'&&!WET.includes(a.cat))out.push('The sun is strong enough to burn quickly.');
+ if(a.pop>=50&&a.pop<70)out.push(`There's a ${Math.round(a.pop)}% chance of ${a.cat==='snow'?'snow':'rain'}.`);
+ return out;
+}
+function wear(a,swing){
+ const t=a.app<20?a.appMin:a.appMax,w=[];
+ if(t<-10)w.push('Insulated winter coat','Thermal base layer','Warm hat','Insulated gloves','Scarf or face cover','Insulated boots');
+ else if(t<0)w.push('Winter coat','Sweater or fleece','Hat','Gloves','Scarf');
+ else if(t<7)w.push('Warm coat','Sweater','Hat and gloves');
+ else if(t<13)w.push('Medium jacket or fleece','Long sleeves','Long trousers');
+ else if(t<18)w.push('Light jacket or sweater','Long trousers');
+ else if(t<23)w.push('T-shirt or light long sleeves','A light layer to carry');
+ else if(t<28)w.push('T-shirt','Shorts or light trousers');
+ else w.push('Light, loose, breathable clothes','Sun hat','Water bottle');
+ if(a.pop>=40){if(a.cat==='snow')w.push('Waterproof boots');w.push(a.wind>=30?'Waterproof jacket with a hood (too windy for an umbrella)':'Umbrella or rain jacket')}
+ else if(a.pop>=25)w.push('Compact umbrella, just in case');
+ if(a.wind>=30&&t<18&&a.pop<40)w.push('Windproof outer layer');
+ if(a.day&&a.uv>=6&&!WET.includes(a.cat))w.push('Sunglasses and sunscreen');
+ else if(a.day&&a.uv>=3&&a.cat==='clear')w.push('Sunglasses');
+ if(swing>=10)w.push('Layers you can take off as it warms up');
+ return w;
+}
+const chips=w=>`<ul class="chips">${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function renderFeel(){
+ const H=state.d.hours,D=state.d.days,i=nowIdx(),h=H[i];
+ const now=agg(H.slice(i,i+3),h.day?D[0].sun?.uv:0);now.app=h.app??h.temp;now.temp=h.temp;now.day=h.day;now.cat=h.cat;
+ const rest=H.slice(i,i+12).filter(x=>x.day).map(x=>x.app).filter(x=>x!=null),swing=rest.length?Math.max(...rest)-Math.min(...rest):0;
+ $('#feelNow').innerHTML=`<div><p class="big">${esc(feelWords(now))}</p>${feelDetail(now,true).map(x=>`<p class="note">${esc(x)}</p>`).join('')}</div>
+  <div><p class="wearlab">To be comfortable outside now, wear</p>${chips(wear(now,swing))}</div>`;
+ const tk=D[1]?.dk;if(!tk){$('#feelTmr').innerHTML='';return}
+ const th=H.filter(x=>dateKey(x.t)===tk),hr=x=>ld(x.t).getUTCHours(),uv=D[1].sun?.uv??0;
+ $('#tmrTitle').textContent=`Tomorrow, ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][ld(D[1].t).getUTCDay()]}`;
+ const parts=[['Morning',6,12,uv*.6],['Afternoon',12,18,uv],['Night',18,24,0]].map(([name,a0,a1,u])=>{
+  const hs=th.filter(x=>hr(x)>=a0&&hr(x)<a1);if(!hs.length)return '';
+  const a=agg(hs,u),sw=a.appMax-a.appMin;
+  return `<div class="part"><header>${icon(a.cat,name!=='Night')}<div><h4>${name}</h4><span>Feels like ${tf(a.appMin)} to ${tf(a.appMax)}${a.pop>=20?` · ${Math.round(a.pop)}% chance of ${a.cat==='snow'?'snow':'rain'}`:''}</span></div></header>
+   <p>${esc(feelWords(a))}</p>${chips(wear(a,sw))}</div>`}).join('');
+ $('#feelTmr').innerHTML=parts;
+}
+
+/* ===== wind & pressure systems ===== */
+const gridField=(g,ti)=>g.P.map(s=>s[ti]);
+function plane(g,v){ // least-squares slope of pressure, hPa per 100 km (east, north)
+ let xx=0,yy=0,xp=0,yp=0,m=0,n=0;v.forEach(p=>{if(p!=null){m+=p;n++}});m/=n;
+ g.pts.forEach((q,k)=>{const p=v[k];if(p==null)return;const x=q.x/100,y=q.y/100;xx+=x*x;yy+=y*y;xp+=x*(p-m);yp+=y*(p-m)});
+ const e=xp/xx,nn=yp/yy;return {e,n:nn,mag:Math.hypot(e,nn),lowBear:(Math.atan2(-e,-nn)*180/Math.PI+360)%360};
+}
+function centre(g,v,low){
+ let k=-1;v.forEach((p,j)=>{if(p!=null&&(k<0||(low?p<v[k]:p>v[k])))k=j});
+ const i=k%GN,j=Math.floor(k/GN),edge=i===0||j===0||i===GN-1||j===GN-1,at=(a,b)=>v[b*GN+a];
+ let fx=0,fy=0;
+ if(!edge){const q=(a,b,c)=>{const den=a-2*b+c;return den?Math.max(-.5,Math.min(.5,(a-c)/(2*den))):0};fx=q(at(i-1,j),at(i,j),at(i+1,j));fy=q(at(i,j-1),at(i,j),at(i,j+1))}
+ const x=(i+fx-(GN-1)/2)*GS,y=(j+fy-(GN-1)/2)*GS;
+ return {x,y,p:v[k],edge,dist:Math.hypot(x,y),bear:(Math.atan2(x,y)*180/Math.PI+360)%360};
+}
+function windAt(t){const w=state.d.wh;if(!w.length)return null;return w[tIdx(w.map(x=>x.t),t)]}
+const WT=[['Now',0],['In 12 hours',12],['Tomorrow',24],['In 2 days',48]];
+state.mt=0;
+function renderWind(){
+ const g=state.d.grid;
+ if(!g){$('#wsub').textContent='The pressure map is unavailable right now.';$('#wtext').innerHTML='';$('#pmap').innerHTML='';$('#wtimes').innerHTML='';return}
+ $('#wtimes').innerHTML=WT.map(([l,h],i)=>`<button data-i="${i}" aria-pressed="${i===state.mt}">${l}</button>`).join('');
+ drawMap();
+ const now=Date.now(),t0=tIdx(g.time,now),t24=Math.min(g.time.length-1,t0+24),v0=gridField(g,t0),v24=gridField(g,t24);
+ const pl=plane(g,v0),L0=centre(g,v0,true),H0=centre(g,v0,false),L1=centre(g,v24,true),H1=centre(g,v24,false);
+ const nh=g.lat>=0,tropics=Math.abs(g.lat)<10,w=windAt(now),w24=windAt(now+24*36e5),{d3}=presSeries();
+ const sideLow=d8(pl.lowBear),sideHigh=d8(pl.lowBear+180);
+ // where
+ const where=[];
+ if(!L0.edge&&L0.dist>150)where.push(`The nearest low-pressure centre (${Math.round(L0.p)} hPa) is about ${km(L0.dist)} to the ${d8(L0.bear)}.`);
+ else if(!L0.edge)where.push(`A low-pressure centre (${Math.round(L0.p)} hPa) is almost directly over you.`);
+ else where.push(`Pressure falls toward the ${d8(L0.bear)}, where a low sits more than ${km(900)} away.`);
+ if(!H0.edge&&H0.dist>150)where.push(`High pressure (${Math.round(H0.p)} hPa) is centred about ${km(H0.dist)} to the ${d8(H0.bear)}.`);
+ else if(!H0.edge)where.push(`A high-pressure centre (${Math.round(H0.p)} hPa) is sitting right over you, which usually means light winds and settled weather.`);
+ else where.push(`Pressure rises toward the ${d8(H0.bear)}, where high pressure lies more than ${km(900)} away.`);
+ // moving
+ const mv=[],track=(a,b,name)=>{
+  if(a.edge||b.edge){return}
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+  if(d<120){mv.push(`The ${name} is barely moving.`);return}
+  const closer=b.dist<a.dist-100,away=b.dist>a.dist+100;
+  mv.push(`The ${name} is moving ${d8(Math.atan2(dx,dy)*180/Math.PI)} at about ${kmh(d/24)}${closer?', getting closer to you':away?', moving away from you':', passing by at about the same distance'}.`);
+ };
+ track(L0,L1,'low');track(H0,H1,'high');
+ if(!mv.length)mv.push('Both systems sit beyond the edge of the map, so their exact tracks are not clear. The pressure trend where you are is the best guide.');
+ const [,tw]=trendWords(d3);
+ if(d3!=null)mv.push(Math.abs(d3)<.5?'Pressure where you are is steady, so no big change is on the way in the next few hours.':
+  d3<0?`Pressure where you are is ${tw.toLowerCase()} (${d3.toFixed(1)} hPa in 3 hours). Low pressure is moving in, so expect more cloud, wind and a chance of rain${Math.abs(d3)>=3.6?'. A drop this fast often means a stormy spell':''}.`:
+  `Pressure where you are is ${tw.toLowerCase()} (+${d3.toFixed(1)} hPa in 3 hours). High pressure is building, which usually brings clearing skies and calmer weather.`);
+ // wind
+ const wd=[],strength=pl.mag<.4?'Pressure differences across the region are small, so the wind is generally light.':pl.mag<1?'The pressure difference across the region is moderate, enough for a steady breeze.':pl.mag<1.8?'Pressure changes fairly quickly across the region, which drives a fresh to strong wind.':'Pressure changes steeply across the region, which drives strong, gusty wind.';
+ if(tropics)wd.push('Near the equator the Earth\'s spin hardly turns the wind, so air flows more directly from high pressure to low.');
+ else wd.push(`Air flows from high pressure toward low pressure. The Earth's spin turns it, so in the ${nh?'Northern':'Southern'} Hemisphere it circles ${nh?'counter-clockwise':'clockwise'} around lows and ${nh?'clockwise':'counter-clockwise'} around highs. With lower pressure to your ${sideLow} and higher pressure to your ${sideHigh}, that pattern points to a ${adj(nh?pl.lowBear-120:pl.lowBear+120)} wind here.`);
+ if(w&&w.spd!=null){
+  if(w.spd<6)wd.push(`Right now the air is nearly calm (${kmh(w.spd)}), so local effects such as hills, valleys or a nearby coast decide the direction.`);
+  else{const exp=nh?pl.lowBear-120:pl.lowBear+120,off=Math.abs(((w.dir-exp+540)%360)-180);
+   wd.push(`The wind is blowing from the ${d8(w.dir)} at ${kmh(w.spd)}${tropics?'.':off<=50?', which matches the pressure pattern.':', a little different from what the pressure pattern alone suggests. Local terrain, a coastline or a passing front can bend it.'}`)}
+ }
+ wd.push(strength);
+ if(w&&w24&&w.spd>=8&&w24.spd>=8){const turn=((w24.dir-w.dir+540)%360)-180,s=nh?1:-1;
+  if(Math.abs(turn)>=35)wd.push(`By this time tomorrow the wind turns ${turn>0?'clockwise':'counter-clockwise'} to come from the ${d8(w24.dir)}. ${turn*s>0?'A shift like this usually happens after a front has passed. Expect cooler, drier air behind it, often with gusts at first.':'A shift like this usually happens ahead of an approaching low. Expect cloud to thicken and rain to become more likely.'}`);
+  else wd.push(`The wind keeps roughly the same direction through tomorrow, from the ${d8(w24.dir)}.`);
+ }
+ const rule=tropics?'Near the equator the usual rule doesn\'t apply well, because the Earth\'s spin has little effect there.':
+  `Stand with your back to the wind. In the ${nh?'Northern':'Southern'} Hemisphere, low pressure is on your ${nh?'left':'right'} and a little ahead of you, and high pressure is on your ${nh?'right':'left'}. This is known as Buys Ballot's law.`;
+ const lowName=L0.edge?`Lower pressure to the ${d8(L0.bear)}`:`A low to the ${d8(L0.bear)}`,highName=H0.edge?`higher pressure to the ${d8(H0.bear)}`:`a high to the ${d8(H0.bear)}`;
+ $('#wsub').textContent=`${lowName} and ${highName} are ${w&&w.spd>=6?`behind today's ${adj(w.dir)} wind`:'setting the pattern here, though the air is nearly calm right now'}.`;
+ $('#wtext').innerHTML=[['Where the systems are',where],['How they are moving',mv],['What it means for the wind',wd]].map(([t,ps])=>`<section><h3>${t}</h3>${ps.map(x=>`<p>${esc(x)}</p>`).join('')}</section>`).join('')+`<section class="rule"><h3>Read it yourself</h3><p>${esc(rule)}</p></section>`;
+}
+$('#wtimes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.mt=+b.dataset.i;renderWind()});
+function drawMap(){
+ const g=state.d.grid,ti=Math.min(g.time.length-1,tIdx(g.time,Date.now())+WT[state.mt][1]),v=gridField(g,ti);
+ const ok=v.filter(x=>x!=null),mn=Math.min(...ok),mx=Math.max(...ok),mid=(mn+mx)/2;
+ const U=4,M=(GN-1)*U+1,G=[];
+ for(let j=0;j<M;j++){G[j]=[];for(let i=0;i<M;i++){const gx=i/U,gy=j/U,x0=Math.min(GN-2,Math.floor(gx)),y0=Math.min(GN-2,Math.floor(gy)),fx=gx-x0,fy=gy-y0,a=(x,y)=>v[y*GN+x]??mid;
+  G[j][i]=a(x0,y0)*(1-fx)*(1-fy)+a(x0+1,y0)*fx*(1-fy)+a(x0,y0+1)*(1-fx)*fy+a(x0+1,y0+1)*fx*fy}}
+ const S=360/(M-1),X=i=>20+i*S,Y=j=>380-j*S;
+ let cells='';const span=Math.max(2,mx-mn);
+ for(let j=0;j<M-1;j++)for(let i=0;i<M-1;i++){const val=(G[j][i]+G[j][i+1]+G[j+1][i]+G[j+1][i+1])/4,f=(val-mid)/(span/2);
+  cells+=`<rect x="${X(i).toFixed(1)}" y="${Y(j+1).toFixed(1)}" width="${(S+.6).toFixed(1)}" height="${(S+.6).toFixed(1)}" shape-rendering="crispEdges" fill="color-mix(in srgb,${f<0?'var(--lowc)':'var(--highc)'} ${Math.round(Math.min(1,Math.abs(f))*28)}%,var(--bg))"/>`}
+ const step=span<6?1:span<14?2:4;let iso='';
+ for(let lv=Math.ceil(mn/step)*step;lv<=mx;lv+=step){
+  for(let j=0;j<M-1;j++)for(let i=0;i<M-1;i++){
+   const c=[[i,j,G[j][i]],[i+1,j,G[j][i+1]],[i+1,j+1,G[j+1][i+1]],[i,j+1,G[j+1][i]]],pts=[];
+   for(let e=0;e<4;e++){const [ax,ay,av]=c[e],[bx,by,bv]=c[(e+1)%4];if((av<lv)!==(bv<lv)){const f=(lv-av)/(bv-av);pts.push([X(ax+(bx-ax)*f),Y(ay+(by-ay)*f)])}}
+   for(let k=0;k+1<pts.length;k+=2)iso+=`M${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)}L${pts[k+1][0].toFixed(1)} ${pts[k+1][1].toFixed(1)}`}}
+ const P=(x,y)=>[200+x*.2,200-y*.2];
+ const mark=(c,low)=>{const [x,y]=P(c.x,c.y),col=low?'var(--lowc)':'var(--highc)';
+  return `<circle cx="${x}" cy="${y}" r="17" fill="var(--bg)" stroke="${col}" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" style="font:700 18px Outfit,sans-serif;fill:${col}">${low?'L':'H'}</text><text x="${x}" y="${y+(y>350?-24:34)}" text-anchor="middle">${Math.round(c.p)}${c.edge?'+':''}</text>`};
+ const fut=Math.min(g.time.length-1,ti+24),vf=gridField(g,fut);
+ const path=(a,b,col)=>{if(a.edge||b.edge||fut===ti)return '';const [x1,y1]=P(a.x,a.y),[x2,y2]=P(b.x,b.y);if(Math.hypot(x2-x1,y2-y1)<14)return '';return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#ah${col===`var(--lowc)`?'L':'H'})"/>`};
+ const L=centre(g,v,true),Hc=centre(g,v,false),Lf=centre(g,vf,true),Hf=centre(g,vf,false);
+ const w=windAt(g.time[ti]);let wa='';
+ if(w&&w.spd!=null&&w.spd>=3){const r=(w.dir)*Math.PI/180,len=30+Math.min(40,w.spd),sx=200+Math.sin(r)*len,sy=200-Math.cos(r)*len,ex=200-Math.sin(r)*len,ey=200+Math.cos(r)*len;
+  wa=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="var(--ink)" stroke-width="3.5" marker-end="url(#ahW)"/><text x="${sx+(sx<200?-6:6)}" y="${sy+(sy<200?-6:16)}" text-anchor="${sx<200?'end':'start'}" style="font-weight:600">Wind ${esc(kmh(w.spd))}</text>`}
+ const rings=[300,600].map(r=>`<circle cx="200" cy="200" r="${r*.2}" fill="none" stroke="var(--model)" stroke-dasharray="2 5" opacity=".7"/><text x="${200-r*.2*.72-4}" y="${200+r*.2*.72+14}" text-anchor="end" style="fill:var(--mute);font-size:12px">${esc(km(r))}</text>`).join('');
+ const mk=(id,col)=>`<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="${col}"/></marker>`;
+ $('#pmap').innerHTML=`<defs>${mk('ahL','var(--lowc)')}${mk('ahH','var(--highc)')}${mk('ahW','var(--ink)')}<clipPath id="mc"><rect x="20" y="20" width="360" height="360" rx="10"/></clipPath></defs>
+  <g clip-path="url(#mc)">${cells}<path d="${iso}" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1"/>${rings}</g>
+  <text x="200" y="14" text-anchor="middle" style="font-weight:600">N</text><text x="200" y="397" text-anchor="middle" style="font-weight:600">S</text><text x="392" y="205" text-anchor="middle" style="font-weight:600">E</text><text x="9" y="205" text-anchor="middle" style="font-weight:600">W</text>
+  ${path(L,Lf,'var(--lowc)')}${path(Hc,Hf,'var(--highc)')}${wa}
+  <circle cx="200" cy="200" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>${(()=>{const a=((w?.dir??0)+90)*Math.PI/180,x=200+Math.sin(a)*20,y=200-Math.cos(a)*20;return `<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="${x<196?"end":x>204?"start":"middle"}" style="font-weight:600">You</text>`})()}
+  ${mark(L,true)}${mark(Hc,false)}`;
+ const when=WT[state.mt][1]?`${DOW[ld(g.time[ti]).getUTCDay()]} ${hh(g.time[ti])}`:'now';
+ $('#mapcap').textContent=`Sea-level pressure ${when}, about ${km(1800)} across. Grey lines are isobars every ${step} hPa; red is lower pressure, blue is higher. Dashed arrows show where each centre will be 24 hours later. A + means the centre is beyond the map edge.`;
+}
+
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderFeel();renderDetails();renderWind();renderDays();renderModels();drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';

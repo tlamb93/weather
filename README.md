@@ -6,6 +6,12 @@ A weather app that combines 7 global forecast models (ECMWF, UK Met Office, DWD 
 
 On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 
+## Features
+- Consensus forecast, 48-hour chart, 7-day outlook and a model-by-model comparison.
+- **What it feels like:** a plain-English description of the conditions and what to wear, for right now and for tomorrow morning, afternoon and night.
+- **Pressure** in hPa against the 1013 hPa average, with a rising/falling arrow and the 3-hour change.
+- **Wind and pressure systems:** a live sea-level pressure map about 1,800 km across, built from a 7x7 grid of points. It shows where the highs and lows are, where they'll be in 24 hours, and how they're steering the wind.
+
 ## How it works
 - A plain static site (`index.html`) with no build step and no API keys.
 - Forecast data comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) and [api.weather.gov](https://www.weather.gov/documentation/services-web-api).
