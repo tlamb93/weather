@@ -108,7 +108,7 @@ button{cursor:pointer}
 #readout b{font:500 24px Outfit,sans-serif}
 #readout span{color:var(--mute)}
 #chart{width:100%;height:330px;display:block;touch-action:pan-y}
-:root{--dew:light-dark(#0b8a6c,#3fd1a8);--hum:light-dark(#7a4fd6,#b69bff)}
+:root{--moondark:light-dark(#4a5263,#2a3142);--dew:light-dark(#0b8a6c,#3fd1a8);--hum:light-dark(#7a4fd6,#b69bff)}
 #readout .k{font-weight:600}
 #chart text{font:13px Inter,sans-serif;fill:var(--mute)}
 
@@ -122,6 +122,23 @@ button{cursor:pointer}
 #sun dd{margin:0;font:500 19px/1.3 Outfit,sans-serif}
 #sun dd small{display:block;font:14px/1.4 Inter,sans-serif;color:var(--mute)}
 @media(max-width:600px){#sun{grid-template-columns:1fr}#sun svg{margin:0 auto}}
+
+/* moon */
+#moon{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px 36px;align-items:center;padding-top:24px;margin-top:24px;border-top:1px solid var(--line)}
+#moon .disc{width:160px;height:160px;margin:0 auto;display:block}
+#moon h3{font:500 20px/1.2 Outfit,sans-serif;margin:0 0 10px}
+#moon dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px 28px;margin:0}
+#moon dt{color:var(--mute);font-size:14px}
+#moon dd{margin:0;font:500 19px/1.3 Outfit,sans-serif}
+#moon dd small{display:block;font:14px/1.4 Inter,sans-serif;color:var(--mute)}
+#moon .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;margin-top:18px}
+#moon .phases div{display:flex;gap:10px;align-items:center}
+#moon .phases svg{width:34px;height:34px;flex:none}
+#moon .phases b{display:block;font:500 16px/1.25 Outfit,sans-serif}
+#moon .phases small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+#days .d{display:flex;align-items:center;gap:6px}
+#days .d .mi{width:16px;height:16px;flex:none}
+@media(max-width:600px){#moon{grid-template-columns:1fr}#days .d .mi{display:none}}
 
 /* radar */
 #radar{height:440px;border-radius:16px;overflow:hidden;background:var(--soft);z-index:0}
@@ -190,6 +207,7 @@ footer a{color:inherit}
 <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3dce7"/></linearGradient>
 <linearGradient id="gGrey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3ccd8"/><stop offset="1" stop-color="#8f9bab"/></linearGradient>
 <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8698"/><stop offset="1" stop-color="#454c5e"/></linearGradient>
+<radialGradient id="gMoonLit" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#ddd6bd"/></radialGradient>
 <linearGradient id="gMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#d9cfa6"/></linearGradient>
 </defs>
 </svg>
@@ -231,7 +249,7 @@ footer a{color:inherit}
 </section>
 
 <section class="band" style="padding-block:8px 28px">
- <div class="wrap"><div id="details"></div><div id="sun"></div></div>
+ <div class="wrap"><div id="details"></div><div id="sun"></div><div id="moon"></div></div>
 </section>
 
 <section class="band">
@@ -576,6 +594,7 @@ function dayMore(d){
   ['Cloud cover',cloud==null?'--':`${Math.round(cloud)}%`,cloud==null?'':cloud<25?'Mostly sunny':cloud<60?'Mix of sun and cloud':cloud<85?'Mostly cloudy':'Overcast'],
   ['UV index',d.sun?.uv==null?'--':Math.round(d.sun.uv),d.sun?.uv>=6?'High, so protect your skin':d.sun?.uv>=3?'Moderate':'Low'],
   ['Daylight',d.sun?dur((d.sun.set-d.sun.rise)/36e5):'--',d.sun?`Sunrise ${hm(d.sun.rise)} · sunset ${hm(d.sun.set)}`:''],
+  (()=>{const m=moonDay(d.dk);return ['Moon',`${phaseName(m.phase)}, ${Math.round(m.frac*100)}% lit`,`Rises ${m.rise?hm(m.rise):'—'} · sets ${m.set?hm(m.set):'—'}`]})(),
   ['Confidence',cw,`Sources agree on the high within ±${Math.max(.5,dT(d.sd||0)).toFixed(1)}°`]
  ];
  const sum=`${CATNAME[d.cat]}. ${feelWords(agg(hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}).length?hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}):hs,d.sun?.uv))}`;
@@ -584,7 +603,7 @@ function dayMore(d){
 function renderDays(){
  const D=state.d.days,lo=Math.min(...D.map(d=>d.minLo)),hi=Math.max(...D.map(d=>d.maxHi)),p=v=>((v-lo)/(hi-lo||1)*100).toFixed(1);
  $('#days').innerHTML=D.map((d,i)=>{const [n,w]=conf(d.sd),op=state.open.has(d.dk);return `<li><button data-i="${i}" aria-pressed="${i===state.sel}" aria-expanded="${op}" aria-controls="more${d.dk}">
-  <span class="d">${i?DOW[ld(d.t).getUTCDay()]:'Today'}</span>${icon(d.cat,true)}
+  <span class="d">${i?DOW[ld(d.t).getUTCDay()]:'Today'}${moonSVG(moonDay(d.dk).noon,state.place.lat,'mi',20)}</span>${icon(d.cat,true)}
   <span class="p">${d.pop!=null&&d.pop>=10?Math.round(d.pop)+'%':''}</span>
   <span class="lo num">${tf(d.lo)}</span>
   <span class="track"><i class="sp" style="left:${p(d.minLo)}%;right:${100-p(d.maxHi)}%"></i><i class="cn" style="left:${p(d.lo)}%;right:${100-p(d.hi)}%"></i></span>
@@ -867,6 +886,89 @@ function renderSun(){
  $('#sun').innerHTML=`${dial}<div><h3>Sun and daylight</h3><dl>${items.map(([k,v,sub])=>`<div><dt>${k}</dt><dd>${esc(v)}<small>${esc(sub)}</small></dd></div>`).join('')}</dl><p class="cap">The arc traces the sun's path across the sky today. Grey ticks mark the furthest north and south the sunrise and sunset reach during the year. Bearings are degrees clockwise from true north.</p></div>`;
 }
 
+/* ===== moon =====
+   Low-precision lunar and solar positions (main periodic terms, after Meeus and the SunCalc/Astronomy Answers formulas).
+   Good to a few minutes for rise/set and within about an hour for phase instants. */
+const J2K=2451545,toD=ms=>ms/864e5+2440587.5-J2K,OBL=RAD*23.4397;
+const raOf=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(OBL)-Math.tan(b)*Math.sin(OBL),Math.cos(l));
+const decOf=(l,b)=>Math.asin(Math.sin(b)*Math.cos(OBL)+Math.cos(b)*Math.sin(OBL)*Math.sin(l));
+function moonC(d){
+ const L=RAD*(218.316+13.176396*d),M=RAD*(134.963+13.064993*d),F=RAD*(93.272+13.22935*d),D=RAD*(297.85+12.190749*d),Ms=RAD*(357.529+0.98560028*d);
+ const l=L+RAD*(6.289*Math.sin(M)+1.274*Math.sin(2*D-M)+0.658*Math.sin(2*D)+0.214*Math.sin(2*M)-0.186*Math.sin(Ms)-0.114*Math.sin(2*F));
+ const b=RAD*(5.128*Math.sin(F)+0.281*Math.sin(M+F)+0.278*Math.sin(M-F)+0.173*Math.sin(2*D-F));
+ return {ra:raOf(l,b),dec:decOf(l,b),dist:385001-20905*Math.cos(M)};
+}
+function sunC(d){const M=RAD*(357.5291+0.98560028*d),C=RAD*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+RAD*102.9372+Math.PI;return {ra:raOf(L,0),dec:decOf(L,0)}}
+function moonAltAz(ms,lat,lon){
+ const d=toD(ms),c=moonC(d),f=lat*RAD,H=RAD*(280.16+360.9856235*d)+lon*RAD-c.ra;
+ const alt=Math.asin(Math.sin(f)*Math.sin(c.dec)+Math.cos(f)*Math.cos(c.dec)*Math.cos(H));
+ const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(f)-Math.tan(c.dec)*Math.cos(f))/RAD+180;
+ return {alt,az:(az+360)%360};
+}
+function moonIllum(ms){ // fraction lit (0-1) and phase (0 new, .25 first quarter, .5 full, .75 last quarter)
+ const d=toD(ms),s=sunC(d),m=moonC(d),SD=149598000;
+ const phi=Math.acos(Math.sin(s.dec)*Math.sin(m.dec)+Math.cos(s.dec)*Math.cos(m.dec)*Math.cos(s.ra-m.ra));
+ const inc=Math.atan2(SD*Math.sin(phi),m.dist-SD*Math.cos(phi));
+ const ang=Math.atan2(Math.cos(s.dec)*Math.sin(s.ra-m.ra),Math.sin(s.dec)*Math.cos(m.dec)-Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra-m.ra));
+ return {frac:(1+Math.cos(inc))/2,phase:0.5+0.5*inc*(ang<0?-1:1)/Math.PI};
+}
+const MOON_H0=0.133*RAD; // geocentric altitude of the moon's centre at rise/set (parallax, refraction, radius)
+function moonTimes(t0,lat,lon){ // rise/set in the 24 h from t0, scanning every 10 minutes then interpolating
+ let rise=null,set=null,prev=moonAltAz(t0,lat,lon).alt-MOON_H0;
+ for(let k=1;k<=144;k++){const t=t0+k*6e5,v=moonAltAz(t,lat,lon).alt-MOON_H0;
+  if(prev<0&&v>=0&&!rise)rise=t-6e5*v/(v-prev);if(prev>=0&&v<0&&!set)set=t-6e5*v/(v-prev);prev=v}
+ return {rise,set,riseAz:rise?moonAltAz(rise,lat,lon).az:null,setAz:set?moonAltAz(set,lat,lon).az:null};
+}
+const PHASES=[['New moon',0],['First quarter',.25],['Full moon',.5],['Last quarter',.75]];
+function phaseName(p){return p<.034||p>.966?'New moon':p<.216?'Waxing crescent':p<.284?'First quarter':p<.466?'Waxing gibbous':p<.534?'Full moon':p<.716?'Waning gibbous':p<.784?'Last quarter':'Waning crescent'}
+// Principal phase instants: Meeus, Astronomical Algorithms ch. 49 (main periodic terms; good to about a minute)
+function phaseJDE(k){
+ const T=k/1236.85,q=((k%1)+1)%1,sn=Math.sin,cs=Math.cos,r=x=>x*RAD;
+ let jde=2451550.09766+29.530588861*k+0.00015437*T*T-0.00000015*T**3+0.00000000073*T**4;
+ const E=1-0.002516*T-0.0000074*T*T,M=r(2.5534+29.1053567*k-0.0000014*T*T),Mp=r(201.5643+385.81693528*k+0.0107582*T*T+0.00001238*T**3),
+  F=r(160.7108+390.67050284*k-0.0016118*T*T-0.00000227*T**3),O=r(124.7746-1.56375588*k+0.0020672*T*T);
+ if(q<.01||Math.abs(q-.5)<.01){const nw=q<.01;
+  jde+=(nw?-0.4072:-0.40614)*sn(Mp)+(nw?0.17241:0.17302)*E*sn(M)+(nw?0.01608:0.01614)*sn(2*Mp)+(nw?0.01039:0.01043)*sn(2*F)+(nw?0.00739:0.00734)*E*sn(Mp-M)
+   -0.00514*E*sn(Mp+M)+0.00208*E*E*sn(2*M)-0.00111*sn(Mp-2*F)-0.00057*sn(Mp+2*F)+0.00056*E*sn(2*Mp+M)-0.00042*sn(3*Mp)+0.00042*E*sn(M+2*F)+0.00038*E*sn(M-2*F)-0.00024*E*sn(2*Mp-M)-0.00017*sn(O);
+ }else{
+  jde+=-0.62801*sn(Mp)+0.17172*E*sn(M)-0.01183*E*sn(Mp+M)+0.00862*sn(2*Mp)+0.00804*sn(2*F)+0.00454*E*sn(Mp-M)+0.00204*E*E*sn(2*M)-0.0018*sn(Mp-2*F)-0.0007*sn(Mp+2*F)
+   -0.0004*sn(3*Mp)-0.00034*E*sn(2*Mp-M)+0.00032*E*sn(M+2*F)+0.00032*E*sn(M-2*F)-0.00028*E*E*sn(Mp+2*M)+0.00027*E*sn(2*Mp+M)-0.00017*sn(O);
+  const W=0.00306-0.00038*E*cs(M)+0.00026*cs(Mp)-0.00002*cs(Mp-M)+0.00002*cs(Mp+M)+0.00002*cs(2*F);
+  jde+=q<.5?W:-W;
+ }
+ return (jde-2440587.5)*864e5-69e3; // to UTC (ΔT ≈ 69 s)
+}
+function nextPhases(from){
+ const out=[],k0=Math.floor((from/864e5/365.25+1970-2000)*12.3685)-1;
+ for(let k=k0;out.length<4;k+=.25){const t=phaseJDE(k);if(t>from)out.push({name:PHASES[Math.round(((k%1)+1)%1*4)%4][0],t})}
+ return out;
+}
+function moonSVG(ms,lat,cls='',r=46){
+ const {frac,phase}=moonIllum(ms),c=r+4,rx=r*Math.abs(2*frac-1),waxing=phase<.5,flip=(waxing?1:-1)*(lat<0?-1:1)<0;
+ const lit=frac<.005?'':frac>.995?`<circle cx="${c}" cy="${c}" r="${r}" fill="url(#gMoonLit)"/>`:
+  `<path d="M${c} ${c-r}A${r} ${r} 0 0 1 ${c} ${c+r}A${rx.toFixed(2)} ${r} 0 0 ${frac>.5?1:0} ${c} ${c-r}Z" fill="url(#gMoonLit)" ${flip?`transform="translate(${2*c} 0) scale(-1 1)"`:''}/>`;
+ return `<svg class="${cls}" viewBox="0 0 ${2*c} ${2*c}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="var(--moondark)"/>${lit}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${Math.max(1,r/30)}"/></svg>`;
+}
+const MOON_CACHE={};
+function moonDay(dk){ // phase at local noon plus rise/set for a local date
+ const key=dk+state.place.lat+state.place.lon;if(MOON_CACHE[key])return MOON_CACHE[key];
+ const t0=Date.parse(dk+'T00:00Z')-OFF,il=moonIllum(t0+12*36e5);
+ return MOON_CACHE[key]={...il,...moonTimes(t0,state.place.lat,state.place.lon),noon:t0+12*36e5};
+}
+function renderMoon(){
+ const {lat}=state.place,now=Date.now(),il=moonIllum(now),md=moonDay(dateKey(now)),age=il.phase*29.53;
+ const ph=nextPhases(now),dleft=t=>{const k=Math.round((Date.parse(dateKey(t)+'T00:00Z')-Date.parse(dateKey(now)+'T00:00Z'))/864e5);return k===0?'today':k===1?'tomorrow':`in ${k} days`};
+ const dstr=t=>{const d=ld(t);return `${DOW[d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]} ${d.getUTCDate()}`};
+ const rs=(t,az,verb)=>t?[hm(t),`${verb} in the ${C16[c16(az)]}, ${S16[c16(az)]} ${Math.round(az)}°`]:['None today',`The moon doesn't ${verb==='Rises'?'rise':'set'} on this date`];
+ const [rt,rsub]=rs(md.rise,md.riseAz,'Rises'),[st,ssub]=rs(md.set,md.setAz,'Sets');
+ $('#moon').innerHTML=`${moonSVG(now,lat,'disc',60)}<div><h3>Moon</h3><dl>
+  <div><dt>Phase</dt><dd>${esc(phaseName(il.phase))}<small>${Math.round(il.frac*100)}% lit · ${age.toFixed(1)} days since new moon · ${il.phase<.5?'growing':'shrinking'}</small></dd></div>
+  <div><dt>Moonrise</dt><dd>${esc(rt)}<small>${esc(rsub)}</small></dd></div>
+  <div><dt>Moonset</dt><dd>${esc(st)}<small>${esc(ssub)}</small></dd></div></dl>
+  <div class="phases">${ph.map(x=>`<div>${moonSVG(x.t,lat)}<span><b>${esc(x.name)}</b><small>${esc(dstr(x.t))}, ${esc(hm(x.t))}<br>${esc(dleft(x.t))}</small></span></div>`).join('')}</div>
+  <p class="cap">Moonrise and moonset are for today, local time. Bearings are degrees clockwise from true north. Times are calculated, so allow a few minutes either way.</p></div>`;
+}
+
 /* ===== radar (RainViewer frames over a CARTO / OpenStreetMap base map) ===== */
 const radar={map:null,base:null,me:null,frames:[],layers:[],i:0,timer:null,past:0};
 const darkUI=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
@@ -909,7 +1011,7 @@ $('#rplay').addEventListener('click',()=>playRadar(!radar.timer));
 $('#rslider').addEventListener('input',e=>{playRadar(false);showFrame(+e.target.value)});
 setInterval(()=>{if(radar.map)loadFrames()},10*60*1000);
 
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderFeel();renderDetails();renderSun();renderWind();renderDays();renderModels();drawChart()}
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderFeel();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
