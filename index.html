@@ -55,8 +55,43 @@ button{cursor:pointer}
 #outlook{font-size:18px;margin:18px 0 0;max-width:44ch}
 #agree{display:inline-flex;gap:8px;align-items:center;margin-top:16px;background:rgba(0,0,0,.18);padding:8px 14px;border-radius:20px;font-size:14px}
 #agree:empty{display:none}
-#art{display:flex;justify-content:center}
+#art{display:none}
 #art svg{width:min(100%,380px);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.18))}
+#placeRow{display:flex;align-items:center;gap:6px}
+#star{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:none;color:#fff;display:grid;place-items:center}
+#star svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#star[aria-pressed=true] svg{fill:#ffd23a;stroke:#ffd23a}
+#star:hover{background:rgba(255,255,255,.15)}
+#chips{display:flex;gap:8px;overflow-x:auto;margin:-8px 0 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#chips:empty{display:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;border-radius:18px;border:0;padding:0 14px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip b{font-weight:600}
+.chip[aria-current=true]{background:#fff;color:#0e1726}
+.chip:hover{background:rgba(255,255,255,.3)}.chip[aria-current=true]:hover{background:#fff}
+#cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.pc{border:1px solid var(--line);border-radius:18px;padding:14px 14px 10px;background:var(--bg);cursor:pointer;position:relative}
+.pc:hover{border-color:var(--mute)}
+.pc[aria-current=true]{border-color:var(--acc)}
+.pc header{display:flex;align-items:center;gap:10px}
+.pc header svg{width:44px;height:44px;flex:none}
+.pc h3{margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc header div{min-width:0;flex:1}
+.pc header span{color:var(--mute);font-size:13px}
+.pc .big{font:300 34px/1 Outfit,sans-serif;margin-left:auto}
+.pc .rm{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;border-radius:16px;background:none;color:var(--mute);font-size:18px;line-height:1;opacity:.6}
+.pc .rm:hover{opacity:1;background:var(--soft)}
+.pc:has(.rm) .big{margin-right:22px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:10px;text-align:center;font-size:12px}
+.wk div{padding:4px 0;border-radius:8px}
+.wk svg{width:26px;height:26px;display:block;margin:2px auto}
+.wk .d{color:var(--mute)}
+.wk .h{font-weight:600;font-size:13px}
+.wk .l{color:var(--mute)}
+.wk .p{color:var(--rain);font-size:11px;min-height:14px}
+.wk .win{background:var(--soft)}
+#cmpsum{margin:0 0 14px;font-size:16px}
+#cmpsum:empty{display:none}
 #status{font-size:14px;opacity:.85;margin-top:14px}
 @media(max-width:700px){#heroGrid{grid-template-columns:1fr}#art{order:-1;max-height:220px}#art svg{width:220px}}
 
@@ -313,10 +348,11 @@ footer a{color:inherit}
    <button id="locate" class="pill">Use my location</button>
    <button id="units" class="pill" aria-label="Switch units">°F</button>
   </div>
+  <div id="chips" role="toolbar" aria-label="Saved places"></div>
   <div id="alerts"></div>
   <div id="heroGrid">
    <div>
-    <p id="place">Loading…</p>
+    <div id="placeRow"><p id="place">Loading…</p><button id="star" type="button" aria-pressed="false" aria-label="Save this place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z"/></svg></button></div>
     <div id="now" class="num">--°</div>
     <p id="cond">Gathering forecasts from 7 weather models</p>
     <p id="hilo"></p>
@@ -413,6 +449,15 @@ footer a{color:inherit}
   <h2>7-day outlook</h2>
   <p class="sub">The coloured bar is the consensus low to high. The faint halo shows the likely range from the ensemble runs, and the thin mark is the normal high for the date. Tap a day for the full detail, with ranges from the most accurate sources. The model comparison below follows the day you pick.</p>
   <ul id="days"></ul>
+ </div>
+</section>
+
+<section class="band" id="cmpband" hidden>
+ <div class="wrap">
+  <h2>Your places side by side</h2>
+  <p class="sub" id="cmpsub">Each place uses the best single model for that location, so it loads quickly. Tap a place to open its full consensus forecast.</p>
+  <p id="cmpsum"></p>
+  <div id="cmp"></div>
  </div>
 </section>
 
@@ -628,7 +673,7 @@ function renderHero(){
  const sunNow=sunAltAz(Date.now(),state.place.lat,state.place.lon).alt,day=sunNow>-3,sky=(day?SKY:NIGHT)[a.cat];
  $('#hero').style.background=`linear-gradient(160deg,${sky[0]},${sky[1]})`;
  $('#place').textContent=state.place.name+(state.place.sub?`, ${state.place.sub}`:'');
- $('#now').textContent=tf(temp);
+ $('#now').textContent=tf(temp);state.heroT=temp;
  $('#cond').textContent=(a.code!=null&&cat(a.code)===a.cat?DESC[a.code]:CATNAME[a.cat])||CATNAME[a.cat];
  $('#hilo').textContent=`High ${tf(D[0].hi)} · Low ${tf(D[0].lo)} · Feels like ${tf(app)}`;
  $('#outlook').textContent=outlook(H,i);
@@ -1566,12 +1611,78 @@ async function loadExtras(p){
  render();
 }
 
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();drawChart()}
+/* saved places and compare */
+const MAXSAVED=10;
+const getSaved=()=>load('wx-saved')||[];
+const setSaved=a=>save('wx-saved',a);
+const sameP=(a,b)=>a&&b&&placeKey(a)===placeKey(b);
+const isSaved=p=>getSaved().some(x=>sameP(x,p));
+const shortName=p=>p.name==='My location'?'My location':p.name;
+function renderPlaces(){
+ const sv=getSaved(),cur=state.place,on=isSaved(cur);
+ const st=$('#star');st.setAttribute('aria-pressed',on);st.setAttribute('aria-label',on?'Remove from saved places':'Save this place');st.title=on?'Saved. Tap to remove':'Save this place';
+ const list=on?sv:sv.length?[cur,...sv]:[];
+ $('#chips').innerHTML=list.map((p,i)=>{const c=sameP(p,cur),w=state.cmp?.get(placeKey(p));
+  return `<button class="chip" data-k="${placeKey(p)}" aria-current="${c}">${esc(shortName(p))}${w?` <b>${tf(c&&state.d?state.heroT??w.now:w.now)}</b>`:''}</button>`}).join('');
+ $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const p=list.find(x=>placeKey(x)===b.dataset.k);if(p&&!sameP(p,state.place))go(p)};
+ $('#chips [aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+ renderCompare();
+}
+$('#star').addEventListener('click',()=>{
+ let sv=getSaved();const p=state.place;
+ if(isSaved(p))sv=sv.filter(x=>!sameP(x,p));else{sv=[...sv,{name:p.name,sub:p.sub,lat:p.lat,lon:p.lon}].slice(-MAXSAVED)}
+ setSaved(sv);renderPlaces();loadCompare();
+});
+async function fetchCompare(list){
+ const q=`latitude=${list.map(p=>p.lat).join(',')}&longitude=${list.map(p=>p.lon).join(',')}`;
+ const r=await getJSON(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=auto&forecast_days=7`);
+ const arr=Array.isArray(r)?r:[r],m=new Map();
+ arr.forEach((o,i)=>{const d=o.daily;m.set(placeKey(list[i]),{now:o.current?.temperature_2m,code:o.current?.weather_code,isDay:o.current?.is_day!==0,
+  days:d.time.map((t,j)=>({t,dow:DOW[new Date(t+'T12:00Z').getUTCDay()],hi:d.temperature_2m_max[j],lo:d.temperature_2m_min[j],pop:d.precipitation_probability_max?.[j],pr:d.precipitation_sum?.[j],cat:cat(d.weather_code[j])}))})});
+ return m;
+}
+async function loadCompare(){
+ const sv=getSaved(),cur=state.place,list=isSaved(cur)?sv:[cur,...sv];
+ if(sv.length<1||list.length<2){state.cmp=null;renderPlaces();return}
+ const key='cmp'+list.map(placeKey).join('|');
+ try{state.cmp=await cached(key,20*60e3,()=>fetchCompare(list))}catch{state.cmp=null}
+ renderPlaces();
+}
+function renderCompare(){
+ const band=$('#cmpband'),sv=getSaved(),cur=state.place,list=isSaved(cur)?sv:[cur,...sv];
+ if(!state.cmp||list.length<2){band.hidden=true;return}
+ band.hidden=false;
+ const rows=list.map(p=>({p,w:state.cmp.get(placeKey(p))})).filter(x=>x.w);
+ // per-day winners: warmest high (or mildest when it's hot) and driest
+ const best=[...Array(7)].map((_,j)=>{let k=-1,bv=-1e9;rows.forEach((r,i)=>{const d=r.w.days[j];if(!d)return;const comfy=-Math.abs((d.hi??0)-22)-(d.pop??0)/12;if(comfy>bv){bv=comfy;k=i}});return k});
+ const today=rows.map(r=>r.w.days[0]).filter(Boolean);
+ const warm=rows.reduce((a,b)=>(b.w.days[0]?.hi??-99)>(a.w.days[0]?.hi??-99)?b:a),dry=rows.reduce((a,b)=>(b.w.days[0]?.pop??101)<(a.w.days[0]?.pop??101)?b:a);
+ const wk=rows.map(r=>({r,n:r.w.days.filter((d,j)=>best[j]===rows.indexOf(r)).length})).sort((a,b)=>b.n-a.n)[0];
+ $('#cmpsum').innerHTML=today.length?`Warmest today: <b>${esc(shortName(warm.p))}</b> (${tf(warm.w.days[0].hi)}). Driest today: <b>${esc(shortName(dry.p))}</b> (${Math.round(dry.w.days[0].pop??0)}% chance of rain). Nicest week overall: <b>${esc(shortName(wk.r.p))}</b>, with the most comfortable days.`:'';
+ $('#cmp').innerHTML=rows.map((r,i)=>{const w=r.w,c=sameP(r.p,cur),d0=w.days[0];
+  return `<div class="pc" role="button" tabindex="0" data-k="${placeKey(r.p)}" aria-current="${c}">
+  ${isSaved(r.p)?`<button class="rm" data-rm="${placeKey(r.p)}" aria-label="Remove ${esc(shortName(r.p))}">×</button>`:''}
+  <header>${icon(cat(w.code),w.isDay)}<div><h3>${esc(shortName(r.p))}</h3><span>${esc(c&&!isSaved(r.p)?'Current place, not saved':(r.p.sub||''))}</span></div><span class="big">${tf(c&&state.d?state.heroT??w.now:w.now)}</span></header>
+  <div class="wk">${w.days.map((d,j)=>`<div class="${best[j]===i?'win':''}" title="${best[j]===i?'Most comfortable of your places this day':''}"><span class="d">${j?d.dow:'Today'}</span>${icon(d.cat,true)}<span class="h">${tf(d.hi)}</span><br><span class="l">${tf(d.lo)}</span><div class="p">${(d.pop??0)>=20?Math.round(d.pop)+'%':''}</div></div>`).join('')}</div>
+  </div>`}).join('')+`<p class="sub" style="grid-column:1/-1;margin:0">Shaded days mark the place with the most comfortable weather that day: closest to 72°F (22°C) and least chance of rain.</p>`;
+ $('#cmp').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();setSaved(getSaved().filter(x=>placeKey(x)!==rm.dataset.rm));renderPlaces();loadCompare();return}
+  const pc=e.target.closest('.pc');if(!pc)return;const p=list.find(x=>placeKey(x)===pc.dataset.k);if(p&&!sameP(p,state.place)){go(p);scrollTo({top:0,behavior:'smooth'})}};
+ $('#cmp').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pc')){e.preventDefault();e.target.click()}};
+}
+/* swipe the hero to move between saved places */
+{let sx=0,sy=0,t0=0;const h=$('#heroGrid');
+ h.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;t0=Date.now()},{passive:true});
+ h.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*.6||Date.now()-t0>700)return;
+  const sv=getSaved(),cur=state.place,list=isSaved(cur)?sv:[cur,...sv];if(list.length<2)return;
+  const i=list.findIndex(x=>sameP(x,cur)),n=list[(i+(dx<0?1:-1)+list.length)%list.length];if(n)go(n)},{passive:true});
+}
+
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
  $('#status').textContent='Fetching forecasts…';
- try{const d=await fetchAll(p);const prevX=state.place===p?state.x:{};state.d=d;state.x=prevX||{};state.sel=0;state.open=new Set();render();initRadar();loadExtras(p)}
+ try{const d=await fetchAll(p);const prevX=state.place===p?state.x:{};state.d=d;state.x=prevX||{};state.sel=0;state.open=new Set();render();initRadar();loadExtras(p);loadCompare()}
  catch(e){const net=/load failed|failed to fetch|networkerror/i.test(e.message);$('#err').textContent=net?"Couldn't reach the weather services. If you opened this file in an app's preview (such as the Claude app), that viewer blocks internet access. Open it from a web address in Safari or Chrome instead.":`Couldn't load the forecast (${e.message}). Try again in a moment.`;$('#place').textContent=state.place.name;$('#cond').textContent='Forecast unavailable';$('#err').style.display='block';$('#status').textContent=''}
 }
 

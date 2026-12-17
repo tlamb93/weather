@@ -16,6 +16,10 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 - **What it feels like:** a plain-English description of the conditions and what to wear, for right now and for tomorrow morning, afternoon and night.
 - **Pressure** in hPa against the 1013 hPa average, with a rising/falling arrow and the 3-hour change.
 - **Wind and pressure systems:** a live sea-level pressure map about 1,800 km across, built from a 7x7 grid of points. It shows where the highs and lows are, where they'll be in 24 hours, and how they're steering the wind.
+- **Live sky:** the hero background shows the sun and moon where they really are, plus twilight colours, stars, drifting clouds, and rain, snow, lightning or fog to match the current conditions.
+- **Day ribbon:** the next 24 hours as a strip of daylight colour, with icons, temperatures, sunrise and sunset, and the golden and blue hours.
+- **Wind flow:** moving streaks on the pressure map trace the wind field.
+- **Saved places:** star a place to save it. Switch between places with the chips under the search bar, or by swiping the top of the screen. A side-by-side view compares the 7-day forecast for every saved place and picks the most comfortable place for each day.
 
 ## How it works
 - A plain static site (`index.html`) with no build step and no API keys.
