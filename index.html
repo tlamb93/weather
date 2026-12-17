@@ -255,12 +255,13 @@ button{cursor:pointer}
 #moonsee h4{margin:0 0 4px;font:500 19px/1.3 Outfit,sans-serif}
 #moonsee p{margin:0 0 12px;color:var(--mute)}
 .sky{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}
-.sky div{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.sky i{display:block;width:100%;height:46px;border-radius:8px;position:relative}
-.sky i::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff8dc;opacity:var(--o);box-shadow:0 0 10px rgba(255,248,220,var(--o))}
+.sky div{flex:1 0 44px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sky i{display:block;width:100%;height:56px;border-radius:8px;position:relative;box-shadow:inset 0 -3px 0 rgba(255,255,255,.12)}
+.sky i::after{content:"";position:absolute;left:50%;top:var(--y,50%);width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff8dc;opacity:var(--o);box-shadow:0 0 10px rgba(255,248,220,var(--o))}
 .sky div.best i{outline:3px solid var(--acc);outline-offset:1px}
 .sky small{font-size:13px;color:var(--mute);white-space:nowrap}
 .sky b{font-size:13px;font-weight:500}
+.sky em{font-style:normal;font-size:11.5px;line-height:1.25;color:var(--mute);text-align:center;white-space:nowrap}
 @media(max-width:600px){#moon{grid-template-columns:1fr}#days .d .mi{display:none}}
 
 
@@ -2971,7 +2972,7 @@ function blocked(h){
 // Moon-up hours after dark between two times, with how blocked each one is
 function moonHours(t0,t1){
  const {lat,lon}=state.place;
- return state.d.hours.filter(h=>h.t>=t0&&h.t<t1&&!h.day).map(h=>({h,t:h.t,alt:moonAltAz(h.t+18e5,lat,lon).alt/RAD,b:blocked(h)})).filter(x=>x.alt>=5);
+ return state.d.hours.filter(h=>h.t>=t0&&h.t<t1&&!h.day).map(h=>{const m=moonAltAz(h.t+18e5,lat,lon);return {h,t:h.t,alt:m.alt/RAD,az:m.az,b:blocked(h)}}).filter(x=>x.alt>=5);
 }
 const seeWord=b=>b<20?'Clear':b<45?'Mostly clear':b<70?'Partly hidden':b<88?'Mostly hidden':'Hidden';
 function moonVerdict(list,frac,short){
@@ -3005,11 +3006,11 @@ function renderMoon(){
   <p class="cap">Today's times, ± a few minutes. Bearings from true north.</p></div>${tonightHTML(now)}`;
 }
 function tonightHTML(now){
- const list=moonHours(now-36e5,now+24*36e5),{frac}=moonIllum(now),[head,body]=moonVerdict(list,frac);
+ const all=moonHours(now-36e5,now+24*36e5),list=all.filter((x,k)=>all.slice(1,k+1).every((y,j)=>y.t-all[j].t<=36e5)),{frac}=moonIllum(now),[head,body]=moonVerdict(list,frac);
  const best=list.length?list.reduce((a,x)=>x.b<a.b-2?x:a,list[0]):null;
  const win=list.length?`${hh(list[0].t)} to ${hh(list[list.length-1].t+36e5)}`:'';
- const strip=list.length&&frac>=.03?`<div class="sky" role="img" aria-label="Hourly cloud cover while the moon is up">${list.map(x=>`<div class="${x===best&&x.b<70?'best':''}"><i style="--o:${(1-x.b/100*.92).toFixed(2)};background:color-mix(in srgb,#8d97a8 ${Math.round(x.b)}%,#141c3a)"></i><b>${Math.round(x.b)}%</b><small>${hh(x.t)}</small></div>`).join('')}</div>`:'';
- return `<div id="moonsee"><h4>Seeing the moon tonight: ${esc(head)}</h4><p>${esc(body)}${win?` The moon is up after dark from about ${esc(win)}.`:''}</p>${strip}${strip?'<p class="cap">Each square is an hour with the moon up after dark, showing % of sky blocked by cloud. Brighter means clearer.</p>':''}</div>`;
+ const strip=list.length&&frac>=.03?`<div class="sky" role="img" aria-label="Hourly cloud cover while the moon is up">${list.map(x=>`<div class="${x===best&&x.b<70?'best':''}"><i style="--o:${(1-x.b/100*.92).toFixed(2)};--y:${(88-clamp(x.alt,0,90)/90*76).toFixed(0)}%;background:color-mix(in srgb,#8d97a8 ${Math.round(x.b)}%,#141c3a)"></i><b>${Math.round(x.b)}%</b><small>${hh(x.t)}</small><em>${S16[c16(x.az)]}<br>${Math.round(x.alt)}° up</em></div>`).join('')}</div>`:'';
+ return `<div id="moonsee"><h4>Seeing the moon tonight: ${esc(head)}</h4><p>${esc(body)}${win?` The moon is up after dark from about ${esc(win)}.`:''}</p>${strip}${strip?'<p class="cap">Each square is an hour with the moon up after dark, showing % of sky blocked by cloud; brighter means clearer. The moon sits higher in the square when it is higher in the sky. Below each: the direction to look and how high above the horizon (0° is the horizon, 90° straight overhead; a fist at arm\u2019s length is about 10°).</p>':''}</div>`;
 }
 
 /* ===================== EXTRAS: loaded after the main forecast ===================== */
