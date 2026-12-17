@@ -123,6 +123,29 @@ button{cursor:pointer}
 #acts b{grid-column:1/-1;font:500 24px/1.2 Outfit,sans-serif;margin:2px 0}
 #acts p{grid-column:1/-1;margin:0;color:var(--mute);font-size:15px}
 
+/* live sky */
+#hero{position:relative;overflow:hidden}
+#hero .wrap{position:relative;z-index:1}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#hero #place,#hero #now,#hero #cond,#hero #hilo,#hero #normal,#hero #outlook,#hero #nowcast b{text-shadow:0 1px 12px rgba(0,0,0,.25)}
+#art{display:none}
+@media(max-width:700px){#heroGrid{padding-top:150px}}
+.drift{animation:drift var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes drift{from{transform:translateX(var(--a))}to{transform:translateX(var(--b))}}
+.fall{animation:fall var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes fall{from{transform:translate(0,-30px)}to{transform:translate(var(--dx),var(--h))}}
+.twk{animation:twk var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
+@keyframes twk{from{opacity:var(--o)}to{opacity:calc(var(--o)*.35)}}
+.flash{animation:flash 9s linear infinite}
+@keyframes flash{0%,93%,95.5%,100%{opacity:0}94%{opacity:.55}96.5%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.drift,.fall,.twk,.flash{animation:none}}
+
+/* day ribbon */
+#ribbon{width:100%;height:150px;display:block}
+#ribbon text{font:13px Inter,sans-serif;fill:var(--ink)}
+#mapwrap{position:relative}
+#flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:16px}
+
 /* feel */
 .h3{font:500 20px/1.2 Outfit,sans-serif;margin:32px 0 14px}
 #feelNow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 40px;align-items:start}
@@ -279,6 +302,7 @@ footer a{color:inherit}
 </svg>
 
 <header id="hero" class="band">
+ <svg id="sky" aria-hidden="true"></svg>
  <div class="wrap">
   <div id="top">
    <div id="brand">Consensus weather</div>
@@ -307,6 +331,13 @@ footer a{color:inherit}
   </div>
  </div>
 </header>
+
+<section class="band" id="ribband" style="padding-block:22px 8px">
+ <div class="wrap">
+  <svg id="ribbon" role="img" aria-label="The next 24 hours: daylight, twilight, weather and temperature"></svg>
+  <p class="cap" id="ribcap"></p>
+ </div>
+</section>
 
 <section class="band" id="hazband" hidden>
  <div class="wrap">
@@ -360,7 +391,7 @@ footer a{color:inherit}
   <div id="wgrid">
    <div id="mapbox">
     <div id="wtimes" role="group" aria-label="Map time"></div>
-    <svg id="pmap" viewBox="0 0 400 400" role="img" aria-label="Sea-level pressure map centred on your location"></svg>
+    <div id="mapwrap"><svg id="pmap" viewBox="0 0 400 400" role="img" aria-label="Sea-level pressure map centred on your location"></svg><canvas id="flow" aria-hidden="true"></canvas></div>
     <p class="cap" id="mapcap"></p>
    </div>
    <div id="wtext"></div>
@@ -496,9 +527,9 @@ async function fetchGrid(p){
  const kx=Math.max(5,111.32*Math.cos(p.lat*Math.PI/180)),pts=[];
  for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const x=(i-(GN-1)/2)*GS,y=(j-(GN-1)/2)*GS;
   pts.push({x,y,lat:Math.max(-89.9,Math.min(89.9,p.lat+y/110.57)),lon:((p.lon+x/kx+540)%360)-180})}
- const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(q=>q.lat.toFixed(3)).join(',')}&longitude=${pts.map(q=>q.lon.toFixed(3)).join(',')}&hourly=pressure_msl&past_days=1&forecast_days=3&timeformat=unixtime&timezone=GMT`);
+ const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(q=>q.lat.toFixed(3)).join(',')}&longitude=${pts.map(q=>q.lon.toFixed(3)).join(',')}&hourly=pressure_msl,wind_speed_10m,wind_direction_10m&past_days=1&forecast_days=3&timeformat=unixtime&timezone=GMT`);
  const arr=Array.isArray(r)?r:[r];
- const g={pts,lat:p.lat,time:arr[0].hourly.time.map(t=>t*1000),P:arr.map(o=>o.hourly.pressure_msl)};
+ const g={pts,lat:p.lat,time:arr[0].hourly.time.map(t=>t*1000),P:arr.map(o=>o.hourly.pressure_msl),S:arr.map(o=>o.hourly.wind_speed_10m||[]),Dd:arr.map(o=>o.hourly.wind_direction_10m||[])};
  gridCache={key,at:Date.now(),g};return g;
 }
 const MEMO={};
@@ -594,7 +625,7 @@ function outlook(H,i){
 function renderHero(){
  const {hours:H,days:D,cur,avail,hasNws}=state.d,i=nowIdx(),a=H[i],b=H[i+1]||a;
  const f=Math.min(1,Math.max(0,(Date.now()-a.t)/36e5)),temp=a.temp+(b.temp-a.temp)*f,app=a.app==null?null:a.app+((b.app??a.app)-a.app)*f;
- const day=cur?cur.is_day===1:a.day,sky=(day?SKY:NIGHT)[a.cat];
+ const sunNow=sunAltAz(Date.now(),state.place.lat,state.place.lon).alt,day=sunNow>-3,sky=(day?SKY:NIGHT)[a.cat];
  $('#hero').style.background=`linear-gradient(160deg,${sky[0]},${sky[1]})`;
  $('#place').textContent=state.place.name+(state.place.sub?`, ${state.place.sub}`:'');
  $('#now').textContent=tf(temp);
@@ -603,7 +634,7 @@ function renderHero(){
  $('#outlook').textContent=outlook(H,i);
  const n=avail.length+(hasNws?1:0),[,cw]=conf(D[0].sd);
  $('#agree').innerHTML=`${dots(conf(D[0].sd)[0])}<span>${n} sources${state.d.ens?` + ${state.d.ens.n} ensemble runs`:''} · ${esc(cw.toLowerCase())} agreement today, highs within ±${Math.max(.5,dT(D[0].sd)).toFixed(1)}°</span>`;
- $('#art').innerHTML=icon(a.cat,day);
+ $('#art').innerHTML='';
  $('#status').textContent=`Updated ${hm(state.d.at)} local time · ${new Date(state.d.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})} on your clock`;
 }
 
@@ -906,6 +937,7 @@ function renderWind(){
 }
 $('#wtimes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.mt=+b.dataset.i;renderWind()});
 function drawMap(){
+ requestAnimationFrame(startFlow);
  const g=state.d.grid,ti=Math.min(g.time.length-1,tIdx(g.time,Date.now())+WT[state.mt][1]),v=gridField(g,ti);
  const ok=v.filter(x=>x!=null),mn=Math.min(...ok),mx=Math.max(...ok),mid=(mn+mx)/2;
  const U=4,M=(GN-1)*U+1,G=[];
@@ -939,7 +971,7 @@ function drawMap(){
   <circle cx="200" cy="200" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>${(()=>{const a=((w?.dir??0)+90)*Math.PI/180,x=200+Math.sin(a)*20,y=200-Math.cos(a)*20;return `<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="${x<196?"end":x>204?"start":"middle"}" style="font-weight:600">You</text>`})()}
   ${mark(L,true)}${mark(Hc,false)}`;
  const when=WT[state.mt][1]?`${DOW[ld(g.time[ti]).getUTCDay()]} ${hh(g.time[ti])}`:'now';
- $('#mapcap').textContent=`Sea-level pressure ${when}, about ${km(1800)} across. Grey lines are isobars every ${step} hPa; red is lower pressure, blue is higher. Dashed arrows show where each centre will be 24 hours later. A + means the centre is beyond the map edge.`;
+ $('#mapcap').textContent=`Sea-level pressure ${when}, about ${km(1800)} across. Grey lines are isobars every ${step} hPa; red is lower pressure, blue is higher. Dashed arrows show where each centre will be 24 hours later. A + means the centre is beyond the map edge. Moving streaks trace the wind at that time.`;
 }
 
 /* ===== sun: directions, day length, solstices ===== */
@@ -1424,6 +1456,94 @@ function renderActs(){
   return `<div style="--c:${q[1]}"><h4>${name}</h4><span class="q">${q[0]}</span><b>${when(b.w[0].t)} ${hh(b.w[0].t)} to ${hh(b.w[b.w.length-1].t+36e5)}</b><p>${esc(why(mid))}</p></div>`}).join('');
 }
 
+/* 5. Live sky behind the hero */
+let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function renderSky(){
+ const svg=$('#sky'),hero=$('#hero'),W=hero.clientWidth,Hh=hero.clientHeight;if(!W||!state.d)return;
+ seed=7;const {lat,lon}=state.place,now=Date.now(),h=state.d.hours[nowIdx()],sun=sunAltAz(now,lat,lon),mo=moonAltAz(now,lat,lon),wnd=windAt(now);
+ const north=lat>=0,X=az=>{let f=north?(az-90)/180:(270-((az+180)%360))/180;return W*(.08+.84*Math.max(0,Math.min(1,f)))},hz=Hh*.97,Y=alt=>hz-(Hh*.85)*Math.sin(Math.max(0,alt)*RAD);
+ const cl=(h.cl??h.cloud??0)/100,cm=(h.cm??0)/100,chi=(h.chi??0)/100,wet=WET.includes(h.cat)&&(h.pop??0)>=40,storm=h.cat==='storm'&&(h.pop??0)>=40;
+ let out=`<defs><radialGradient id="sg"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset=".35" stop-color="#ffd25e" stop-opacity=".35"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mg"><stop offset="0" stop-color="#fffbe8" stop-opacity=".45"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="tw" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".75"/><stop offset=".45" stop-color="#ff5f8a" stop-opacity=".3"/><stop offset="1" stop-color="#ff5f8a" stop-opacity="0"/></linearGradient></defs>`;
+ // twilight glow near the horizon
+ if(sun.alt>-8&&sun.alt<8){const k=1-Math.abs(sun.alt)/8;out+=`<rect x="0" y="0" width="${W}" height="${Hh}" fill="url(#tw)" opacity="${(k*(1-.7*cl)).toFixed(2)}"/>`}
+ // stars
+ const clearness=1-Math.min(1,cl+cm*.8+chi*.4);
+ if(sun.alt<-7&&clearness>.1)for(let i=0;i<90;i++){const o=(.25+rnd()*.75)*clearness*Math.min(1,(-sun.alt-7)/8);out+=`<circle class="twk" cx="${(rnd()*W).toFixed(0)}" cy="${(rnd()*Hh*.8).toFixed(0)}" r="${(.6+rnd()*1.1).toFixed(1)}" fill="#fff" style="--o:${o.toFixed(2)};opacity:${o.toFixed(2)};--d:${(2+rnd()*4).toFixed(1)}s;--dl:-${(rnd()*5).toFixed(1)}s"/>`}
+ // sun and moon at their real positions
+ if(sun.alt>-1){const x=X(sun.az),y=Y(sun.alt),r=Math.max(26,Math.min(46,W*.035));out+=`<circle cx="${x}" cy="${y}" r="${r*4}" fill="url(#sg)" opacity="${(1-.8*cl).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gSun)" opacity="${(1-.85*Math.min(1,cl+cm*.6)).toFixed(2)}"/>`}
+ if(mo.alt>-1&&moonIllum(now).frac>.03){const x=X(mo.az),y=Y(mo.alt),r=Math.max(18,Math.min(32,W*.025)),m=moonSVG(now,lat,'',r).replace('<svg class=""',`<svg x="${x-r-4}" y="${y-r-4}" width="${2*r+8}" height="${2*r+8}"`);
+  out+=`<circle cx="${x}" cy="${y}" r="${r*3.5}" fill="url(#mg)" opacity="${((sun.alt<0?1:.3)*(1-.8*cl)).toFixed(2)}"/><g opacity="${((sun.alt<0?1:.55)*(1-.85*Math.min(1,cl+cm*.6))).toFixed(2)}">${m}</g>`}
+ // clouds drift with the wind (screen right is west in the northern hemisphere, looking south)
+ const dir=(wnd?.dir??270)*RAD,toRight=(north?1:-1)*Math.sin(dir)>=0,spdK=Math.max(5,wnd?.spd??h.wind??10),dur=Math.max(40,Math.min(260,2400/spdK));
+ const dayC=sun.alt>0,tone=(base,dark)=>dayC?base:dark;
+ const layer=(n,cls)=>{let g='';for(let i=0;i<n;i++){const sc=cls.s*(.7+rnd()*.6),y=Hh*cls.y0+rnd()*Hh*cls.yr,d=dur*cls.sp*(.8+rnd()*.4),a=toRight?'-35vw':'115vw',b=toRight?'115vw':'-35vw';
+   g+=`<g class="drift" style="--d:${d.toFixed(0)}s;--dl:-${(rnd()*d).toFixed(0)}s;--a:${a};--b:${b}"><g transform="translate(0 ${y.toFixed(0)}) scale(${(sc*1.8).toFixed(2)} ${sc.toFixed(2)})">${cls.shape}</g></g>`}return g};
+ const puff=(fill,op)=>`<path d="${CLOUD}" fill="${fill}" opacity="${op}" transform="translate(-50 -55)"/>`;
+ if(chi>.05)out+=layer(Math.round(chi*7),{s:1.4,y0:.04,yr:.25,sp:1.6,shape:`<ellipse cx="0" cy="0" rx="70" ry="5" fill="#fff" opacity="${tone(.35,.12)}"/><ellipse cx="30" cy="9" rx="50" ry="3.5" fill="#fff" opacity="${tone(.25,.08)}"/>`});
+ if(cm>.05)out+=layer(Math.round(cm*8),{s:1.5,y0:.12,yr:.35,sp:1.2,shape:puff(tone('#eef2f7','#5b6478'),tone(.7,.55))});
+ if(cl>.05)out+=layer(Math.round(cl*10)+(wet?3:0),{s:2.3,y0:.35,yr:.45,sp:1,shape:puff(wet?tone('#8d97a8','#3a4252'):tone('#f6f8fb','#4a5366'),wet?.92:tone(.85,.7))});
+ // precipitation
+ const rate=Math.max(h.pr??0,wet?.3:0);
+ if(wet){const snow=h.cat==='snow',n=Math.round(Math.min(snow?90:140,(snow?30:40)+rate*30)),dx=(toRight?1:-1)*Math.min(80,spdK*1.5);
+  for(let i=0;i<n;i++){const x=rnd()*W*1.1-W*.05,d=snow?(5+rnd()*4):(.6+rnd()*.35);
+   out+=snow?`<circle class="fall" cx="${x.toFixed(0)}" cy="0" r="${(1.5+rnd()*2).toFixed(1)}" fill="#fff" opacity=".85" style="--d:${d.toFixed(2)}s;--dl:-${(rnd()*d).toFixed(2)}s;--dx:${(dx*.6).toFixed(0)}px;--h:${Hh+30}px"/>`
+   :`<line class="fall" x1="${x.toFixed(0)}" y1="0" x2="${(x+dx*.06).toFixed(0)}" y2="16" stroke="#dbe8ff" stroke-width="1.4" stroke-linecap="round" opacity=".55" style="--d:${d.toFixed(2)}s;--dl:-${(rnd()*d).toFixed(2)}s;--dx:${dx.toFixed(0)}px;--h:${Hh+30}px"/>`}}
+ if(storm)out+=`<rect class="flash" x="0" y="0" width="${W}" height="${Hh}" fill="#fff" opacity="0"/>`;
+ if(h.cat==='fog')for(let i=0;i<5;i++)out+=`<rect x="-20" y="${(Hh*(.45+i*.11)).toFixed(0)}" width="${W+40}" height="${(Hh*.09).toFixed(0)}" rx="30" fill="#fff" opacity="${(.1+i*.03).toFixed(2)}"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML=out;
+}
+const skyRO=new ResizeObserver(()=>renderSky());skyRO.observe($('#hero'));
+
+/* 6. Day ribbon: light, weather and temperature for the next 24 hours */
+function lightColor(alt){return alt<-18?'#0b1330':alt<-12?'#131d48':alt<-6?'#21306e':alt<-4?'#2f56b0':alt<0?'#e0785a':alt<6?'#f2a64a':alt<15?'#8cc4f2':'#5aa6ec'}
+function renderRibbon(){
+ const svg=$('#ribbon'),W=svg.clientWidth;if(!W||!state.d)return;
+ const {lat,lon}=state.place,now=Date.now(),t0=now,t1=now+24*36e5,X=t=>16+(t-t0)/(t1-t0)*(W-32),top=56,bh=34;
+ let bg='',prev=null,start=t0;const segs=[];
+ for(let t=t0;t<=t1;t+=6e5){const c=lightColor(sunAltAz(t,lat,lon).alt);if(c!==prev){if(prev)segs.push([start,t,prev]);prev=c;start=t}}segs.push([start,t1,prev]);
+ bg=segs.map(([a,b,c])=>`<rect x="${X(a).toFixed(1)}" y="${top}" width="${(X(b)-X(a)+.6).toFixed(1)}" height="${bh}" fill="${c}"/>`).join('');
+ const H=state.d.hours.filter(h=>h.t>=t0-36e5&&h.t<=t1),step=W<560?4:W<900?3:2;
+ const marks=H.filter(h=>h.t>=t0&&ld(h.t).getUTCHours()%step===0).map(h=>{const x=X(h.t+18e5);if(x<30||x>W-30)return '';
+  return `${icon(h.cat,sunAltAz(h.t+18e5,lat,lon).alt>0).replace('<svg ',`<svg x="${(x-16).toFixed(0)}" y="0" width="32" height="32" `)}<text x="${x.toFixed(0)}" y="48" text-anchor="middle" style="font-weight:600">${tf(h.temp)}</text><line x1="${x}" x2="${x}" y1="${top+bh}" y2="${top+bh+6}" stroke="var(--mute)"/><text x="${x.toFixed(0)}" y="${top+bh+22}" text-anchor="middle" style="fill:var(--mute)">${ld(h.t).getUTCHours()===0?DOW[ld(h.t).getUTCDay()]:hh(h.t)}</text>`}).join('');
+ const D=state.d.days,ev=[];D.forEach(d=>{if(d.sun){if(d.sun.rise>t0&&d.sun.rise<t1)ev.push(['Sunrise',d.sun.rise]);if(d.sun.set>t0&&d.sun.set<t1)ev.push(['Sunset',d.sun.set])}});
+ const evs=ev.map(([n,t])=>`<line x1="${X(t)}" x2="${X(t)}" y1="${top-4}" y2="${top+bh+4}" stroke="#ffd25e" stroke-width="3"/><text x="${X(t)}" y="${top+bh+42}" text-anchor="middle" style="font-weight:600">${n} ${hm(t)}</text>`).join('');
+ // rain shading on the ribbon
+ const rain=H.filter(h=>(h.pop??0)>=40).map(h=>`<rect x="${X(h.t).toFixed(1)}" y="${top}" width="${(X(h.t+36e5)-X(h.t)).toFixed(1)}" height="${bh}" fill="url(#rh)"/>`).join('');
+ svg.setAttribute('viewBox',`0 0 ${W} 150`);
+ svg.innerHTML=`<defs><pattern id="rh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="2" height="6" fill="#9fd0ff" opacity=".7"/></pattern><clipPath id="rc"><rect x="16" y="${top}" width="${W-32}" height="${bh}" rx="10"/></clipPath></defs><g clip-path="url(#rc)">${bg}${rain}</g><text x="16" y="${top+bh/2+5}" dx="8" style="fill:#fff;font-weight:600">Now</text>${marks}${evs}`;
+ // golden and blue hour list
+ const spans=[];let cur=null;for(let t=t0;t<=t1;t+=3e5){const a=sunAltAz(t,lat,lon).alt,k=a>=-4&&a<6?'Golden hour':a>=-6&&a<-4?'Blue hour':null;if(k!==cur?.k){if(cur?.k)spans.push(cur);cur={k,a:t}}if(cur)cur.b=t}if(cur?.k)spans.push(cur);
+ $('#ribcap').textContent=(spans.length?spans.slice(0,4).map(x=>`${x.k} ${hm(x.a)} to ${hm(x.b)}`).join(' · ')+'. ':'')+'Colours show daylight, twilight and night; hatching marks likely rain or snow.';
+}
+const ribRO=new ResizeObserver(()=>renderRibbon());ribRO.observe($('#ribbon'));
+
+/* 7. Wind flow on the pressure map */
+const flow={ps:[],raf:0,vis:true};
+function flowField(){
+ const g=state.d?.grid;if(!g||!g.S?.length||!g.S[0].length)return null;
+ const ti=Math.min(g.time.length-1,tIdx(g.time,Date.now())+WT[state.mt][1]);
+ const U=g.S.map((s,k)=>{const v=s[ti],d=g.Dd[k][ti];return v==null||d==null?[0,0]:[-v*Math.sin(d*RAD),-v*Math.cos(d*RAD)]});
+ return (x,y)=>{const gx=(x-20)/360*(GN-1),gy=(380-y)/360*(GN-1);if(gx<0||gy<0||gx>GN-1||gy>GN-1)return null;
+  const x0=Math.min(GN-2,Math.floor(gx)),y0=Math.min(GN-2,Math.floor(gy)),fx=gx-x0,fy=gy-y0,a=(i,j)=>U[j*GN+i];
+  const m=k=>a(x0,y0)[k]*(1-fx)*(1-fy)+a(x0+1,y0)[k]*fx*(1-fy)+a(x0,y0+1)[k]*(1-fx)*fy+a(x0+1,y0+1)[k]*fx*fy;return [m(0),m(1)]};
+}
+function startFlow(){
+ cancelAnimationFrame(flow.raf);const cv=$('#flow'),f=flowField();if(!f){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);return}
+ const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const ctx=cv.getContext('2d'),sc=r.width/400*dpr;ctx.setTransform(sc,0,0,sc,0,0);
+ const col=getComputedStyle(document.body).color,spawn=()=>({x:20+Math.random()*360,y:20+Math.random()*360,age:Math.random()*80});
+ flow.ps=[...Array(420)].map(spawn);const K=.11;
+ const step=()=>{ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.05)';ctx.fillRect(0,0,400,400);ctx.globalCompositeOperation='source-over';
+  ctx.strokeStyle=col;ctx.globalAlpha=.6;ctx.lineWidth=1.3;ctx.beginPath();
+  for(const p of flow.ps){const v=f(p.x,p.y);if(!v||p.age>140){Object.assign(p,spawn(),{age:0});continue}
+   const nx=p.x+v[0]*K,ny=p.y-v[1]*K;ctx.moveTo(p.x,p.y);ctx.lineTo(nx,ny);p.x=nx;p.y=ny;p.age++}
+  ctx.stroke();ctx.globalAlpha=1};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<14;i++)step();return}
+ const loop=()=>{if(flow.vis)step();flow.raf=requestAnimationFrame(loop)};loop();
+}
+const flowIO=new IntersectionObserver(es=>{flow.vis=es[0].isIntersecting});flowIO.observe($('#flow'));
+
 state.x={};
 async function loadExtras(p){
  const key=p.lat+','+p.lon;
@@ -1446,7 +1566,7 @@ async function loadExtras(p){
  render();
 }
 
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();drawChart()}
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
