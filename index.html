@@ -410,7 +410,40 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
 @media(max-width:700px){#feelNow2{grid-template-columns:1fr}}
 .wave{animation:wave 4s linear infinite}@keyframes wave{to{transform:translateX(60px)}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
-[hidden]{display:none!important}
+[hidden]{display:none!important}/* should I */
+#should{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.sq{border-radius:18px;background:var(--soft);padding:12px 14px 12px 16px;position:relative;overflow:hidden}
+.sq::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 3px 3px 0;background:var(--c)}
+.sq span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.sq b{display:block;font:500 22px/1.2 Outfit,sans-serif;color:var(--c);margin:2px 0 2px}
+.sq p{margin:0;font-size:14px;line-height:1.4}
+.good{--c:light-dark(#0b8a6c,#3fd1a8)}.mid{--c:light-dark(#b7791f,#ffc53d)}.bad{--c:light-dark(#d9480f,#ff8a5b)}
+.sq-good{color:light-dark(#0b8a6c,#3fd1a8)}.sq-mid{color:light-dark(#b7791f,#ffc53d)}.sq-bad{color:light-dark(#d9480f,#ff8a5b)}
+/* plan + commute forms */
+.planf{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.planf label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.planf select,.planf input[type=time]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--solid);color:var(--ink);padding:0 12px;font:inherit;text-transform:none;letter-spacing:0}
+.cdays{display:flex;gap:4px;flex-wrap:wrap}.cdays label{flex-direction:row;align-items:center;gap:4px;background:var(--soft);border-radius:10px;padding:8px 10px;min-height:44px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:500}
+.planhead{display:flex;gap:14px;align-items:center;margin-bottom:8px}.planhead>svg{width:64px;height:64px;flex:none}
+.planhead b{font:500 24px/1.2 Outfit,sans-serif}.planhead p{margin:2px 0}
+.trips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:6px}
+.trip{background:var(--soft);border-radius:18px;padding:14px}
+.trip h3{margin:2px 0 8px;font:500 19px Outfit,sans-serif}
+.ends{display:flex;align-items:center;gap:10px}.ends>div{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;align-items:center;flex:1;min-width:0}.ends>div svg{width:40px;height:40px;grid-row:span 2}.ends b{line-height:1}
+.ends b{font:300 26px Outfit,sans-serif}.ends small{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.flag{font-size:13px;font-weight:600;padding:5px 10px;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+/* report card */
+.rc{display:flex;gap:18px;align-items:flex-start}
+.grade{flex:none;width:72px;height:72px;border-radius:22px;display:grid;place-items:center;font:500 40px Outfit,sans-serif;color:#fff;background:var(--c);box-shadow:var(--glow) var(--c)}
+.gA{--c:#12a37f}.gB{--c:#3b82f6}.gC{--c:#e0a100}.gD{--c:#e8590c}
+.rc b{font:500 20px/1.25 Outfit,sans-serif}.rc p{margin:4px 0 0;color:var(--mute)}
+.errs{display:flex;gap:3px;height:84px;margin-top:16px;position:relative}
+.errs::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
+.errs div{flex:1;position:relative}
+.errs i{position:absolute;left:15%;right:15%;border-radius:3px}
+.errs i.w{bottom:50%;background:var(--acc)}.errs i.c{top:50%;background:var(--rain)}
+
 /* animated icons */
 .ic{overflow:visible}
 .ic *{transform-box:fill-box}
@@ -525,6 +558,13 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
  </div>
 </section>
 
+<section class="band" id="shouldband">
+ <div class="wrap">
+  <h2>Should I…?</h2>
+  <div id="should"></div>
+ </div>
+</section>
+
 <section class="band" id="feel">
  <div class="wrap">
   <h2>What it feels like</h2>
@@ -539,6 +579,13 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
   <h2>Best times</h2>
   <p class="sub">Best window for each in the next 36 hours.</p>
   <div id="acts"></div>
+ </div>
+</section>
+
+<section class="band" id="cmband">
+ <div class="wrap">
+  <h2>Commute</h2>
+  <div id="commute"></div>
  </div>
 </section>
 
@@ -593,12 +640,27 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
  </div>
 </section>
 
+<section class="band" id="planband">
+ <div class="wrap">
+  <h2>Plan an outing</h2>
+  <div id="planf" class="planf"></div>
+  <div id="planr"></div>
+ </div>
+</section>
+
 <section class="band" id="cmpband" hidden>
  <div class="wrap">
   <h2>Your places side by side</h2>
   <p class="sub" id="cmpsub">Quick single-model forecast per place. Tap one for the full forecast.</p>
   <p id="cmpsum"></p>
   <div id="cmp"></div>
+ </div>
+</section>
+
+<section class="band" id="repband" hidden>
+ <div class="wrap">
+  <h2>Forecast report card</h2>
+  <div id="report"></div>
  </div>
 </section>
 
@@ -738,7 +800,7 @@ async function fetchAll(p){
   nws(p)
  ]);
  if(a.status!=='fulfilled')throw a.reason;
- applyLocalWeights(lsGet('wx-score-'+placeKey(p),12*36e5));
+ applyLocalWeights(lsGet('wx-score2-'+placeKey(p),12*36e5));
  const raw=[a.value,b.value,c.value,n.value],d=build(...raw);d.raw=raw;d.grid=g.value||null;return d;
 }
 
@@ -965,6 +1027,152 @@ $('#wave').addEventListener('click',e=>{const r=$('#wave').getBoundingClientRect
 function syncList(){$('#days').hidden=!state.listOpen;$('#listtog').setAttribute('aria-expanded',!!state.listOpen)}
 $('#listtog').addEventListener('click',()=>{state.listOpen=!state.listOpen;syncList()});
 new ResizeObserver(()=>renderWave()).observe($('#wave'));
+/* ===== Should I...? ===== */
+const whenW=t=>{const k=dateKey(t),nh=ld(Date.now()).getUTCHours();return k===dateKey(Date.now())?(ld(t).getUTCHours()>=18?'tonight':'today'):k===dateKey(Date.now()+864e5)?(ld(t).getUTCHours()<5&&nh>=15?'tonight':'tomorrow'):DAYN[ld(t).getUTCDay()]};
+const hrOf=h=>ld(h.t).getUTCHours();
+function shouldI(){
+ const H=state.d.hours,D=state.d.days,i0=nowIdx(),now=Date.now(),{lat,lon}=state.place,out=[];
+ const fut=H.slice(i0).filter(h=>h.t+36e5>now),today=fut.filter(h=>dateKey(h.t)===D[0].dk),tmr=H.filter(h=>dateKey(h.t)===D[1]?.dk);
+ const late=ld(now).getUTCHours()>=20,day0=late?tmr:today,dayName=late?'tomorrow':'today';
+ const dry=h=>Math.max(0,1-(h.pop??0)/55),calm=(h,a,b)=>tri(h.wind??0,-1,0,a,b),gustOK=(h,a,b)=>tri(h.gust??0,-1,0,a,b);
+ const uvDay=dk=>D.find(d=>d.dk===dk)?.sun?.uv??0;
+ const Q=(q,ans,tone,why)=>out.push({q,ans,tone,why});
+ // umbrella
+ {const hs=day0.filter(h=>hrOf(h)>=7&&hrOf(h)<=21),mx=hs.length?Math.max(...hs.map(h=>h.pop??0)):0,wet=hs.filter(h=>(h.pop??0)>=40);
+  if(mx>=50)Q('Take an umbrella?','Yes','bad',`${Math.round(mx)}% chance ${dayName}${wet.length?`, mainly ${hh(wet[0].t)}–${hh(wet[wet.length-1].t+36e5)}`:''}.`);
+  else if(mx>=25)Q('Take an umbrella?','Maybe','mid',`Up to ${Math.round(mx)}% chance ${dayName}. A compact one is enough.`);
+  else Q('Take an umbrella?','No','good',`Dry ${dayName} (rain chance under ${Math.max(10,Math.ceil(mx/5)*5)}%).`)}
+ // park with daughter
+ {const hs=fut.filter(h=>h.t<now+40*36e5&&hrOf(h)>=8&&hrOf(h)<=19&&h.day);
+  const f=h=>tri(h.app,4,15,27,33)*dry(h)**1.4*calm(h,22,40)*gustOK(h,40,60)*(h.cat==='storm'?0:1)*(uvDay(dateKey(h.t))>=8&&hrOf(h)>=11&&hrOf(h)<=15?.75:1);
+  const b=hs.length>=2?bestWindow(hs,2,f):null;
+  if(!b||b.v<.35)Q('Park with my daughter?','Not today','bad',hs.length?'Too wet, cold or windy in daylight over the next day and a half. Try an indoor play space.':'It\'s dark until tomorrow morning.');
+  else{const m=b.w[0],uv=uvDay(dateKey(m.t)),cold=m.app<10,hot=m.app>=27;
+   Q('Park with my daughter?',b.v>=.7?'Yes':'Yes, briefly',b.v>=.7?'good':'mid',`Best ${whenW(m.t)} ${hh(m.t)}–${hh(b.w[b.w.length-1].t+36e5)}: feels like ${tf(m.app)}${(m.pop??0)<20?', dry':''}.${cold?' Hat and gloves for her.':hot?' Bring water; slides get hot.':''}${uv>=6?' Sunscreen.':''}${(m.wind??0)>=20?' Breezy.':''}`)}}
+ // golf
+ {const pick=(hs)=>{const st=hs.filter(h=>h.day&&hrOf(h)>=6&&hrOf(h)<=15);if(!st.length)return null;
+   const f=h=>{const w=hs.filter(x=>x.t>=h.t&&x.t<h.t+4.5*36e5);if(w.length<4)return 0;return Math.min(...w.map(x=>tri(x.app,6,15,28,34)*dry(x)**1.5*calm(x,15,35)*gustOK(x,30,55)*((x.cape??0)>=800||x.cat==='storm'?0:1)))};
+   let best=null;st.forEach(h=>{const v=f(h);if(!best||v>best.v)best={v,h}});return best};
+  const t0=day0.length?pick(H.filter(h=>dateKey(h.t)===dateKey(day0[0].t)&&h.t+36e5>now)):null,t1=pick(late?H.filter(h=>dateKey(h.t)===D[2]?.dk):tmr);
+  const r=t0&&t0.v>=.45?t0:t1&&t1.v>=.45?t1:null,g=v=>v>=.75?'Great':v>=.55?'Good':'Playable';
+  if(!r)Q('Good day to golf?','No','bad',`${(t0?.h&&(t0.h.pop??0)>=40)||(t1?.h&&(t1.h.pop??0)>=40)?'Rain':'Wind, cold or rain'} spoils the next two days.`);
+  else{const h=r.h,w=H.filter(x=>x.t>=h.t&&x.t<h.t+4.5*36e5),mxw=Math.max(...w.map(x=>x.wind??0));
+   Q('Good day to golf?',`${g(r.v)} ${r===t0?dayName:'tomorrow'}`,r.v>=.55?'good':'mid',`Tee off around ${hh(h.t)}: ${tf(Math.min(...w.map(x=>x.app)))}–${tf(Math.max(...w.map(x=>x.app)))}, wind up to ${spd(mxw)}${mxw>=20?' (club up into it)':''}.`)}}
+ // windows open tonight
+ {const night=H.filter(h=>{const k=hrOf(h);return h.t>now-36e5&&h.t<now+30*36e5&&(k>=21||k<=7)}).slice(0,11);
+  if(night.length){const lo=Math.min(...night.map(h=>h.temp)),hi=Math.max(...night.map(h=>h.temp)),dew=Math.max(...night.map(h=>h.dew??0)),wet=night.some(h=>(h.pop??0)>=40),aq=state.d.aq?.us_aqi??0;
+   if(wet)Q('Windows open tonight?','No','bad','Rain is likely overnight.');
+   else if(lo<12)Q('Windows open tonight?','No','bad',`Drops to ${tf(lo)}.`);
+   else if(dew>=19||hi>26)Q('Windows open tonight?','No','bad',dew>=19?'Muggy air will make it sticky inside.':`Stays warm (${tf(hi)}). Use the AC.`);
+   else if(aq>100)Q('Windows open tonight?','No','bad',`Air quality is poor (AQI ${Math.round(aq)}).`);
+   else Q('Windows open tonight?','Yes','good',`Cool and fresh: ${tf(lo)} by morning, dry.`)}}
+ // scrape the car
+ {const morn=H.filter(h=>h.t>now&&h.t<now+30*36e5&&hrOf(h)>=4&&hrOf(h)<=9);
+  if(morn.length){const mn=morn.reduce((a,h)=>h.temp<a.temp?h:a,morn[0]),surf=Math.min(...morn.map(h=>h.tsurf??h.temp)),clear=morn.filter(h=>(h.cloud??100)<50).length>=morn.length/2,snow=morn.some(h=>(h.snow??0)>0),moist=(mn.rh??0)>=75;
+   if(snow)Q('Scrape the car tomorrow?','Yes','bad','Snow overnight. Brush it off and allow extra time.');
+   else if(mn.temp<=-1||surf<=-1||(mn.temp<=1.5&&clear&&moist))Q('Scrape the car tomorrow?','Yes','bad',`Frost likely: ${tf(mn.temp)} around ${hh(mn.t)}${clear?' under clear skies':''}.`);
+   else if(mn.temp<=3&&clear&&moist)Q('Scrape the car tomorrow?','Maybe','mid',`Light frost possible at ${tf(mn.temp)}.`);
+   else Q('Scrape the car tomorrow?','No','good',`Low of ${tf(mn.temp)}; no frost expected.`)}}
+ // water the lawn
+ {const g=state.x.garden,next48=H.slice(i0,i0+48).reduce((a,h)=>a+(h.pr??0)*Math.min(1,(h.pop??50)/60),0),cold=Math.max(...H.slice(i0,i0+24).map(h=>h.temp))<6;
+  if(cold)Q('Water the lawn?','No','good','Too cold; grass is dormant.');
+  else if(next48>=6)Q('Water the lawn?','No','good',`About ${pr(next48)} of rain is on the way.`);
+  else if(g?.deficit!=null){const d=g.deficit;Q('Water the lawn?',d>=15?'Yes':d>=8?'Soon':'No',d>=15?'bad':d>=8?'mid':'good',d>=8?`The soil has lost about ${pr(d)} more than it got this week.${hrOf(H[i0])<10?' Early morning is best.':' Water early tomorrow morning.'}`:'Recent rain has kept the soil moist.')}
+  else Q('Water the lawn?',next48<1?'Maybe':'No','mid',next48<1?'No rain in the next 2 days. Water if the last week was dry.':'Some rain is coming.')}
+ // sunscreen
+ {const uv=uvDay(late?D[1]?.dk:D[0].dk),cloudy=day0.filter(h=>hrOf(h)>=11&&hrOf(h)<=15).every(h=>(h.cloud??0)>85);
+  Q('Need sunscreen?',uv>=6?'Yes':uv>=3?(cloudy?'Probably not':'Yes, midday'):'No',uv>=6?'bad':uv>=3?'mid':'good',`UV peaks at ${Math.round(uv)} ${dayName}${uv>=3&&cloudy?' but thick cloud will cut it':''}.`)}
+ // shorts
+ {const aft=day0.filter(h=>hrOf(h)>=12&&hrOf(h)<=17),a=aft.length?Math.max(...aft.map(h=>h.app)):null;
+  if(a!=null)Q('Wear shorts?',a>=22?'Yes':a>=18?'If you run warm':'No',a>=22?'good':a>=18?'mid':'bad',`Afternoon feels like ${tf(a)}.`)}
+ return out;
+}
+function renderShould(){
+ const L=shouldI();
+ $('#should').innerHTML=L.map(x=>`<div class="sq ${x.tone}"><span>${esc(x.q)}</span><b>${esc(x.ans)}</b><p>${esc(x.why)}</p></div>`).join('');
+}
+
+/* ===== single-model hourly data for any place (outing, commute) ===== */
+async function fetchSimple(p){return cached('simple'+placeKey(p),30*60e3,async()=>{
+ const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,visibility,snowfall,is_day&forecast_days=8&timeformat=unixtime&timezone=auto`),h=r.hourly;
+ return {off:(r.utc_offset_seconds||0)*1000,hours:h.time.map((t,i)=>({t:t*1000,temp:h.temperature_2m[i],app:h.apparent_temperature[i],pop:h.precipitation_probability?.[i],pr:h.precipitation?.[i],cat:cat(h.weather_code[i]),wind:h.wind_speed_10m?.[i],gust:h.wind_gusts_10m?.[i],vis:h.visibility?.[i],snow:h.snowfall?.[i],day:!!h.is_day?.[i]}))}})}
+const allPlaces=()=>{const sv=getSaved(),c=state.place;return isSaved(c)?sv:[c,...sv]};
+const placeOpts=(sel)=>allPlaces().map(p=>`<option value="${placeKey(p)}" ${sel&&placeKey(p)===sel?'selected':''}>${esc(shortName(p))}</option>`).join('');
+const byKey=k=>allPlaces().find(p=>placeKey(p)===k)||getSaved().find(p=>placeKey(p)===k);
+const hourOpts=(sel)=>[...Array(24)].map((_,h)=>`<option value="${h}" ${h===sel?'selected':''}>${state.units==='us'?`${h%12||12} ${h<12?'am':'pm'}`:String(h).padStart(2,'0')+':00'}</option>`).join('');
+
+/* ===== Plan an outing ===== */
+state.plan=load('wx-plan')||{d:1,a:10,b:14,k:null};
+function renderPlanForm(){
+ const P=state.plan,D=state.d.days;
+ $('#planf').innerHTML=`<label>Day<select id="pd">${D.slice(0,7).map((d,i)=>`<option value="${i}" ${i===P.d?'selected':''}>${i===0?'Today':i===1?'Tomorrow':DAYN[ld(d.t).getUTCDay()]}</option>`).join('')}</select></label>
+ <label>From<select id="pa">${hourOpts(P.a)}</select></label><label>To<select id="pb">${hourOpts(P.b)}</select></label>
+ <label>Where<select id="pk">${placeOpts(P.k||placeKey(state.place))}</select></label>`;
+ $('#planf').onchange=()=>{state.plan={d:+$('#pd').value,a:+$('#pa').value,b:+$('#pb').value,k:$('#pk').value};if(state.plan.b<=state.plan.a)state.plan.b=Math.min(24,state.plan.a+1);save('wx-plan',state.plan);renderPlan()};
+}
+async function renderPlan(){
+ const P=state.plan,box=$('#planr'),D=state.d.days;if(!D[P.d]){box.innerHTML='';return}
+ const here=!P.k||P.k===placeKey(state.place),p=here?state.place:byKey(P.k);
+ let hs,off=OFF,note='';
+ if(here)hs=state.d.hours;
+ else{if(!p){box.innerHTML='';return}box.innerHTML='<p class="sub">Loading…</p>';try{const s=await fetchSimple(p);hs=s.hours;off=s.off;note='Single-model forecast for this place.'}catch{box.innerHTML='<p class="sub">Couldn\'t load that place.</p>';return}}
+ const dk=dateKey(D[P.d].t),loc=t=>new Date(t+off),w=hs.filter(h=>loc(h.t).toISOString().slice(0,10)===dk&&loc(h.t).getUTCHours()>=P.a&&loc(h.t).getUTCHours()<Math.max(P.b,P.a+1));
+ if(!w.length){box.innerHTML='<p class="sub">That window has passed or is beyond the forecast.</p>';return}
+ const mn=Math.min(...w.map(h=>h.app??h.temp)),mx=Math.max(...w.map(h=>h.app??h.temp)),pop=Math.max(...w.map(h=>h.pop??0)),wind=Math.max(...w.map(h=>h.gust??h.wind??0)),cnt={};w.forEach(h=>cnt[h.cat]=(cnt[h.cat]||0)+1);const c=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+ const sd=here?w.reduce((a,h)=>a+(h.sd??0),0)/w.length:null,lead=(w[0].t-Date.now())/864e5,[cn,cw]=sd!=null?conf(sd+lead*.15):[0,''];
+ const verdict=pop>=50||c==='storm'?['Plan for rain','bad']:pop>=25||wind>=45||mx<2||mn>32?['Mixed','mid']:['Looks good','good'];
+ const fmt=t=>{const x=loc(t),h=x.getUTCHours();return state.units==='us'?`${h%12||12} ${h<12?'am':'pm'}`:String(h).padStart(2,'0')+':00'};
+ box.innerHTML=`<div class="planhead">${icon(c,true)}<div><b class="sq-${verdict[1]}">${verdict[0]}</b><p>${CATNAME[c]} · feels ${tf(mn)}${Math.round(mx)!==Math.round(mn)?`–${tf(mx)}`:''} · rain ${Math.round(pop)}% · gusts ${spd(wind)}</p>${sd!=null?`<p class="cap">${dots(cn)} ${cw} confidence${lead>3?', which will firm up closer to the day':''}</p>`:`<p class="cap">${note}</p>`}</div></div>
+ <div class="strip">${w.map(h=>`<div><span>${fmt(h.t)}</span>${icon(h.cat,h.day)}<b>${tf(h.temp)}</b><span style="color:var(--rain)">${(h.pop??0)>=10?Math.round(h.pop)+'%':''}</span></div>`).join('')}</div>`;
+}
+
+/* ===== Commute ===== */
+state.cm=load('wx-commute');
+const bearing=(a,b)=>{const f1=a.lat*RAD,f2=b.lat*RAD,dl=(b.lon-a.lon)*RAD;return (Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl))/RAD+360)%360};
+function commuteForm(){
+ const c=state.cm||{h:null,w:null,ta:'07:30',tb:'17:30',days:[1,2,3,4,5]};
+ return `<div id="cmf" class="planf"><label>Home<select id="ch">${placeOpts(c.h)}</select></label><label>Work<select id="cw">${placeOpts(c.w||getSaved()[0]&&placeKey(getSaved()[0]))}</select></label>
+ <label>Leave home<input id="cta" type="time" value="${c.ta}"></label><label>Leave work<input id="ctb" type="time" value="${c.tb}"></label>
+ <div class="cdays">${DOW.map((d,i)=>`<label><input type="checkbox" value="${i}" ${c.days.includes(i)?'checked':''}>${d}</label>`).join('')}</div>
+ <button id="csave" class="ghost" type="button">Save commute</button></div>${allPlaces().length<2?'<p class="cap">Tip: star your home and work places first so you can pick them here.</p>':''}`;
+}
+async function renderCommute(){
+ const box=$('#commute');
+ if(!state.cm||state.cmEdit){box.innerHTML=commuteForm();
+  $('#csave').onclick=()=>{const h=byKey($('#ch').value),w=byKey($('#cw').value);if(!h||!w)return;
+   state.cm={h:placeKey(h),w:placeKey(w),hp:h,wp:w,ta:$('#cta').value||'07:30',tb:$('#ctb').value||'17:30',days:[...box.querySelectorAll('.cdays input:checked')].map(x=>+x.value)};save('wx-commute',state.cm);state.cmEdit=false;renderCommute()};return}
+ const c=state.cm,hp=c.hp,wp=c.wp;box.innerHTML='<p class="sub">Loading your commute…</p>';
+ let A,B;try{[A,B]=await Promise.all([fetchSimple(hp),fetchSimple(wp)])}catch{box.innerHTML='<p class="sub">Couldn\'t load the commute forecast.</p>';return}
+ const off=A.off,trips=[];
+ for(let k=0;k<3&&trips.length<2;k++){const base=new Date(Date.now()+off+k*864e5);base.setUTCHours(0,0,0,0);if(!c.days.includes(base.getUTCDay()))continue;
+  [[c.ta,hp,wp,A,B,'Home → Work'],[c.tb,wp,hp,B,A,'Work → Home']].forEach(([tm,from,to,F,T2,lab])=>{const [hh2,mm]=tm.split(':').map(Number),t=base.getTime()-off+(hh2*60+mm)*6e4;if(t>Date.now()-30*6e4&&trips.length<2)trips.push({t,from,to,F,T2,lab})})}
+ if(!trips.length){box.innerHTML=`<p class="sub">No commute in the next couple of days.</p><button class="ghost" id="cedit">Edit commute</button>`;$('#cedit').onclick=()=>{state.cmEdit=true;renderCommute()};return}
+ const at=(S,t)=>S.hours.reduce((a,h)=>Math.abs(h.t-t)<Math.abs(a.t-t)?h:a,S.hours[0]);
+ const flags=(h,t,from,to,S)=>{const f=[],prev=S.hours.filter(x=>x.t<=t&&x.t>t-6*36e5);
+  if(h.cat==='snow'||(h.snow??0)>0.1)f.push(['Snow','bad']);else if(WET.includes(h.cat)&&(h.pop??0)>=40||(h.pop??0)>=60)f.push([`Rain ${Math.round(h.pop??0)}%`,'bad']);
+  if(h.temp<=1&&prev.some(x=>(x.pr??0)>0.1))f.push(['Icy roads possible','bad']);else if(h.temp<=0&&ld(t).getUTCHours()<11)f.push(['Frost: scrape the car','mid']);
+  if((h.vis??99999)<1000)f.push(['Fog','bad']);if((h.gust??0)>=60)f.push([`Gusts ${spd(h.gust)}`,'mid']);
+  const s=sunAltAz(t+12*6e4,from.lat,from.lon),dir=bearing(from,to),dd=Math.abs(((s.az-dir+540)%360)-180);if(s.alt>0&&s.alt<20&&dd<35)f.push(['Low sun ahead: glare','mid']);
+  return f};
+ const tl=t=>{const x=new Date(t+off),h=x.getUTCHours(),m=String(x.getUTCMinutes()).padStart(2,'0');return `${DAYN[x.getUTCDay()]} ${state.units==='us'?`${h%12||12}:${m} ${h<12?'am':'pm'}`:`${String(h).padStart(2,'0')}:${m}`}`};
+ box.innerHTML=`<div class="trips">${trips.map(tr=>{const a=at(tr.F,tr.t),b=at(tr.T2,tr.t+40*6e4),f=[...flags(a,tr.t,tr.from,tr.to,tr.F),...flags(b,tr.t+40*6e4,tr.from,tr.to,tr.T2)].filter((x,i,arr)=>arr.findIndex(y=>y[0]===x[0])===i);
+  return `<div class="trip"><span class="cap" style="margin:0">${esc(tl(tr.t))}</span><h3>${tr.lab}</h3><div class="ends"><div>${icon(a.cat,a.day)}<b>${tf(a.temp)}</b><small>${esc(shortName(tr.from))}</small></div><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div>${icon(b.cat,b.day)}<b>${tf(b.temp)}</b><small>${esc(shortName(tr.to))}</small></div></div>
+  <div class="flags">${f.length?f.map(([t,k])=>`<span class="flag ${k}">${esc(t)}</span>`).join(''):'<span class="flag good">Clear run</span>'}</div></div>`}).join('')}</div><button class="ghost" id="cedit" type="button">Edit commute</button>`;
+ $('#cedit').onclick=()=>{state.cmEdit=true;renderCommute()};
+}
+
+/* ===== Forecast report card ===== */
+function renderReport(){
+ const sc=state.x.scores,box=$('#report'),band=$('#repband');if(!sc?._cons){band.hidden=true;return}
+ band.hidden=false;const C=sc._cons,models=MODELS.filter(m=>sc[m.id]).map(m=>({m,mae:sc[m.id].mae})).sort((a,b)=>a.mae-b.mae);
+ const beat=models.filter(x=>x.mae>C.mae).length,typ=models[Math.floor(models.length/2)].mae,rel=C.mae/typ,grade=rel<=.85&&C.mae<1.6?'A':rel<=1?'B':rel<=1.15?'C':'D';
+ const last=C.days[C.days.length-1],err=last?last.f-last.o:0,e=v=>`${dT(Math.abs(v)).toFixed(1)}°`;
+ const days=C.days.slice(-21),mx=Math.max(2,...days.map(d=>Math.abs(d.f-d.o)));
+ box.innerHTML=`<div class="rc"><div class="grade g${grade}">${grade}</div><div><b>${beat===models.length?'Beat every single model':`Beat ${beat} of ${models.length} models`}</b><p>Average miss ${e(C.mae)} vs ${e(typ)} for a typical model and ${e(models[0].mae)} for the best one (${esc(models[0].m.name)}), over ${C.n} days.</p>
+ ${last?`<p>Last checked day (${esc(new Date(Date.parse(last.dk)).toLocaleDateString([], {month:'short',day:'numeric',timeZone:'UTC'}))}): forecast high ${tf(last.f)}, actual ${tf(last.o)}, ${Math.abs(err)<.5?'spot on':`${e(err)} too ${err>0?'warm':'cold'}`}.</p>`:''}</div></div>
+ <div class="errs" role="img" aria-label="Daily high forecast error, last ${days.length} days">${days.map(d=>{const v=d.f-d.o;return `<div title="${esc(d.dk)}: ${v>0?'+':''}${dT(v).toFixed(1)}°"><i class="${v>0?'w':'c'}" style="height:${(Math.abs(v)/mx*36+2).toFixed(0)}px"></i></div>`}).join('')}</div>
+ <div class="sparkax"><span>${days.length} days ago</span><span>Bars above: forecast too warm · below: too cold</span><span>Latest</span></div>`;
+}
 
 /* fade sections in as they scroll into view */
 document.documentElement.classList.add('anim');
@@ -1620,21 +1828,28 @@ async function fetchScores(p){
  const runs=await Promise.allSettled(MODELS.map(m=>getJSON(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=temperature_2m_previous_day1,precipitation_previous_day1&models=${m.id}&past_days=33&forecast_days=1&timeformat=unixtime`)));
  const tr=await truthP,obs=new Map(),obsP=new Map();
  tr.hourly.time.forEach((t,i)=>{if(tr.hourly.temperature_2m[i]!=null)obs.set(t,tr.hourly.temperature_2m[i]);if(tr.hourly.precipitation[i]!=null)obsP.set(t,tr.hourly.precipitation[i])});
- const out={};
+ const out={},fc=[];
  runs.forEach((r,k)=>{if(r.status!=='fulfilled')return;const h=r.value.hourly,tk=Object.keys(h).find(x=>x.startsWith('temperature_2m_previous_day1')),pk=Object.keys(h).find(x=>x.startsWith('precipitation_previous_day1'));if(!tk)return;
   let e=0,n=0,bias=0;const dayF={},dayO={};
   h.time.forEach((t,i)=>{const f=h[tk][i],o=obs.get(t);if(f!=null&&o!=null){e+=Math.abs(f-o);bias+=f-o;n++}
    const dk=ymd(t*1000),fp=pk?h[pk][i]:null,op=obsP.get(t);if(fp!=null&&op!=null){dayF[dk]=(dayF[dk]||0)+fp;dayO[dk]=(dayO[dk]||0)+op}});
   const days=Object.keys(dayO),hit=days.length?days.filter(d=>(dayF[d]>=1)===(dayO[d]>=1)).length/days.length:null;
   if(n>=24*7)out[MODELS[k].id]={mae:e/n,bias:bias/n,hours:n,days:Math.round(n/24),hit};
+  const m=new Map();h.time.forEach((t,i)=>{if(h[tk][i]!=null)m.set(t,h[tk][i])});fc.push([MODELS[k].w0??MODELS[k].w,m]);
  });
- return Object.keys(out).length>=3?out:null;
+ if(Object.keys(out).length<3)return null;
+ // the blended (consensus) forecast scored the same way
+ let e=0,n=0;const dF={},dO={};
+ for(const [t,o] of obs){let sw=0,sv=0;fc.forEach(([w,m])=>{const f=m.get(t);if(f!=null){sw+=w;sv+=w*f}});if(sw<2)continue;const f=sv/sw;e+=Math.abs(f-o);n++;const dk=dateKey(t*1000);dF[dk]=Math.max(dF[dk]??-99,f);dO[dk]=Math.max(dO[dk]??-99,o)}
+ const cnt={};for(const [t] of obs){const dk=dateKey(t*1000);cnt[dk]=(cnt[dk]||0)+1}
+ if(n>=24*7)out._cons={mae:e/n,n:Math.round(n/24),days:Object.keys(dF).filter(k=>cnt[k]>=20).sort().map(dk=>({dk,f:dF[dk],o:dO[dk]}))};
+ return out;
 }
 function applyLocalWeights(sc){
  MODELS.forEach(m=>{m.w0??=m.w;m.w=m.w0;m.f=null});
  if(!sc)return;
- const maes=Object.values(sc).map(x=>x.mae).sort((a,b)=>a-b),med=maes[Math.floor(maes.length/2)];
- MODELS.forEach(m=>{const s=sc[m.id];if(!s)return;m.f=Math.max(.6,Math.min(1.6,(med/s.mae)**1.5));m.w=m.w0*m.f});
+ const maes=MODELS.map(m=>sc[m.id]?.mae).filter(Boolean).sort((a,b)=>a-b),med=maes[Math.floor(maes.length/2)];
+ MODELS.forEach(m=>{const s=sc[m.id];if(!s||!s.mae)return;m.f=Math.max(.6,Math.min(1.6,(med/s.mae)**1.5));m.w=m.w0*m.f});
 }
 function renderTrack(){
  const sc=state.x.scores,box=$('#track');if(!sc){box.innerHTML='';return}
@@ -1896,7 +2111,7 @@ async function loadExtras(p){
   cached('ens'+key,55*60e3,()=>fetchEns(p)),
   fetchNowcast(p),
   fetchAlerts(p),
-  lsCached('wx-score-'+placeKey(p),12*36e5,()=>fetchScores(p)),
+  lsCached('wx-score2-'+placeKey(p),12*36e5,()=>fetchScores(p)),
   cached('drift'+key,3*36e5,()=>fetchDrift(p)),
   lsCached('wx-clim-'+placeKey(p)+'-'+dateKey(Date.now()).slice(0,7)+(+dateKey(Date.now()).slice(8)>15?'b':'a'),8*864e5,()=>fetchClimate(p)),
   cached('glow'+key,55*60e3,()=>fetchGlow(p))
@@ -1978,7 +2193,7 @@ function renderCompare(){
 }
 
 const vt=(fn,on)=>on&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(fn):fn();
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();renderShould();renderPlanForm();renderPlan();renderReport();renderCommute();syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
