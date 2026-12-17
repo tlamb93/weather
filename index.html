@@ -410,7 +410,18 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
 @media(max-width:700px){#feelNow2{grid-template-columns:1fr}}
 .wave{animation:wave 4s linear infinite}@keyframes wave{to{transform:translateX(60px)}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
-[hidden]{display:none!important}/* air, coast, garden, snow */
+[hidden]{display:none!important}
+.plan{display:grid;gap:6px}
+.plan>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--soft)}
+.plan>div.off{opacity:.55}
+.plan b{font:500 17px Outfit,sans-serif;display:block}.plan span{font-size:14px;color:var(--mute)}.plan small{font-size:13px;color:var(--mute);text-align:right}
+@media(max-width:520px){.plan>div{grid-template-columns:22px minmax(0,1fr)}.plan small{grid-column:2;text-align:left;margin-top:-6px}}
+.pdot{width:16px;height:16px;border-radius:50%;box-shadow:var(--glow) currentColor}
+.pVenus{background:radial-gradient(circle at 35% 35%,#fffbe6,#f3d68a);color:#f3d68a}.pJupiter{background:repeating-linear-gradient(180deg,#e9d3b0 0 3px,#c49a6c 3px 5px);color:#e2b98a}
+.pMars{background:radial-gradient(circle at 35% 35%,#ffb08a,#c4462a);color:#e06a45}.pSaturn{background:radial-gradient(circle at 35% 35%,#fff1c8,#d4b26a);color:#d4b26a;outline:2px solid color-mix(in srgb,#d4b26a 60%,transparent);outline-offset:1px}
+.pMercury{background:radial-gradient(circle at 35% 35%,#e8e4df,#8f8a85);color:#aaa}
+.ctrend{width:100%;height:auto;display:block}.ctrend text{font:12px Inter,sans-serif;fill:var(--mute)}
+/* air, coast, garden, snow */
 .adot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px;box-shadow:var(--glow) currentColor}
 .airsum{margin:0 0 12px;font-size:16px}.airsum b{font:500 20px/1.3 Outfit,sans-serif}
 .aqbars{display:flex;align-items:flex-end;gap:1px;height:70px}
@@ -698,6 +709,20 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
   <p class="sub" id="cmpsub">Quick single-model forecast per place. Tap one for the full forecast.</p>
   <p id="cmpsum"></p>
   <div id="cmp"></div>
+ </div>
+</section>
+
+<section class="band" id="skyband">
+ <div class="wrap">
+  <h2>Planets and sky events</h2>
+  <div id="planets"></div>
+ </div>
+</section>
+
+<section class="band" id="histband" hidden>
+ <div class="wrap">
+  <h2>Weather history</h2>
+  <div id="history"></div>
  </div>
 </section>
 
@@ -1335,7 +1360,91 @@ function renderSnow(){
  <h3 class="h3t" style="margin-top:20px">Snow report</h3>
  <div class="gg"><div><span>On the ground</span><b>${sdTxt(depth)}</b><small>Modelled depth</small></div><div><span>Next 24 h</span><b>${cm(sum(now,now+24*36e5))}</b><small>New snow</small></div><div><span>Next 3 days</span><b>${cm(sum(now,now+72*36e5))}</b><small>New snow</small></div><div><span>Next 7 days</span><b>${cm(snow7)}</b><small>${esc(qual)}</small></div></div>`;
 }
+/* ===== Planets (JPL approximate Keplerian elements, 1800-2050) ===== */
+const PEL={Mercury:[[.38709927,.20563593,7.00497902,252.2503235,77.45779628,48.33076593],[3.7e-7,1.906e-5,-.00594749,149472.67411175,.16047689,-.12534081]],
+ Venus:[[.72333566,.00677672,3.39467605,181.9790995,131.60246718,76.67984255],[3.9e-6,-4.107e-5,-.0007889,58517.81538729,.00268329,-.27769418]],
+ Earth:[[1.00000261,.01671123,-1.531e-5,100.46457166,102.93768193,0],[5.62e-6,-4.392e-5,-.01294668,35999.37244981,.32327364,0]],
+ Mars:[[1.52371034,.0933941,1.84969142,-4.55343205,-23.94362959,49.55953891],[1.847e-5,7.882e-5,-.00813131,19140.30268499,.44441088,-.29257343]],
+ Jupiter:[[5.202887,.04838624,1.30439695,34.39644051,14.72847983,100.47390909],[-.00011607,-.00013253,-.00183714,3034.74612775,.21252668,.20469106]],
+ Saturn:[[9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448],[-.0012506,-.00050991,.00193609,1222.49362201,-.41897216,-.28867794]]};
+function helio(name,d){
+ const T=d/36525,[e0,r]=PEL[name],[a,e,I,L,w,N]=e0.map((v,k)=>v+r[k]*T),M=((L-w)%360+540)%360-180,om=(w-N)*RAD,Nn=N*RAD,In=I*RAD;
+ let E=M*RAD+e*Math.sin(M*RAD);for(let k=0;k<6;k++)E-=(E-e*Math.sin(E)-M*RAD)/(1-e*Math.cos(E));
+ const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),co=Math.cos(om),so=Math.sin(om),cN=Math.cos(Nn),sN=Math.sin(Nn),cI=Math.cos(In),sI=Math.sin(In);
+ return [(co*cN-so*sN*cI)*xp+(-so*cN-co*sN*cI)*yp,(co*sN+so*cN*cI)*xp+(-so*sN+co*cN*cI)*yp,so*sI*xp+co*sI*yp];
+}
+function planetPos(name,ms,lat,lon){
+ const d=toD(ms),p=helio(name,d),E=helio('Earth',d),g=[p[0]-E[0],p[1]-E[1],p[2]-E[2]],D=Math.hypot(...g),r=Math.hypot(...p),R=Math.hypot(...E);
+ const lam=Math.atan2(g[1],g[0]),bet=Math.asin(g[2]/D),ra=raOf(lam,bet),dec=decOf(lam,bet);
+ const f=lat*RAD,H=RAD*(280.16+360.9856235*d)+lon*RAD-ra,alt=Math.asin(Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(H));
+ const az=(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(f)-Math.tan(dec)*Math.cos(f))/RAD+540)%360;
+ const i=Math.acos(Math.max(-1,Math.min(1,(r*r+D*D-R*R)/(2*r*D))))/RAD,l5=5*Math.log10(r*D);
+ const mag={Mercury:-.42+l5+.038*i,Venus:-4.4+l5+.0009*i+.000239*i*i-6.5e-7*i**3,Mars:-1.52+l5+.016*i,Jupiter:-9.4+l5+.005*i,Saturn:-8.88+l5}[name];
+ const sl=Math.atan2(-E[1],-E[0]),elong=Math.acos(Math.cos(bet)*Math.cos(lam-sl))/RAD;
+ return {alt:alt/RAD,az,mag,elong};
+}
+function renderPlanets(){
+ const {lat,lon}=state.place,now=Date.now(),H=state.d.hours,c8=a=>compass(a);
+ // tonight: from the end of twilight (or now) to dawn
+ let t0=now;for(let k=0;k<96&&sunAltAz(t0,lat,lon).alt>-6;k++)t0+=15*6e4;
+ let t1=t0;for(let k=0;k<96&&sunAltAz(t1,lat,lon).alt<=-6;k++)t1+=15*6e4;
+ const cloudAt=t=>{const h=H.reduce((a,x)=>Math.abs(x.t-t)<Math.abs(a.t-t)?x:a,H[0]);return blocked(h)};
+ const rows=['Venus','Jupiter','Mars','Saturn','Mercury'].map(n=>{const pts=[];for(let t=t0;t<=t1;t+=15*6e4)pts.push({t,...planetPos(n,t,lat,lon)});
+  const up=pts.filter(x=>x.alt>=(n==='Mercury'||n==='Venus'?5:10)),best=up.reduce((a,x)=>!a||x.alt>a.alt?x:a,null),pp=planetPos(n,now,lat,lon);
+  if(pp.elong<(n==='Mercury'?12:n==='Venus'?8:15))return {n,vis:false,why:'Too close to the Sun to see',mag:pp.mag};
+  if(!best)return {n,vis:false,why:'Below the horizon at night',mag:pp.mag};
+  const ev=up[0].t<=t0+30*6e4,mo=up[up.length-1].t>=t1-30*6e4,when=ev&&mo?'All night':ev?`Evening, until ${hm(up[up.length-1].t+15*6e4)}`:mo?`From ${hm(up[0].t)} until dawn`:`${hm(up[0].t)}–${hm(up[up.length-1].t)}`;
+  const cl=up.reduce((a,x)=>a+cloudAt(x.t),0)/up.length;
+  return {n,vis:true,when,where:`${best.alt<20?'Low':best.alt<45?'Midway up':'High'} in the ${c8(best.az)}`,mag:best.mag,cl,bt:best.t}});
+ const vis=rows.filter(r=>r.vis);
+ const bright=m=>m<-3?'Dazzling':m<-1.5?'Very bright':m<0?'Bright':m<1.5?'Easy to see':'Faint';
+ const cloudy=vis.length&&vis.every(r=>r.cl>70);
+ let html=`<p class="airsum"><b>${vis.length?`${vis.length} planet${vis.length>1?'s':''} visible tonight`:'No bright planets tonight'}</b>${cloudy?' but clouds will hide them.':vis.length?'.':''}</p>
+ <div class="plan">${rows.map(r=>`<div class="${r.vis?'':'off'}"><i class="pdot p${r.n}"></i><div><b>${r.n}</b><span>${r.vis?`${esc(r.when)} · ${esc(r.where)}`:esc(r.why)}</span></div><small>${r.vis?`${bright(r.mag)}${r.cl>60?' · cloudy':r.cl<30?' · clear':''}`:''}</small></div>`).join('')}</div>`;
+ // meteor showers
+ const SH=[['Quadrantids',0,3,110],['Lyrids',3,22,18],['Eta Aquariids',4,6,50],['Perseids',7,12,100],['Orionids',9,21,20],['Leonids',10,17,15],['Geminids',11,14,150],['Ursids',11,22,10]];
+ const Y=new Date(now+OFF).getUTCFullYear(),next=SH.flatMap(([n,m,dd,z])=>[Y,Y+1].map(y=>({n,z,t:Date.UTC(y,m,dd,6)-OFF}))).filter(x=>x.t>now-12*36e5).sort((a,b)=>a.t-b.t).slice(0,2);
+ html+=`<h3 class="h3t" style="margin-top:22px">Coming up in the sky</h3><div class="gg">${next.map(x=>{const il=moonIllum(x.t).frac,days=Math.round((x.t-now)/864e5),inF=x.t<H[H.length-1].t;const cl=inF?cloudAt(x.t-2*36e5):null;
+  return `<div><span>${days<=0?'Tonight':days===1?'Tomorrow night':`In ${days} days`}</span><b>${x.n}</b><small>Up to ${x.z} meteors an hour before dawn · ${il>.6?'bright moon washes out faint ones':il<.3?'dark skies, little moonlight':'some moonlight'}${cl!=null?` · ${cl>70?'clouds likely':cl<30?'clear skies likely':'some cloud'}`:''}</small></div>`}).join('')}
+ ${(()=>{const E=[['2027-02-06','Annular solar eclipse','South America, the South Atlantic and West Africa'],['2027-08-02','Total solar eclipse','Spain, North Africa and the Middle East; partial across Europe'],['2028-01-12','Partial lunar eclipse','Visible wherever the Moon is up at the time'],['2028-01-26','Annular solar eclipse','South America, Spain and Portugal'],['2028-07-06','Partial lunar eclipse','Visible wherever the Moon is up at the time'],['2028-07-22','Total solar eclipse','Australia and New Zealand'],['2028-12-31','Total lunar eclipse','Visible wherever the Moon is up at the time']].filter(e=>Date.parse(e[0])>now-864e5)[0];
+  return E?`<div><span>${new Date(Date.parse(E[0])).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}</span><b>${E[1]}</b><small>${E[2]}</small></div>`:''})()}</div>
+ <p class="cap">Planet positions are calculated here; times ± a few minutes.</p>`;
+ $('#planets').innerHTML=html;
+}
 
+/* ===== This day in weather history, and the long-term trend ===== */
+async function fetchRecent(p){const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&daily=temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=1&timezone=auto`);return r.daily}
+function renderHistory(){
+ const C=state.x.clim,Y=C?._yrs,box=$('#history');if(!Y){$('#histband').hidden=true;return}$('#histband').hidden=false;
+ const dk=state.d.days[0].dk,md=dk.slice(5),yr=+dk.slice(0,4),n=C[md],ly=(Y[yr-1]||[]).find(r=>r[0]===md),D0=state.d.days[0];
+ const items=[];
+ if(n)items.push(['Record high',tf(n.rh),`Set in ${n.rhy}`],['Record low',tf(n.rl),`Set in ${n.rly}`],['Normal',`${tf(n.nh)} / ${tf(n.nl)}`,'High / low, 1991–2020']);
+ if(ly){const dd=D0.hi-ly[1];items.push(['A year ago today',`${tf(ly[1])} / ${tf(ly[2])}`,`${ly[3]!=null&&ly[3]>=1?`${pr(ly[3])} of rain · `:ly[3]!=null?'Dry · ':''}${Math.abs(dd)<1.5?'about the same as this year':`this year is ${Math.abs(dT(dd)).toFixed(0)}° ${dd>0?'warmer':'colder'}`}`])}
+ // the past week against the same week in every year on record
+ const R=state.x.recent;let wk='';
+ if(R?.temperature_2m_max){const idx=R.time.map((t,i)=>i).filter(i=>R.time[i]<dk).slice(-7);if(idx.length>=5){const mds=idx.map(i=>R.time[i].slice(5)),me=idx.reduce((a,i)=>a+R.temperature_2m_max[i],0)/idx.length;
+  const hist=Object.entries(Y).map(([y,rows])=>{const v=rows.filter(r=>mds.includes(r[0])&&r[1]!=null);return v.length===mds.length?[+y,v.reduce((a,r)=>a+r[1],0)/v.length]:null}).filter(Boolean);
+  if(hist.length>=30){const warmer=hist.filter(h=>h[1]>=me).sort((a,b)=>b[0]-a[0]),pct=Math.round((1-warmer.length/hist.length)*100);
+   wk=`The past week averaged a high of ${tf(me)}: ${pct>=50?`warmer than ${pct}%`:`colder than ${100-pct}%`} of the same weeks since ${hist[0][0]}.${warmer.length&&(pct>=90)?` Warmest since ${warmer[0][0]}.`:pct<=10&&hist.filter(h=>h[1]<=me).length?` Coldest since ${hist.filter(h=>h[1]<=me).sort((a,b)=>b[0]-a[0])[0][0]}.`:''}`}}}
+ // climate trend: average high for this date ±7 days, every year
+ const ser=Object.entries(Y).map(([y,rows])=>{const v=rows.filter(r=>Math.abs(Date.parse('2001-'+r[0])-Date.parse('2001-'+md))<=7*864e5&&r[1]!=null);return v.length>=12?[+y,v.reduce((a,r)=>a+r[1],0)/v.length]:null}).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+ let trend='';
+ if(ser.length>=40){const nn=ser.length,mx=ser.reduce((a,s)=>a+s[0],0)/nn,my=ser.reduce((a,s)=>a+s[1],0)/nn,sl=ser.reduce((a,s)=>a+(s[0]-mx)*(s[1]-my),0)/ser.reduce((a,s)=>a+(s[0]-mx)**2,0);
+  const first=ser.filter(s=>s[0]<ser[0][0]+20),last=ser.slice(-10),fa=first.reduce((a,s)=>a+s[1],0)/first.length,la=last.reduce((a,s)=>a+s[1],0)/last.length,diff=la-fa;
+  const W=Math.max(300,Math.min(1000,$('#history').clientWidth||innerWidth-80)),Hs=W<500?190:200,x0=ser[0][0],x1=ser[nn-1][0],v0=Math.min(...ser.map(s=>s[1])),v1=Math.max(...ser.map(s=>s[1])),X=y=>14+(y-x0)/(x1-x0)*(W-28),Yy=v=>12+(v1-v)/((v1-v0)||1)*(Hs-40);
+  const roll=ser.map((s,i)=>{const w=ser.slice(Math.max(0,i-5),i+6);return [s[0],w.reduce((a,x)=>a+x[1],0)/w.length]});
+  trend=`<h3 class="h3t" style="margin-top:22px">Climate trend for this time of year</h3>
+  <p class="airsum"><b>${Math.abs(dT(diff))<.5?'About the same as':`${Math.abs(dT(diff)).toFixed(1)}° ${diff>0?'warmer':'colder'} than`} ${Math.floor(ser[0][0]/10)*10}s</b> on average: the last 10 years' highs around ${esc(new Date(Date.parse('2001-'+md)).toLocaleDateString([], {month:'long',day:'numeric',timeZone:'UTC'}))} vs ${ser[0][0]}–${first[first.length-1][0]}. Trend ${sl>=0?'+':''}${dT(sl*10).toFixed(2)}° per decade.</p>
+  <svg class="ctrend" viewBox="0 0 ${W} ${Hs}" role="img" aria-label="Average high for this time of year, ${x0} to ${x1}">
+  ${ser.map(s=>`<circle cx="${X(s[0]).toFixed(1)}" cy="${Yy(s[1]).toFixed(1)}" r="3.6" fill="${tcol(s[1])}" opacity=".85"><title>${s[0]}: ${tf(s[1])}</title></circle>`).join('')}
+  <path d="${roll.map((s,i)=>`${i?'L':'M'}${X(s[0]).toFixed(1)} ${Yy(s[1]).toFixed(1)}`).join('')}" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".7"/>
+  <line x1="${X(x0)}" x2="${X(x1)}" y1="${Yy(my+sl*(x0-mx)).toFixed(1)}" y2="${Yy(my+sl*(x1-mx)).toFixed(1)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 4"/>
+</svg><div class="sparkax" style="margin-top:-16px"><span>${x0}</span><span>${Math.round((x0+x1)/2)}</span><span>${x1}</span></div>
+  <p class="cap">Dots: each year's average high for this date ±7 days (ERA5). Line: 11-year average. Dashes: overall trend.</p>`}
+ box.innerHTML=`${wk?`<p class="airsum"><b>${esc(wk.split(':')[0])}:</b>${esc(wk.slice(wk.indexOf(':')+1))}</p>`:''}<div class="gg">${items.map(([k,v,s])=>`<div><span>${k}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('')}</div>${trend}`;
+}
+
+{let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.d)renderHistory()},250)})}
 /* fade sections in as they scroll into view */
 document.documentElement.classList.add('anim');
 {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});document.querySelectorAll('section.band').forEach(x=>io.observe(x))}
@@ -2073,10 +2182,10 @@ function sunAltAz(ms,lat,lon){const d=toD(ms),c=sunC(d),f=lat*RAD,H=RAD*(280.16+
 /* 8. Normals and records from ERA5 (1940 to last year), 5 weeks around today */
 async function fetchClimate(p){
  const now=new Date(),Y=now.getUTCFullYear(),years=[];for(let y=1940;y<Y;y++)years.push(y);
- const res={};let i=0;
+ const res={},yrs={};let i=0;
  async function worker(){while(i<years.length){const y=years[i++],a=Date.UTC(y,now.getUTCMonth(),now.getUTCDate())-14*864e5,b=a+36*864e5;
-  try{const r=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${ymd(a)}&end_date=${ymd(b)}&daily=temperature_2m_max,temperature_2m_min&timezone=auto`);
-   r.daily.time.forEach((t,k)=>{const md=t.slice(5);(res[md]??=[]).push([y,r.daily.temperature_2m_max[k],r.daily.temperature_2m_min[k]])})}catch{}}}
+  try{const r=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${ymd(a)}&end_date=${ymd(b)}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`);
+   r.daily.time.forEach((t,k)=>{const md=t.slice(5);(res[md]??=[]).push([y,r.daily.temperature_2m_max[k],r.daily.temperature_2m_min[k]]);(yrs[y]??=[]).push([md,r.daily.temperature_2m_max[k],r.daily.temperature_2m_min[k],r.daily.precipitation_sum?.[k]??null])})}catch{}}}
  await Promise.all([...Array(6)].map(worker));
  const out={},mds=Object.keys(res).sort();
  for(const md of mds){
@@ -2085,9 +2194,9 @@ async function fetchClimate(p){
   const hiR=all.reduce((a,r)=>r[1]>a[1]?r:a,all[0]),loR=all.reduce((a,r)=>r[2]<a[2]?r:a,all[0]);
   out[md]={nh:near.reduce((a,r)=>a+r[1],0)/near.length,nl:near.reduce((a,r)=>a+r[2],0)/near.length,rh:hiR[1],rhy:hiR[0],rl:loR[2],rly:loR[0],since:Math.min(...all.map(r=>r[0]))};
  }
- return Object.keys(out).length?out:null;
+ if(!Object.keys(out).length)return null;out._yrs=yrs;return out;
 }
-const normFor=dk=>state.x.clim?.[dk.slice(5)]||null;
+const normFor=dk=>dk.slice(5)[0]==='_'?null:state.x.clim?.[dk.slice(5)]||null;
 function renderNormal(){
  const n=normFor(state.d.days[0].dk),el=$('#normal');if(!n){el.textContent='';return}
  const d=state.d.days[0].hi-n.nh,dk=state.d.days[0].dk,mon=['January','February','March','April','May','June','July','August','September','October','November','December'][+dk.slice(5,7)-1],day=`${mon} ${+dk.slice(8)}`;
@@ -2269,21 +2378,22 @@ const flowIO=new IntersectionObserver(es=>{flow.vis=es[0].isIntersecting});flowI
 state.x={};
 async function loadExtras(p){
  const key=p.lat+','+p.lon;
- const [e,nc,al,sc,dr,cl,gl,aqf,mr,lc,gd]=await Promise.allSettled([
+ const [e,nc,al,sc,dr,cl,gl,aqf,mr,lc,gd,rc]=await Promise.allSettled([
   cached('ens'+key,55*60e3,()=>fetchEns(p)),
   fetchNowcast(p),
   fetchAlerts(p),
   lsCached('wx-score2-'+placeKey(p),12*36e5,()=>fetchScores(p)),
   cached('drift'+key,3*36e5,()=>fetchDrift(p)),
-  lsCached('wx-clim-'+placeKey(p)+'-'+dateKey(Date.now()).slice(0,7)+(+dateKey(Date.now()).slice(8)>15?'b':'a'),8*864e5,()=>fetchClimate(p)),
+  lsCached('wx-clim2-'+placeKey(p)+'-'+dateKey(Date.now()).slice(0,7)+(+dateKey(Date.now()).slice(8)>15?'b':'a'),8*864e5,()=>fetchClimate(p)),
   cached('glow'+key,55*60e3,()=>fetchGlow(p)),
   cached('aqf'+key,55*60e3,()=>fetchAQF(p)),
   cached('marine'+key,60*60e3,()=>fetchMarine(p)),
   lsCached('wx-lclim-'+placeKey(p),60*864e5,()=>fetchLongClim(p)),
-  lsCached('wx-garden-'+placeKey(p),6*36e5,()=>fetchGarden(p))
+  lsCached('wx-garden-'+placeKey(p),6*36e5,()=>fetchGarden(p)),
+  cached('recent'+key,3*36e5,()=>fetchRecent(p))
  ]);
  if(state.place!==p||!state.d)return;
- state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[],scores:sc.value||null,drift:dr.value||null,ens:e.value||null,clim:cl.value||null,glow:gl.value||null,aqf:aqf.value||null,marine:mr.value||null,longclim:lc.value||null,garden:gd.value||null};
+ state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[],scores:sc.value||null,drift:dr.value||null,ens:e.value||null,clim:cl.value||null,glow:gl.value||null,aqf:aqf.value||null,marine:mr.value||null,longclim:lc.value||null,garden:gd.value||null,recent:rc.value||null};
  // rebuild with locally tuned weights
  applyLocalWeights(state.x.scores);
  const d=build(...state.d.raw);d.raw=state.d.raw;d.grid=state.d.grid;d.at=state.d.at;state.d=d;
@@ -2359,7 +2469,7 @@ function renderCompare(){
 }
 
 const vt=(fn,on)=>on&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(fn):fn();
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();renderShould();renderPlanForm();renderPlan();renderReport();renderCommute();renderAir();renderCoast();renderGarden();renderSnow();syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();renderShould();renderPlanForm();renderPlan();renderReport();renderCommute();renderAir();renderCoast();renderGarden();renderSnow();renderPlanets();renderHistory();syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
