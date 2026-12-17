@@ -112,6 +112,17 @@ button{cursor:pointer}
 #days .drift .cols b{display:block;font:500 15px Outfit,sans-serif}
 #days .drift .cols small{font-size:13px;color:var(--mute)}
 
+/* normals, sunset, activities */
+#normal:empty{display:none}
+#normal{margin:4px 0 0;opacity:.95}
+.track .nm{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);opacity:.55;border-radius:1px}
+#acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px 36px}
+#acts div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+#acts h4{margin:0;font:500 17px Outfit,sans-serif;color:var(--mute)}
+#acts .q{font-size:14px;font-weight:600;color:var(--c)}
+#acts b{grid-column:1/-1;font:500 24px/1.2 Outfit,sans-serif;margin:2px 0}
+#acts p{grid-column:1/-1;margin:0;color:var(--mute);font-size:15px}
+
 /* feel */
 .h3{font:500 20px/1.2 Outfit,sans-serif;margin:32px 0 14px}
 #feelNow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 40px;align-items:start}
@@ -285,6 +296,7 @@ footer a{color:inherit}
     <div id="now" class="num">--°</div>
     <p id="cond">Gathering forecasts from 7 weather models</p>
     <p id="hilo"></p>
+    <p id="normal"></p>
     <p id="outlook"></p>
     <div id="nowcast"></div>
     <div id="agree"></div>
@@ -316,6 +328,14 @@ footer a{color:inherit}
   <div id="feelNow"></div>
   <h3 class="h3" id="tmrTitle">Tomorrow</h3>
   <div id="feelTmr"></div>
+ </div>
+</section>
+
+<section class="band" id="actband" hidden style="background:var(--soft)">
+ <div class="wrap">
+  <h2>Best times</h2>
+  <p class="sub">The best window in the next day and a half for each activity, picked from the hourly consensus.</p>
+  <div id="acts"></div>
  </div>
 </section>
 
@@ -360,7 +380,7 @@ footer a{color:inherit}
 <section class="band" style="background:var(--soft)">
  <div class="wrap">
   <h2>7-day outlook</h2>
-  <p class="sub">The coloured bar is the consensus low to high. The faint halo shows the likely range from more than 80 ensemble runs. Tap a day for the full detail, with ranges from the most accurate sources. The model comparison below follows the day you pick.</p>
+  <p class="sub">The coloured bar is the consensus low to high. The faint halo shows the likely range from the ensemble runs, and the thin mark is the normal high for the date. Tap a day for the full detail, with ranges from the most accurate sources. The model comparison below follows the day you pick.</p>
   <ul id="days"></ul>
  </div>
 </section>
@@ -386,7 +406,7 @@ footer a{color:inherit}
 </section>
 
 <footer class="band" style="padding-block:24px">
- <div class="wrap">Forecast data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), which serves models from ECMWF, UK Met Office, DWD, Météo-France, NOAA, ECCC and JMA. US forecasts also come from the <a href="https://www.weather.gov/">National Weather Service</a>. The model weights are a heuristic based on published verification rankings.</div>
+ <div class="wrap">Forecast data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), which serves models from ECMWF, UK Met Office, DWD, Météo-France, NOAA, ECCC and JMA. US forecasts also come from the <a href="https://www.weather.gov/">National Weather Service</a>. Normals (1991–2020) and records come from ERA5 reanalysis, which can differ a little from a local weather station. The model weights start from published verification rankings and are tuned to each model's recent accuracy at your location.</div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -675,6 +695,7 @@ function dayMore(d){
   ['Daylight',d.sun?dur((d.sun.set-d.sun.rise)/36e5):'--',d.sun?`Sunrise ${hm(d.sun.rise)} · sunset ${hm(d.sun.set)}`:''],
   (()=>{const m=moonDay(d.dk);return ['Moon',`${phaseName(m.phase)}, ${Math.round(m.frac*100)}% lit`,`Rises ${m.rise?hm(m.rise):'—'} · sets ${m.set?hm(m.set):'—'} · tonight: ${moonVerdict(moonHours(Date.parse(d.dk+'T12:00Z')-OFF,Date.parse(d.dk+'T12:00Z')-OFF+864e5),m.frac,true).toLowerCase()}`]})(),
   ...(d.ens?[['Ensemble',`${d.ens.n} runs`,`80% give a high of ${tf(d.ens.hi10)} to ${tf(d.ens.hi90)} and a low of ${tf(d.ens.lo10)} to ${tf(d.ens.lo90)}${d.ens.pop!=null?`; ${Math.round(d.ens.pop)}% bring at least ${state.units==='us'?'0.04 in':'1 mm'} of precipitation`:''}`]]:[]),
+  ...(normFor(d.dk)?[(()=>{const n=normFor(d.dk);return ['Normal for the date',`${tf(n.nh)} / ${tf(n.nl)}`,`Record high ${tf(n.rh)} (${n.rhy}) · record low ${tf(n.rl)} (${n.rly}), since ${n.since}`]})()]:[]),
   ['Confidence',cw,`Sources agree on the high within ±${Math.max(.5,dT(d.sd||0)).toFixed(1)}°`]
  ];
  const sum=`${CATNAME[d.cat]}. ${feelWords(agg(hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}).length?hs.filter(h=>{const x=ld(h.t).getUTCHours();return x>=9&&x<=17}):hs,d.sun?.uv))}`;
@@ -686,7 +707,7 @@ function renderDays(){
   <span class="d">${i?DOW[ld(d.t).getUTCDay()]:'Today'}${moonSVG(moonDay(d.dk).noon,state.place.lat,'mi',20)}</span>${icon(d.cat,true)}
   <span class="p">${d.pop!=null&&d.pop>=10?Math.round(d.pop)+'%':''}</span>
   <span class="lo num">${tf(d.lo)}</span>
-  <span class="track"><i class="sp" style="left:${p(sLo(d))}%;right:${100-p(sHi(d))}%"></i><i class="cn" style="left:${p(d.lo)}%;right:${100-p(d.hi)}%"></i></span>
+  <span class="track"><i class="sp" style="left:${p(sLo(d))}%;right:${100-p(sHi(d))}%"></i><i class="cn" style="left:${p(d.lo)}%;right:${100-p(d.hi)}%"></i>${(()=>{const n=normFor(d.dk);return n?`<i class="nm" style="left:${p(n.nh)}%" title="Normal high"></i>`:''})()}</span>
   <span class="hi num">${tf(d.hi)}</span>
   <span class="conf">${dots(n)}${w}</span><svg class="chev" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>${op?dayMore(d):''}</li>`}).join('');
 }
@@ -962,7 +983,7 @@ function renderSun(){
   ['Sunset',s0?hm(s0.set):'--',`Sets in the ${C16[c16(sz)]}, ${S16[c16(sz)]} ${Math.round(sz)}°`],
   ['Daylight today',dur(len),`${trend} Today is ${chg}.`],
   ['Most daylight',kMax===0?'Today':dateOf(kMax),`${when(kMax)[0].toUpperCase()+when(kMax).slice(1)} · ${dur(L[kMax])} of daylight`],
-  ['Least daylight',kMin===0?'Today':dateOf(kMin),`${when(kMin)[0].toUpperCase()+when(kMin).slice(1)} · ${dur(L[kMin])} of daylight`]];
+  ['Least daylight',kMin===0?'Today':dateOf(kMin),`${when(kMin)[0].toUpperCase()+when(kMin).slice(1)} · ${dur(L[kMin])} of daylight`],...glowItems()];
  $('#sun').innerHTML=`${dial}<div><h3>Sun and daylight</h3><dl>${items.map(([k,v,sub])=>`<div><dt>${k}</dt><dd>${esc(v)}<small>${esc(sub)}</small></dd></div>`).join('')}</dl><p class="cap">The arc traces the sun's path across the sky today. Grey ticks mark the furthest north and south the sunrise and sunset reach during the year. Bearings are degrees clockwise from true north.</p></div>`;
 }
 
@@ -1310,18 +1331,113 @@ function driftHTML(d){
  return `<div class="drift"><span>Forecast trend (ECMWF)</span><b>${esc(say)}</b><div class="cols">${a.map(x=>`<div class="${x.lead?'':'now'}"><i style="height:${(8+(x.hi-lo)/((hi-lo)||1)*34).toFixed(0)}px"></i><b>${tf(x.hi)}</b><small>${x.lead?`${x.lead} day${x.lead>1?'s':''} ago`:'Now'}</small></div>`).join('')}</div></div>`;
 }
 
+/* sun position (for stargazing, the live sky and twilight) */
+function sunAltAz(ms,lat,lon){const d=toD(ms),c=sunC(d),f=lat*RAD,H=RAD*(280.16+360.9856235*d)+lon*RAD-c.ra;
+ const alt=Math.asin(Math.sin(f)*Math.sin(c.dec)+Math.cos(f)*Math.cos(c.dec)*Math.cos(H));
+ return {alt:alt/RAD,az:((Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(f)-Math.tan(c.dec)*Math.cos(f))/RAD+180)+360)%360}}
+
+/* 8. Normals and records from ERA5 (1940 to last year), 5 weeks around today */
+async function fetchClimate(p){
+ const now=new Date(),Y=now.getUTCFullYear(),years=[];for(let y=1940;y<Y;y++)years.push(y);
+ const res={};let i=0;
+ async function worker(){while(i<years.length){const y=years[i++],a=Date.UTC(y,now.getUTCMonth(),now.getUTCDate())-14*864e5,b=a+36*864e5;
+  try{const r=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${ymd(a)}&end_date=${ymd(b)}&daily=temperature_2m_max,temperature_2m_min&timezone=auto`);
+   r.daily.time.forEach((t,k)=>{const md=t.slice(5);(res[md]??=[]).push([y,r.daily.temperature_2m_max[k],r.daily.temperature_2m_min[k]])})}catch{}}}
+ await Promise.all([...Array(6)].map(worker));
+ const out={},mds=Object.keys(res).sort();
+ for(const md of mds){
+  const near=mds.filter(x=>Math.abs(Date.parse('2001-'+x)-Date.parse('2001-'+md))<=7*864e5).flatMap(x=>res[x]).filter(r=>r[0]>=1991&&r[0]<=2020&&r[1]!=null);
+  const all=res[md].filter(r=>r[1]!=null);if(near.length<60||all.length<30)continue;
+  const hiR=all.reduce((a,r)=>r[1]>a[1]?r:a,all[0]),loR=all.reduce((a,r)=>r[2]<a[2]?r:a,all[0]);
+  out[md]={nh:near.reduce((a,r)=>a+r[1],0)/near.length,nl:near.reduce((a,r)=>a+r[2],0)/near.length,rh:hiR[1],rhy:hiR[0],rl:loR[2],rly:loR[0],since:Math.min(...all.map(r=>r[0]))};
+ }
+ return Object.keys(out).length?out:null;
+}
+const normFor=dk=>state.x.clim?.[dk.slice(5)]||null;
+function renderNormal(){
+ const n=normFor(state.d.days[0].dk),el=$('#normal');if(!n){el.textContent='';return}
+ const d=state.d.days[0].hi-n.nh,dk=state.d.days[0].dk,mon=['January','February','March','April','May','June','July','August','September','October','November','December'][+dk.slice(5,7)-1],day=`${mon} ${+dk.slice(8)}`;
+ el.textContent=Math.abs(d)<1.5?`About normal for ${day} (normal high ${tf(n.nh)}).`:`${Math.abs(dT(d)).toFixed(0)}° ${d>0?'warmer':'colder'} than normal for ${day} (normal high ${tf(n.nh)}).`;
+}
+
+/* 9. Sunset and sunrise colour forecast */
+async function fetchGlow(p){
+ const doy=doyOf(Date.parse(dateKey(Date.now())+'T00:00Z')),rz=riseAz(p.lat,doy),sz=360-rz,kx=Math.max(5,111.32*Math.cos(p.lat*RAD));
+ const pts=[[p.lat,p.lon]];for(const az of [sz,rz])for(const km of [60,160,300])pts.push([p.lat+Math.cos(az*RAD)*km/110.57,p.lon+Math.sin(az*RAD)*km/kx]);
+ const r=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(x=>x[0].toFixed(3)).join(',')}&longitude=${pts.map(x=>((x[1]+540)%360-180).toFixed(3)).join(',')}&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation&forecast_days=3&timeformat=unixtime`);
+ return Array.isArray(r)?r:[r];
+}
+function glowScore(arr,t,west){
+ const at=(o,k)=>{const i=o.hourly.time.findIndex(x=>x*1000>=t-18e5);return i<0?null:o.hourly[k]?.[i]??null};
+ const me=arr[0],far=west?arr.slice(1,4):arr.slice(4,7);
+ const L=(at(me,'cloud_cover_low')??0)/100,M=(at(me,'cloud_cover_mid')??0)/100,Hc=(at(me,'cloud_cover_high')??0)/100,rain=at(me,'precipitation')??0;
+ const block=far.reduce((a,o)=>a+Math.min(1,((at(o,'cloud_cover_low')??0)+.5*(at(o,'cloud_cover_mid')??0))/100),0)/far.length;
+ const canvas=Math.min(1,M*.8+Hc*.9),cs=canvas<.3?canvas/.3:canvas<=.7?1:Math.max(.2,1-(canvas-.7)/.3*.7);
+ let sc=10*(.3+.7*cs)*(1-.85*block)*(1-.7*L);if(rain>.2)sc*=.5;sc=Math.max(1,Math.min(10,Math.round(sc)));
+ const why=[];
+ if(L>.6)why.push('low cloud overhead will dull it');
+ else if(canvas<.15)why.push('clear skies, so pleasant but without much colour');
+ else if(canvas<=.75)why.push(`${Hc>M?'high, thin':'mid-level'} cloud overhead to catch the light`);
+ else why.push('a thick cloud deck overhead');
+ why.push(block<.25?`a clear ${west?'western':'eastern'} horizon lets the sunlight through`:block<.55?`some cloud on the ${west?'western':'eastern'} horizon may block part of it`:`cloud on the ${west?'western':'eastern'} horizon will likely block the sun`);
+ if(rain>.2)why.push('rain around');
+ return {sc,word:sc>=8?'Could be spectacular':sc>=6?'Good colour likely':sc>=4?'Some colour':'Dull or hidden',why:why.join(', ')};
+}
+function glowItems(){
+ const g=state.x.glow;if(!g)return [];
+ const now=Date.now(),D=state.d.days,out=[],cap=x=>x[0].toUpperCase()+x.slice(1)+'.';
+ const lab=d=>d.dk===dateKey(now)?'Today':d.dk===dateKey(now+864e5)?'Tomorrow':DAYN[ld(d.t).getUTCDay()];
+ const set=D.find(d=>d.sun&&d.sun.set>now),rise=D.find(d=>d.sun&&d.sun.rise>now);
+ if(set){const r=glowScore(g,set.sun.set,true);out.push([`${set.dk===dateKey(now)?"Tonight":lab(set)}'s sunset colour`,`${r.sc}/10 · ${r.word}`,cap(r.why)])}
+ if(rise){const r=glowScore(g,rise.sun.rise,false);out.push([`${lab(rise)}'s sunrise colour`,`${r.sc}/10 · ${r.word}`,cap(r.why)])}
+ return out;
+}
+
+/* 10. Best time for... */
+const tri=(v,a,b,c,d)=>v==null?0:v<=a||v>=d?0:v<b?(v-a)/(b-a):v<=c?1:(d-v)/(d-c);
+function actHours(){const H=state.d.hours,i0=nowIdx();return H.slice(i0,i0+36).filter(h=>h.t+36e5>Date.now())}
+function bestWindow(hs,len,score){
+ let best=null;for(let k=0;k+len<=hs.length;k++){const w=hs.slice(k,k+len);if(w[len-1].t-w[0].t>(len-1)*36e5)continue;const v=Math.min(...w.map(score));if(!best||v>best.v+.02)best={v,w}}
+ return best;
+}
+function renderActs(){
+ const hs=actHours();if(hs.length<6){$('#actband').hidden=true;return}
+ const {lat,lon}=state.place,dry=h=>Math.max(0,1-(h.pop??0)/60),calm=(h,a,b)=>tri(h.wind??0,-1,0,a,b);
+ const moonPen=h=>{const m=moonAltAz(h.t+18e5,lat,lon);return m.alt>0?1-moonIllum(h.t).frac*.75:1};
+ const dark=h=>sunAltAz(h.t+18e5,lat,lon).alt<-15;
+ const uvAt=h=>{const x=ld(h.t).getUTCHours();return h.day&&x>=11&&x<=15?(state.d.days.find(d=>d.dk===dateKey(h.t))?.sun?.uv??0):0};
+ const wetSoon=h=>state.d.hours.filter(x=>x.t>h.t&&x.t<=h.t+24*36e5).some(x=>(x.pop??0)>=30);
+ const A=[
+  ['Run or walk',1,h=>tri(h.app,-12,6,17,31)*dry(h)*calm(h,25,50)*(h.day?1:.55)*(uvAt(h)>=8?.8:1),h=>`Feels like ${tf(h.app)}, ${(h.pop??0)<20?'dry':Math.round(h.pop)+'% chance of rain'}, wind ${spd(h.wind)}`],
+  ['Cycling',2,h=>tri(h.app,-5,10,22,32)*dry(h)**1.3*calm(h,15,40)*(h.day?1:.5),h=>`Feels like ${tf(h.app)}, wind ${spd(h.wind)}, gusts ${spd(h.gust)}`],
+  ['Dog walk',1,h=>tri(h.app,-15,0,24,32)*dry(h)*calm(h,30,55)*(h.day?1:.75),h=>`Feels like ${tf(h.app)}, ${(h.pop??0)<20?'dry':Math.round(h.pop)+'% chance of rain'}`],
+  ['Stargazing',2,h=>dark(h)?Math.max(0,1-blocked(h)/60)*moonPen(h)*dry(h):0,h=>`${Math.round(blocked(h))}% of the sky cloudy${moonAltAz(h.t+18e5,lat,lon).alt>0?`, ${Math.round(moonIllum(h.t).frac*100)}% lit moon up`:', no moon'}`],
+  ['Laundry outside',3,h=>h.day&&(h.pop??0)<15?Math.min(1,tri(h.temp,2,16,40,45)*.5+tri(h.wind??0,2,10,30,45)*.3+tri(100-(h.rh??100),10,40,100,101)*.4):0,h=>`${tf(h.temp)}, humidity ${Math.round(h.rh??0)}%, wind ${spd(h.wind)}`],
+  ['Outdoor meal or barbecue',2,h=>{const x=ld(h.t).getUTCHours();return x>=11&&x<=21?tri(h.app,8,17,29,35)*dry(h)**1.5*calm(h,20,40):0},h=>`Feels like ${tf(h.app)}, ${(h.pop??0)<15?'dry':Math.round(h.pop)+'% chance of rain'}, wind ${spd(h.wind)}`],
+  ['Car wash',1,h=>h.day&&h.temp>2&&(h.pop??0)<20?(wetSoon(h)?.15:1)*tri(h.temp,1,8,35,40):0,h=>wetSoon(h)?'Rain is due within a day, so it won\'t stay clean long':'Dry for at least 24 hours afterwards']
+ ];
+ const when=t=>{const k=dateKey(t),nh=ld(Date.now()).getUTCHours();return k===dateKey(Date.now())?(ld(t).getUTCHours()>=18?'Tonight':'Today'):k===dateKey(Date.now()+864e5)?(ld(t).getUTCHours()<5&&nh>=15?'Tonight':'Tomorrow'):DAYN[ld(t).getUTCDay()]};
+ $('#actband').hidden=false;
+ $('#acts').innerHTML=A.map(([name,len,f,why])=>{const b=bestWindow(hs,len,f);
+  if(!b||b.v<.3)return `<div style="--c:var(--mute)"><h4>${name}</h4><span class="q">Not great</span><b>No good window</b><p>${name==='Stargazing'?'Too cloudy or too bright in the next day and a half.':'Conditions stay poor through the next day and a half.'}</p></div>`;
+  const q=b.v>=.75?['Great','light-dark(#0b8a6c,#3fd1a8)']:b.v>=.55?['Good','var(--rain)']:['Fair','var(--mute)'],mid=b.w[Math.floor(b.w.length/2)];
+  return `<div style="--c:${q[1]}"><h4>${name}</h4><span class="q">${q[0]}</span><b>${when(b.w[0].t)} ${hh(b.w[0].t)} to ${hh(b.w[b.w.length-1].t+36e5)}</b><p>${esc(why(mid))}</p></div>`}).join('');
+}
+
 state.x={};
 async function loadExtras(p){
  const key=p.lat+','+p.lon;
- const [e,nc,al,sc,dr]=await Promise.allSettled([
+ const [e,nc,al,sc,dr,cl,gl]=await Promise.allSettled([
   cached('ens'+key,55*60e3,()=>fetchEns(p)),
   fetchNowcast(p),
   fetchAlerts(p),
   lsCached('wx-score-'+placeKey(p),12*36e5,()=>fetchScores(p)),
-  cached('drift'+key,3*36e5,()=>fetchDrift(p))
+  cached('drift'+key,3*36e5,()=>fetchDrift(p)),
+  lsCached('wx-clim-'+placeKey(p)+'-'+dateKey(Date.now()).slice(0,7)+(+dateKey(Date.now()).slice(8)>15?'b':'a'),8*864e5,()=>fetchClimate(p)),
+  cached('glow'+key,55*60e3,()=>fetchGlow(p))
  ]);
  if(state.place!==p||!state.d)return;
- state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[],scores:sc.value||null,drift:dr.value||null,ens:e.value||null};
+ state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[],scores:sc.value||null,drift:dr.value||null,ens:e.value||null,clim:cl.value||null,glow:gl.value||null};
  // rebuild with locally tuned weights
  applyLocalWeights(state.x.scores);
  const d=build(...state.d.raw);d.raw=state.d.raw;d.grid=state.d.grid;d.at=state.d.at;state.d=d;
@@ -1330,7 +1446,7 @@ async function loadExtras(p){
  render();
 }
 
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderAlerts();renderNowcast();renderHazards();renderFeel();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();drawChart()}
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
