@@ -12,7 +12,6 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Consensus weather</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -264,17 +263,6 @@ button{cursor:pointer}
 .sky b{font-size:13px;font-weight:500}
 @media(max-width:600px){#moon{grid-template-columns:1fr}#days .d .mi{display:none}}
 
-/* radar */
-#radar{height:440px;border-radius:16px;overflow:hidden;background:var(--soft);z-index:0}
-#rctl{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
-#rplay{min-height:44px;min-width:84px;border-radius:22px;border:0;background:var(--ink);color:var(--bg);font-weight:600;padding:0 18px}
-#rslider{flex:1 1 200px;accent-color:var(--acc);height:44px}
-#rtime{font-variant-numeric:tabular-nums;min-width:12em}
-.scale{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:6px}
-.scale i{width:160px;height:8px;border-radius:4px;background:linear-gradient(90deg,#88ddee,#0099cc,#0077aa,#ffee00,#ffaa00,#ff4400,#c10000,#ff00ff)}
-.leaflet-container{font:13px Inter,sans-serif}
-.leaflet-control-attribution{font-size:12px}
-@media(max-width:600px){#radar{height:340px}}
 
 /* daily detail */
 #days .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px 28px;padding:6px 12px 22px 12px}
@@ -855,16 +843,6 @@ section.band>.wrap{position:relative}
 
 <section class="band">
  <div class="wrap">
-  <h2>Live radar</h2>
-  <p class="sub" id="rsub">Rain and snow over the last 2 hours. Press play to animate.</p>
-  <div id="radar"></div>
-  <div id="rctl"><button id="rplay">Play</button><input id="rslider" type="range" min="0" max="0" value="0" aria-label="Radar frame time"><span id="rtime"></span></div>
-  <div class="scale"><span>Light</span><i></i><span>Heavy</span></div>
- </div>
-</section>
-
-<section class="band">
- <div class="wrap">
   <h2>Wind and pressure systems</h2>
   <p class="sub" id="wsub">Reading the pressure map around you…</p>
   <div id="wgrid">
@@ -1036,10 +1014,9 @@ section.band>.wrap{position:relative}
 </section>
 
 <footer class="band" style="padding-block:24px">
- <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis. Radar by RainViewer.</div>
+ <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.</div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -2453,7 +2430,7 @@ function renderPersona(){
  const me=myClimate(),el=$('#persona');if(!me){$('#persband').hidden=true;return}$('#persband').hidden=false;
  const O=others().map(asC),all=O.concat([{...me,name:'You'}]),[title,desc]=archetype(me);
  const nv=c=>TRAITS.map(t=>t[1](c)),mv=nv(me),twins=O.map(c=>({c,d:Math.hypot(...nv(c).map((v,k)=>v-mv[k]))})).sort((a,b)=>a.d-b.d),tw=twins[0].c;
- // radar
+ // fingerprint chart
  const S=260,cx=S/2,cy=S/2+6,R=92,pt=(v,k)=>{const a=-Math.PI/2+k*2*Math.PI/TRAITS.length;return [cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]};
  let o='';[.25,.5,.75,1].forEach(f=>o+=`<polygon points="${TRAITS.map((_,k)=>pt(f,k).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`);
  TRAITS.forEach((t,k)=>{const [x,y]=pt(1,k),[lx,ly]=pt(1.24,k);o+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/><text x="${lx}" y="${ly+4}" text-anchor="middle" class="m">${t[0]}</text>`});
@@ -3035,48 +3012,6 @@ function tonightHTML(now){
  return `<div id="moonsee"><h4>Seeing the moon tonight: ${esc(head)}</h4><p>${esc(body)}${win?` The moon is up after dark from about ${esc(win)}.`:''}</p>${strip}${strip?'<p class="cap">Each square is an hour with the moon up after dark, showing % of sky blocked by cloud. Brighter means clearer.</p>':''}</div>`;
 }
 
-/* ===== radar (RainViewer frames over a CARTO / OpenStreetMap base map) ===== */
-const radar={map:null,base:null,me:null,frames:[],layers:[],i:0,timer:null,past:0};
-const darkUI=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-function setBase(){
- if(!radar.map)return;if(radar.base)radar.map.removeLayer(radar.base);
- radar.base=L.tileLayer(`https://{s}.basemaps.cartocdn.com/${darkUI()?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`,{subdomains:'abcd',maxZoom:12,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · radar <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(radar.map);
- radar.base.bringToBack();
-}
-async function initRadar(){
- if(typeof L==='undefined'){$('#rsub').textContent='The radar map could not load. Check your connection.';return}
- const p=state.place;
- if(!radar.map){
-  radar.map=L.map('radar',{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,maxZoom:12,minZoom:3}).setView([p.lat,p.lon],7);
-  setBase();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setBase);
-  radar.me=L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:3,fillColor:'#e2560f',fillOpacity:1}).addTo(radar.map);
- }else{radar.map.setView([p.lat,p.lon],radar.map.getZoom());radar.me.setLatLng([p.lat,p.lon])}
- await loadFrames();
-}
-async function loadFrames(){
- try{
-  const r=await getJSON('https://api.rainviewer.com/public/weather-maps.json'),past=r.radar?.past||[],fr=past.concat(r.radar?.nowcast||[]);
-  if(!fr.length)throw new Error('no frames');
-  radar.layers.forEach(l=>radar.map.removeLayer(l));
-  radar.frames=fr;radar.past=past.length;
-  radar.layers=fr.map(f=>L.tileLayer(`${r.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,{opacity:0,maxNativeZoom:7,maxZoom:12,zIndex:5}).addTo(radar.map));
-  $('#rslider').max=fr.length-1;showFrame(radar.past-1);
- }catch(e){$('#rsub').textContent='Radar is unavailable right now. It will try again in a few minutes.'}
-}
-function showFrame(i){
- radar.i=i;radar.layers.forEach((l,k)=>l.setOpacity(k===i?.75:0));$('#rslider').value=i;
- const t=radar.frames[i]?.time*1000,ago=Math.round((Date.now()-t)/6e4);
- $('#rtime').textContent=t?`${hm(t)} · ${i>=radar.past?`forecast, ${-ago} min ahead`:ago<=5?'latest':`${ago} min ago`}`:'';
-}
-function playRadar(on){
- clearInterval(radar.timer);radar.timer=null;$('#rplay').textContent=on?'Pause':'Play';
- if(on){let hold=0;radar.timer=setInterval(()=>{if(radar.i===radar.frames.length-1&&hold++<2)return;hold=0;showFrame((radar.i+1)%radar.frames.length)},650)}
-}
-$('#rplay').addEventListener('click',()=>playRadar(!radar.timer));
-$('#rslider').addEventListener('input',e=>{playRadar(false);showFrame(+e.target.value)});
-setInterval(()=>{if(radar.map)loadFrames()},10*60*1000);
-
 /* ===================== EXTRAS: loaded after the main forecast ===================== */
 const inUS=p=>!(p.lat<17||p.lat>72||p.lon>-64||p.lon<-180);
 const q=(a,f)=>{if(!a.length)return null;const i=(a.length-1)*f,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)};
@@ -3575,7 +3510,7 @@ function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
  $('#status').textContent='Fetching forecasts…';
- try{const d=await fetchAll(p);const prevX=state.place===p?state.x:{};const swap=state.d&&state.dPlace&&!sameP(state.dPlace,p);state.d=d;state.dPlace=p;state.x=prevX||{};state.sel=0;state.open=new Set();if(swap)shownT=null;vt(render,swap);saveLast();initRadar();loadExtras(p);loadCompare()}
+ try{const d=await fetchAll(p);const prevX=state.place===p?state.x:{};const swap=state.d&&state.dPlace&&!sameP(state.dPlace,p);state.d=d;state.dPlace=p;state.x=prevX||{};state.sel=0;state.open=new Set();if(swap)shownT=null;vt(render,swap);saveLast();loadExtras(p);loadCompare()}
  catch(e){if(state.d&&state.dPlace&&sameP(state.dPlace,p)){$('#status').textContent=`Offline · showing the forecast from ${hm(state.d.at)}`;return}const net=/load failed|failed to fetch|networkerror/i.test(e.message);$('#err').textContent=net?"Couldn't reach the weather services. If you opened this file in an app's preview (such as the Claude app), that viewer blocks internet access. Open it from a web address in Safari or Chrome instead.":`Couldn't load the forecast (${e.message}). Try again in a moment.`;$('#place').textContent=state.place.name;$('#cond').textContent='Forecast unavailable';$('#err').style.display='block';$('#status').textContent=''}
 }
 

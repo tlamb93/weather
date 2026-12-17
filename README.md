@@ -10,7 +10,6 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 - Consensus forecast and a model-by-model comparison.
 - **72-hour chart:** temperature, dew point, humidity and chance of precipitation on one graph.
 - **7-day outlook:** tap a day for full detail (highs, lows, feels-like, precipitation timing, wind, gusts, humidity, dew point, cloud, UV, daylight), with ranges from the four most accurate sources.
-- **Live radar:** the last two hours of rain and snow, animated ([RainViewer](https://www.rainviewer.com/)) over a CARTO / OpenStreetMap base map.
 - **Moon:** current phase with percentage lit, moonrise and moonset with compass bearings, countdowns to the next new, first-quarter, full and last-quarter moons, the phase on each day of the 7-day outlook, and a cloud-based forecast of how easy the moon will be to see tonight, hour by hour.
 - **Sun and daylight:** sunrise and sunset times and compass bearings, whether days are getting longer or shorter, and a countdown to the longest and shortest days.
 - **What it feels like:** a plain-English description of the conditions and what to wear, for right now and for tomorrow morning, afternoon and night.
