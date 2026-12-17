@@ -410,7 +410,23 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
 @media(max-width:700px){#feelNow2{grid-template-columns:1fr}}
 .wave{animation:wave 4s linear infinite}@keyframes wave{to{transform:translateX(60px)}}
 @media(prefers-reduced-motion:reduce){.wave{animation:none}}
-[hidden]{display:none!important}/* should I */
+[hidden]{display:none!important}/* air, coast, garden, snow */
+.adot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px;box-shadow:var(--glow) currentColor}
+.airsum{margin:0 0 12px;font-size:16px}.airsum b{font:500 20px/1.3 Outfit,sans-serif}
+.aqbars{display:flex;align-items:flex-end;gap:1px;height:70px}
+.aqbars i{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+.aqbars+.sparkax{margin-top:4px}
+.pol{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pol div,.gg>div,.coastg>div,.sdays>div{background:var(--soft);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column}
+.pol span,.gg span,.coastg span,.sdays span{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pol b,.gg b,.coastg b{font:500 21px/1.25 Outfit,sans-serif;margin:3px 0}
+.pol i{display:flex;gap:3px;margin-top:4px}.pol em{flex:1;height:5px;border-radius:3px}
+.gg,.coastg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:10px}
+.gg small,.coastg small,.sdays small{color:var(--mute);font-size:13px;line-height:1.35}
+.sdays{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.sdays b{font:300 44px/1.05 Outfit,sans-serif;margin:4px 0}
+.sdays i{display:block;height:6px;border-radius:3px;margin-top:10px;background:linear-gradient(90deg,#7fb2ff var(--p),var(--line) var(--p))}
+/* should I */
 #should{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
 .sq{border-radius:18px;background:var(--soft);padding:12px 14px 12px 16px;position:relative;overflow:hidden}
 .sq::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 3px 3px 0;background:var(--c)}
@@ -550,6 +566,13 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
  </div>
 </section>
 
+<section class="band" id="snowband" hidden>
+ <div class="wrap">
+  <h2>Snow day and snow report</h2>
+  <div id="snowx"></div>
+ </div>
+</section>
+
 <section class="band" id="tileband">
  <div class="wrap">
   <h2>Conditions</h2>
@@ -582,10 +605,31 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
  </div>
 </section>
 
+<section class="band" id="airband" hidden>
+ <div class="wrap">
+  <h2>Air quality and pollen</h2>
+  <div id="air"></div>
+ </div>
+</section>
+
+<section class="band" id="coastband" hidden>
+ <div class="wrap">
+  <h2>Coast and tides</h2>
+  <div id="coast"></div>
+ </div>
+</section>
+
 <section class="band" id="cmband">
  <div class="wrap">
   <h2>Commute</h2>
   <div id="commute"></div>
+ </div>
+</section>
+
+<section class="band" id="gardenband" hidden>
+ <div class="wrap">
+  <h2>Garden and lawn</h2>
+  <div id="garden"></div>
  </div>
 </section>
 
@@ -794,7 +838,7 @@ async function fetchAll(p){
  const base=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
  const [a,b,g,c,n]=await Promise.allSettled([
   getJSON(`https://api.open-meteo.com/v1/forecast?${base}&hourly=${H}&models=${MODELS.map(m=>m.id).join(',')}&forecast_days=8`),
-  getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=is_day,wind_direction_10m,pressure_msl,visibility,dew_point_2m&hourly=wind_direction_10m,wind_speed_10m,snowfall,cape,soil_temperature_0cm,visibility&daily=sunrise,sunset,uv_index_max&forecast_days=8`),
+  getJSON(`https://api.open-meteo.com/v1/forecast?${base}&current=is_day,wind_direction_10m,pressure_msl,visibility,dew_point_2m&hourly=wind_direction_10m,wind_speed_10m,snowfall,snow_depth,cape,soil_temperature_0cm,visibility&daily=sunrise,sunset,uv_index_max&forecast_days=8`),
   fetchGrid(p),
   getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat}&longitude=${p.lon}&current=us_aqi,pm2_5`),
   nws(p)
@@ -855,7 +899,7 @@ function build(a,b,c,n){
  }).filter(d=>d.per.length);
 
  const bh=b?.hourly,wh=bh?bh.time.map((s,i)=>({t:ep(s),dir:bh.wind_direction_10m[i],spd:bh.wind_speed_10m[i]})):[];
- if(bh){const ix=new Map(bh.time.map((s,i)=>[ep(s),i]));hours.forEach(h=>{const i=ix.get(h.t);if(i==null)return;h.snow=bh.snowfall?.[i]??null;h.cape=bh.cape?.[i]??null;h.tsurf=bh.soil_temperature_0cm?.[i]??null;h.vis=bh.visibility?.[i]??null})}
+ if(bh){const ix=new Map(bh.time.map((s,i)=>[ep(s),i]));hours.forEach(h=>{const i=ix.get(h.t);if(i==null)return;h.snow=bh.snowfall?.[i]??null;h.cape=bh.cape?.[i]??null;h.tsurf=bh.soil_temperature_0cm?.[i]??null;h.vis=bh.visibility?.[i]??null;h.sdep=bh.snow_depth?.[i]??null})}
  return {hours,days,avail,wh,hasNws:!!(n&&n.length),cur:b?.current,aq:c?.current,at:Date.now()};
 }
 
@@ -1172,6 +1216,124 @@ function renderReport(){
  ${last?`<p>Last checked day (${esc(new Date(Date.parse(last.dk)).toLocaleDateString([], {month:'short',day:'numeric',timeZone:'UTC'}))}): forecast high ${tf(last.f)}, actual ${tf(last.o)}, ${Math.abs(err)<.5?'spot on':`${e(err)} too ${err>0?'warm':'cold'}`}.</p>`:''}</div></div>
  <div class="errs" role="img" aria-label="Daily high forecast error, last ${days.length} days">${days.map(d=>{const v=d.f-d.o;return `<div title="${esc(d.dk)}: ${v>0?'+':''}${dT(v).toFixed(1)}°"><i class="${v>0?'w':'c'}" style="height:${(Math.abs(v)/mx*36+2).toFixed(0)}px"></i></div>`}).join('')}</div>
  <div class="sparkax"><span>${days.length} days ago</span><span>Bars above: forecast too warm · below: too cold</span><span>Latest</span></div>`;
+}
+/* ===== Air quality forecast and pollen ===== */
+async function fetchAQF(p){
+ const r=await getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat}&longitude=${p.lon}&hourly=us_aqi,us_aqi_pm2_5,us_aqi_pm10,us_aqi_ozone,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&forecast_days=4&timeformat=unixtime&timezone=auto`),h=r.hourly;
+ return h.time.map((t,i)=>({t:t*1000,aqi:h.us_aqi?.[i],pm:h.us_aqi_pm2_5?.[i],pm10:h.us_aqi_pm10?.[i],o3:h.us_aqi_ozone?.[i],pol:{Alder:h.alder_pollen?.[i],Birch:h.birch_pollen?.[i],Grass:h.grass_pollen?.[i],Mugwort:h.mugwort_pollen?.[i],Olive:h.olive_pollen?.[i],Ragweed:h.ragweed_pollen?.[i]}}));
+}
+const aqCol=v=>v<=50?'#3fbf5f':v<=100?'#f5c400':v<=150?'#ff8a1f':v<=200?'#f0453a':'#a35cff';
+const POLT={Grass:[20,50,150],Birch:[15,90,1500],Alder:[15,90,1500],Olive:[15,90,1500],Ragweed:[10,50,500],Mugwort:[10,50,500]};
+function renderAir(){
+ const A=state.x.aqf,box=$('#air');if(!A){$('#airband').hidden=true;return}$('#airband').hidden=false;
+ const now=Date.now(),hs=A.filter(x=>x.t+36e5>now&&x.aqi!=null).slice(0,72);if(!hs.length){box.innerHTML='<p class="sub">No air quality forecast here.</p>';return}
+ const pk=hs.reduce((a,x)=>x.aqi>a.aqi?x:a,hs[0]),drv=[['pm','fine particles (smoke, haze)'],['o3','ozone'],['pm10','dust and coarse particles']].map(([k,n])=>[pk[k]??0,n]).sort((a,b)=>b[0]-a[0])[0];
+ const mx=Math.max(100,...hs.map(x=>x.aqi));
+ let html=`<p class="airsum"><b><i class="adot" style="background:${aqCol(pk.aqi)}"></i>${pk.aqi<=50?'Clean air ahead':`Peak AQI ${Math.round(pk.aqi)}, ${aqiName(pk.aqi).toLowerCase()}`}</b> ${pk.aqi<=50?'for the next 3 days.':`${whenW(pk.t)} around ${hh(pk.t)}, mostly from ${drv[1]}.`}</p>
+ <div class="aqbars" role="img" aria-label="Hourly air quality index, next 3 days">${hs.map(x=>`<i style="height:${Math.max(3,x.aqi/mx*100).toFixed(0)}%;background:${aqCol(x.aqi)}" title="${esc(hh(x.t))}: AQI ${Math.round(x.aqi)}"></i>`).join('')}</div>
+ <div class="sparkax"><span>Now</span><span>+24 h</span><span>+48 h</span><span>+72 h</span></div>`;
+ // pollen (today's daytime peak per type)
+ const day=A.filter(x=>dateKey(x.t)===dateKey(now)&&x.t+36e5>now),types=Object.keys(POLT).map(k=>{const v=day.map(x=>x.pol[k]).filter(v=>v!=null);return v.length?[k,Math.max(...v)]:null}).filter(Boolean);
+ if(types.some(([,v])=>v!=null)){const lv=(k,v)=>{const t=POLT[k];return v<1?['None','var(--mute)',0]:v<t[0]?['Low','#3fbf5f',1]:v<t[1]?['Moderate','#f5c400',2]:v<t[2]?['High','#ff8a1f',3]:['Very high','#f0453a',4]};
+  html+=`<h3 class="h3t" style="margin-top:22px">Pollen today</h3><div class="pol">${types.map(([k,v])=>{const [w,c,n]=lv(k,v);return `<div><span>${k}</span><b style="color:${c}">${w}</b><i>${[1,2,3,4].map(j=>`<em style="background:${j<=n?c:'var(--line)'}"></em>`).join('')}</i></div>`}).join('')}</div>`}
+ else html+=`<p class="cap" style="margin-top:14px">Pollen forecasts are only available for Europe so far.</p>`;
+ box.innerHTML=html;
+}
+
+/* ===== Coast: waves, water temperature and tides ===== */
+const distKm=(a,b)=>{const R=6371,dl=(b.lat-a.lat)*RAD,dn=(b.lon-a.lon)*RAD,x=Math.sin(dl/2)**2+Math.cos(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+async function fetchMarine(p){
+ const r=await getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${p.lat}&longitude=${p.lon}&hourly=wave_height,wave_direction,wave_period,sea_surface_temperature,sea_level_height_msl&cell_selection=sea&forecast_days=3&past_days=1&timeformat=unixtime&timezone=auto`);
+ if(r.latitude!=null&&distKm(p,{lat:r.latitude,lon:r.longitude})>35)return null;
+ const h=r.hourly;if(!h||!h.wave_height?.some(v=>v!=null)&&!h.sea_level_height_msl?.some(v=>v!=null))return null;
+ return h.time.map((t,i)=>({t:t*1000,wh:h.wave_height?.[i],wd:h.wave_direction?.[i],wp:h.wave_period?.[i],sst:h.sea_surface_temperature?.[i],sl:h.sea_level_height_msl?.[i]}));
+}
+function tides(M){ // local extrema with parabolic refinement
+ const s=M.filter(x=>x.sl!=null),out=[];
+ for(let i=1;i<s.length-1;i++){const a=s[i-1].sl,b=s[i].sl,c=s[i+1].sl;if((b>a&&b>=c)||(b<a&&b<=c)){const den=a-2*b+c,off=den?(a-c)/(2*den):0;out.push({t:s[i].t+off*36e5,v:b-den*off*off/4,hi:b>a})}}
+ return out;
+}
+function renderCoast(){
+ const M=state.x.marine;if(!M){$('#coastband').hidden=true;return}$('#coastband').hidden=false;
+ const now=Date.now(),cur=M.reduce((a,x)=>Math.abs(x.t-now)<Math.abs(a.t-now)?x:a,M[0]),T=tides(M).filter(x=>x.t>now).slice(0,4);
+ const len=v=>state.units==='us'?`${(v*3.281).toFixed(1)} ft`:`${v.toFixed(1)} m`;
+ const wv=M.filter(x=>x.t>now&&x.t<now+24*36e5&&x.wh!=null),wmx=wv.length?Math.max(...wv.map(x=>x.wh)):null;
+ const surf=cur.wh==null?'':cur.wh<.3?'Flat':cur.wh<.9?'Small':cur.wh<1.8?'Moderate':cur.wh<3?'Rough':'Very rough';
+ const sl=M.filter(x=>x.t>now-3*36e5&&x.t<now+48*36e5);
+ $('#coast').innerHTML=`<div class="coastg">${cur.sst!=null?`<div><span>Water</span><b>${tf(cur.sst)}</b><small>${cur.sst<15?'Cold: wetsuit needed':cur.sst<20?'Cool':cur.sst<25?'Pleasant':'Warm'}</small></div>`:''}
+ ${cur.wh!=null?`<div><span>Waves</span><b>${len(cur.wh)}</b><small>${surf}${cur.wp?` · every ${Math.round(cur.wp)} s`:''}${cur.wd!=null?` · from ${compass(cur.wd)}`:''}${wmx!=null&&wmx>cur.wh*1.3?` · up to ${len(wmx)} later`:''}</small></div>`:''}
+ ${T.length?T.map(x=>`<div><span>${x.hi?'High tide':'Low tide'}</span><b>${hm(x.t)}</b><small>${whenW(x.t)}</small></div>`).join(''):''}</div>
+ ${sl.length>6&&sl.some(x=>x.sl!=null)?spark(sl.map(x=>x.sl),{col:'var(--rain)',nowAt:sl.findIndex(x=>x.t>=now),labels:['3 h ago','+24 h','+48 h']}):''}
+ <p class="cap">Modelled from the nearest open-water point. Not for navigation.</p>`;
+}
+
+/* ===== Long-term local climate: snowfall, frost dates, growing degree days ===== */
+async function fetchLongClim(p){
+ const Y=new Date().getUTCFullYear(),r=await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${Y-15}-01-01&end_date=${Y-1}-12-31&daily=temperature_2m_max,temperature_2m_min,snowfall_sum&timezone=auto`),d=r.daily;
+ const south=p.lat<0,yrs={};
+ d.time.forEach((t,i)=>{const y=+t.slice(0,4),o=yrs[y]??={snow:0,last:null,first:null,gdd:[]};const doy=Math.round((Date.parse(t)-Date.UTC(y,0,1))/864e5);
+  const s=d.snowfall_sum[i];if(s!=null){const sy=south?y:(doy>=182?y+1:y);(yrs[sy]??={snow:0,last:null,first:null,gdd:[]}).snow+=s}
+  const mn=d.temperature_2m_min[i],mx=d.temperature_2m_max[i];
+  if(mn!=null&&mn<=0){const half=south?(doy>=182&&doy<366?'spring':'fall'):(doy<182?'spring':'fall');if(half==='spring')o.last=doy;else if(o.first==null)o.first=doy}
+  if(mn!=null&&mx!=null)o.gdd[doy]=Math.max(0,(Math.min(mx,30)+Math.max(mn,10))/2-10)});
+ const ys=Object.keys(yrs).map(Number).filter(y=>y>=Y-15&&y<=Y-1),med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
+ const snowYrs=ys.filter(y=>y>Y-15).map(y=>yrs[y].snow);
+ const gddTo=doy=>{const v=ys.map(y=>{const g=yrs[y].gdd;let s=0;for(let k=0;k<=doy;k++)s+=g[k]||0;return s});return v.reduce((a,b)=>a+b,0)/v.length};
+ const normGdd=[];for(let k=0;k<366;k+=1)normGdd.push(0);let acc=ys.map(()=>0);for(let k=0;k<366;k++){acc=acc.map((s,j)=>s+(yrs[ys[j]].gdd[k]||0));normGdd[k]=acc.reduce((a,b)=>a+b,0)/acc.length}
+ return {snow:snowYrs.reduce((a,b)=>a+b,0)/Math.max(1,snowYrs.length),last:med(ys.map(y=>yrs[y].last)),first:med(ys.map(y=>yrs[y].first)),frostYears:ys.filter(y=>yrs[y].last!=null||yrs[y].first!=null).length/ys.length,normGdd};
+}
+async function fetchGarden(p){
+ const Y=new Date().getUTCFullYear(),now=Date.now();
+ const [f,a]=await Promise.all([
+  getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=soil_temperature_6cm,soil_moisture_3_to_9cm&daily=et0_fao_evapotranspiration,precipitation_sum,temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=7&timeformat=unixtime&timezone=auto`),
+  getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.lat}&longitude=${p.lon}&start_date=${p.lat<0?(new Date().getUTCMonth()>=6?Y:Y-1)+'-07-01':Y+'-01-01'}&end_date=${ymd(now-8*864e5)}&daily=temperature_2m_max,temperature_2m_min&timezone=auto`).catch(()=>null)]);
+ const fd=f.daily,ti=fd.time.map(t=>Date.parse(t+'T12:00Z')),past=fd.time.map((t,i)=>i).filter(i=>ti[i]<now-864e5/2&&ti[i]>now-8*864e5);
+ const rain7=past.reduce((s,i)=>s+(fd.precipitation_sum[i]??0),0),et7=past.reduce((s,i)=>s+(fd.et0_fao_evapotranspiration[i]??0),0);
+ const g=(mx,mn)=>mx==null||mn==null?0:Math.max(0,(Math.min(mx,30)+Math.max(mn,10))/2-10);
+ let gdd=0;if(a?.daily)a.daily.time.forEach((t,i)=>gdd+=g(a.daily.temperature_2m_max[i],a.daily.temperature_2m_min[i]));
+ fd.time.forEach((t,i)=>{if(ti[i]<now&&ti[i]>=now-8*864e5)gdd+=g(fd.temperature_2m_max[i],fd.temperature_2m_min[i])});
+ const h=f.hourly,ix=h.time.findIndex(t=>t*1000>now)-1,j=Math.max(0,ix);
+ const fut=fd.time.map((t,i)=>i).filter(i=>ti[i]>now-864e5/2),frost=fut.find(i=>(fd.temperature_2m_min[i]??9)<=0);
+ return {rain7,et7,deficit:Math.max(0,et7-rain7),soilT:h.soil_temperature_6cm?.[j],soilT24:h.soil_temperature_6cm?.[Math.max(0,j-24)],soilM:h.soil_moisture_3_to_9cm?.[j],gdd:a?.daily?gdd:null,frost:frost!=null?{t:ti[frost],v:fd.temperature_2m_min[frost]}:null,next3:fut.slice(0,3).reduce((s,i)=>s+(fd.precipitation_sum[i]??0),0)};
+}
+const doyDate=(doy)=>{const d=new Date(Date.UTC(2001,0,1)+doy*864e5);return d.toLocaleDateString([], {month:'short',day:'numeric',timeZone:'UTC'})};
+function renderGarden(){
+ const G=state.x.garden,L=state.x.longclim,box=$('#garden');if(!G){$('#gardenband').hidden=true;return}$('#gardenband').hidden=false;
+ const now=new Date(Date.now()+OFF),doy=Math.round((Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-Date.UTC(now.getUTCFullYear(),0,1))/864e5);
+ const st=G.soilT,sm=G.soilM,smW=sm==null?'':sm<.12?'Dry':sm<.22?'Slightly dry':sm<.34?'Moist':'Wet';
+ const plant=st==null?'':G.frost?`Hold off on tender plants: frost (${tf(G.frost.v)}) ${whenW(G.frost.t)}.`:st<5?'Soil is too cold for seeds to sprout.':st<10?'Cool-season crops (peas, spinach, lettuce) can go in.':st<16?'Good for cool-season crops; still a little cold for tomatoes and beans.':'Warm enough for tomatoes, beans, squash and new grass seed.';
+ const items=[];
+ if(st!=null)items.push(['Soil temperature',tf(st),`At 6 cm${G.soilT24!=null&&Math.abs(st-G.soilT24)>=1?`, ${st>G.soilT24?'warming':'cooling'}`:''}`]);
+ if(sm!=null)items.push(['Soil moisture',smW,`${Math.round(sm*100)}% water by volume, top 9 cm`]);
+ items.push(['Water balance, 7 days',G.deficit>=3?`${pr(G.deficit)} short`:G.deficit>0?'About even':'Enough rain',`${pr(G.rain7)} rain vs ${pr(G.et7)} lost to evaporation${G.next3>=3?` · ${pr(G.next3)} due next 3 days`:''}`]);
+ if(L?.last!=null||L?.first!=null)items.push(['Typical frost dates',`${L.last!=null?doyDate(L.last):'—'} / ${L.first!=null?doyDate(L.first):'—'}`,'Median last spring and first fall frost, past 15 years']);
+ else if(L)items.push(['Typical frost dates','Frost-free','No frost in most of the past 15 years']);
+ if(G.gdd!=null&&L?.normGdd){const n=L.normGdd[Math.min(365,doy)],pc=n>5?Math.round((G.gdd/n-1)*100):null;items.push(['Growing degree days',`${Math.round(G.gdd)}`,`Base 10°C since ${state.place.lat<0?'July':'Jan'} 1${pc!=null?` · ${Math.abs(pc)<5?'about normal':`${Math.abs(pc)}% ${pc>0?'ahead of':'behind'} normal`}`:''}`])}
+ box.innerHTML=`${plant?`<p class="airsum"><b>${esc(plant)}</b></p>`:''}<div class="gg">${items.map(([k,v,s])=>`<div><span>${k}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('')}</div>`;
+}
+
+/* ===== Snow day odds and snow report ===== */
+function renderSnow(){
+ const H=state.d.hours,i0=nowIdx(),L=state.x.longclim,box=$('#snowx'),now=Date.now();
+ const nx=H.slice(i0,i0+168),snow7=nx.reduce((a,h)=>a+(h.snow??0),0),ice=nx.slice(0,72).filter(h=>[56,57,66,67].includes(h.code)&&(h.pop??0)>=30),depth=H[i0]?.sdep??0;
+ if(snow7<.5&&depth<.01&&!ice.length){$('#snowband').hidden=true;return}$('#snowband').hidden=false;
+ const cm=v=>state.units==='us'?`${(v/2.54).toFixed(v>=2.54?0:1)} in`:`${v.toFixed(v>=10?0:1)} cm`;
+ const sum=(a,b)=>H.filter(h=>h.t>=a&&h.t<b).reduce((s,h)=>s+(h.snow??0),0);
+ const annual=L?.snow??null,thr=annual==null?6:Math.max(1.5,Math.min(25,1.5+.06*annual));
+ // the next 3 weekday mornings
+ const days=[];for(let k=0;k<4&&days.length<2;k++){const d0=new Date(now+OFF+k*864e5);d0.setUTCHours(0,0,0,0);const dow=d0.getUTCDay();if(dow===0||dow===6)continue;const m=d0.getTime()-OFF;if(m+8*36e5<now)continue;days.push(m)}
+ const odds=days.map(m=>{const s=sum(m-6*36e5,m+10*36e5),fz=H.filter(h=>h.t>=m-10*36e5&&h.t<m+9*36e5&&[56,57,66,67].includes(h.code)&&(h.pop??0)>=30).length,cold=Math.min(...H.filter(h=>h.t>=m+5*36e5&&h.t<m+9*36e5).map(h=>h.app??h.temp));
+  const ready=annual==null?.5:Math.min(1,annual/150);let p=1/(1+Math.exp(-(s-thr)/(thr*.35+.3)));if(s<.3)p=0;
+  if(fz>=2)p=Math.max(p,Math.min(.9,.25+.5*(1-ready)+fz*.04));if(cold<=-32+8*(1-ready))p=Math.max(p,.35);
+  return {m,s,fz,p:Math.min(.95,p)}});
+ const W=p=>p<.1?'Very unlikely':p<.3?'Unlikely':p<.5?'Possible':p<.7?'Good chance':'Likely';
+ const tol=annual==null?'':annual<10?'Snow is rare here, so even a little can close schools.':annual<60?'Schools here usually handle light snow; a few inches can close them.':annual<150?'Schools here are used to snow; it takes a big storm.':'Schools here rarely close for snow alone.';
+ const sdTxt=sd=>sd>=.01?(state.units==='us'?`${Math.round(sd*39.37)} in`:`${Math.round(sd*100)} cm`):'None';
+ const wet=nx.filter(h=>(h.snow??0)>0),tAvg=wet.length?wet.reduce((a,h)=>a+h.temp,0)/wet.length:null,qual=tAvg==null?'':tAvg<-6?'Light, dry powder':tAvg<-2?'Good packing snow':'Wet, heavy snow';
+ box.innerHTML=`${odds.length?`<div class="sdays">${odds.map(o=>`<div><span>${DAYN[new Date(o.m+OFF).getUTCDay()]}</span><b>${Math.round(o.p*100)}%</b><small>${W(o.p)} · ${o.s>=.3?cm(o.s)+' overnight':'little snow'}${o.fz?' · freezing rain':''}</small><i style="--p:${(o.p*100).toFixed(0)}%"></i></div>`).join('')}</div>`:''}
+ <p class="cap">${esc(tol)}${annual!=null?` Average snowfall here: ${cm(annual)} a winter.`:''} Just for fun: each district decides differently.</p>
+ <h3 class="h3t" style="margin-top:20px">Snow report</h3>
+ <div class="gg"><div><span>On the ground</span><b>${sdTxt(depth)}</b><small>Modelled depth</small></div><div><span>Next 24 h</span><b>${cm(sum(now,now+24*36e5))}</b><small>New snow</small></div><div><span>Next 3 days</span><b>${cm(sum(now,now+72*36e5))}</b><small>New snow</small></div><div><span>Next 7 days</span><b>${cm(snow7)}</b><small>${esc(qual)}</small></div></div>`;
 }
 
 /* fade sections in as they scroll into view */
@@ -2107,17 +2269,21 @@ const flowIO=new IntersectionObserver(es=>{flow.vis=es[0].isIntersecting});flowI
 state.x={};
 async function loadExtras(p){
  const key=p.lat+','+p.lon;
- const [e,nc,al,sc,dr,cl,gl]=await Promise.allSettled([
+ const [e,nc,al,sc,dr,cl,gl,aqf,mr,lc,gd]=await Promise.allSettled([
   cached('ens'+key,55*60e3,()=>fetchEns(p)),
   fetchNowcast(p),
   fetchAlerts(p),
   lsCached('wx-score2-'+placeKey(p),12*36e5,()=>fetchScores(p)),
   cached('drift'+key,3*36e5,()=>fetchDrift(p)),
   lsCached('wx-clim-'+placeKey(p)+'-'+dateKey(Date.now()).slice(0,7)+(+dateKey(Date.now()).slice(8)>15?'b':'a'),8*864e5,()=>fetchClimate(p)),
-  cached('glow'+key,55*60e3,()=>fetchGlow(p))
+  cached('glow'+key,55*60e3,()=>fetchGlow(p)),
+  cached('aqf'+key,55*60e3,()=>fetchAQF(p)),
+  cached('marine'+key,60*60e3,()=>fetchMarine(p)),
+  lsCached('wx-lclim-'+placeKey(p),60*864e5,()=>fetchLongClim(p)),
+  lsCached('wx-garden-'+placeKey(p),6*36e5,()=>fetchGarden(p))
  ]);
  if(state.place!==p||!state.d)return;
- state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[],scores:sc.value||null,drift:dr.value||null,ens:e.value||null,clim:cl.value||null,glow:gl.value||null};
+ state.x={...state.x,nowcast:nc.value||null,alerts:al.value||[],scores:sc.value||null,drift:dr.value||null,ens:e.value||null,clim:cl.value||null,glow:gl.value||null,aqf:aqf.value||null,marine:mr.value||null,longclim:lc.value||null,garden:gd.value||null};
  // rebuild with locally tuned weights
  applyLocalWeights(state.x.scores);
  const d=build(...state.d.raw);d.raw=state.d.raw;d.grid=state.d.grid;d.at=state.d.at;state.d=d;
@@ -2193,7 +2359,7 @@ function renderCompare(){
 }
 
 const vt=(fn,on)=>on&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches?document.startViewTransition(fn):fn();
-function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();renderShould();renderPlanForm();renderPlan();renderReport();renderCommute();syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
+function render(){if(!state.d)return;$('#units').textContent=state.units==='us'?'Show °C':'Show °F';renderHero();renderSky();renderRibbon();renderNormal();renderAlerts();renderNowcast();renderHazards();renderFeel();renderActs();renderDetails();renderSun();renderMoon();renderWind();renderDays();renderModels();renderTrack();renderChanges();renderPlaces();renderMini();renderWave();renderShould();renderPlanForm();renderPlan();renderReport();renderCommute();renderAir();renderCoast();renderGarden();renderSnow();syncList();$('#bsum').textContent=$('#agree span')?.textContent.split('·').slice(0,2).join('·')||'';drawChart()}
 
 async function go(p){
  state.place=p;save('wx-place',p);$('#err').style.display='none';
