@@ -767,19 +767,22 @@ section.band>.wrap{position:relative}
  </div>
 </section>
 
+<section class="band">
+ <div class="wrap">
+  <h2>7-day outlook</h2>
+  <p class="sub">Shaded band: low to high, coloured by warmth. Dashed line: normal high. Tap a day for details.</p>
+  <svg id="wave" role="img" aria-label="Seven-day temperature and rain"></svg>
+  <button id="listtog" class="ghost" aria-expanded="false" aria-controls="days">Daily details<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <ul id="days" hidden></ul>
+ </div>
+</section>
+
 <section class="band" id="tileband">
  <div class="wrap">
   <h2>Conditions</h2>
   <div id="dewx"></div>
   <div id="tiles"></div>
   <div hidden id="tilehold"><div id="tiledet"><div id="tdx"></div><div id="sun"></div><div id="moon"></div><button class="ghost" id="tdlearn" type="button"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span></span></button></div></div>
- </div>
-</section>
-
-<section class="band" id="whyband">
- <div class="wrap">
-  <h2>Why is today like this?</h2>
-  <div id="why"></div>
  </div>
 </section>
 
@@ -797,6 +800,29 @@ section.band>.wrap{position:relative}
   <h3 class="h3" id="tmrTitle">Tomorrow</h3>
   <div id="feelTmr"></div>
   <div id="comfort"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Next 72 hours</h2>
+  <p class="sub" id="chartnote">Temperature (coloured by warmth) and dew point (green) on the left scale, humidity (purple) and rain chance (blue bars) on the right. Tap for detail.</p>
+  <div id="readout"></div>
+  <svg id="chart" role="img" aria-label="Hourly temperature, dew point, humidity and precipitation chance chart"></svg>
+ </div>
+</section>
+
+<section class="band" id="skylineband" hidden>
+ <div class="wrap">
+  <h2>Rain skyline · next 48 hours</h2>
+  <div id="skyline"></div>
+ </div>
+</section>
+
+<section class="band" id="cmband">
+ <div class="wrap">
+  <h2>Commute</h2>
+  <div id="commute"></div>
  </div>
 </section>
 
@@ -822,17 +848,20 @@ section.band>.wrap{position:relative}
  </div>
 </section>
 
-<section class="band" id="cmband">
+<section class="band" id="planband">
  <div class="wrap">
-  <h2>Commute</h2>
-  <div id="commute"></div>
+  <h2>Plan an outing</h2>
+  <div id="planf" class="planf"></div>
+  <div id="planr"></div>
  </div>
 </section>
 
-<section class="band" id="gardenband" hidden>
+<section class="band" id="cmpband" hidden>
  <div class="wrap">
-  <h2>Garden and lawn</h2>
-  <div id="garden"></div>
+  <h2>Your places side by side</h2>
+  <p class="sub" id="cmpsub">Quick single-model forecast per place. Tap one for the full forecast.</p>
+  <p id="cmpsum"></p>
+  <div id="cmp"></div>
  </div>
 </section>
 
@@ -840,6 +869,13 @@ section.band>.wrap{position:relative}
  <div class="wrap">
   <h2 id="chgtitle">What's changed</h2>
   <ul id="changes"></ul>
+ </div>
+</section>
+
+<section class="band" id="whyband">
+ <div class="wrap">
+  <h2>Why is today like this?</h2>
+  <div id="why"></div>
  </div>
 </section>
 
@@ -860,32 +896,6 @@ section.band>.wrap{position:relative}
  </div>
 </section>
 
-<section class="band">
- <div class="wrap">
-  <h2>Next 72 hours</h2>
-  <p class="sub" id="chartnote">Temperature (coloured by warmth) and dew point (green) on the left scale, humidity (purple) and rain chance (blue bars) on the right. Tap for detail.</p>
-  <div id="readout"></div>
-  <svg id="chart" role="img" aria-label="Hourly temperature, dew point, humidity and precipitation chance chart"></svg>
- </div>
-</section>
-
-<section class="band" id="skylineband" hidden>
- <div class="wrap">
-  <h2>Rain skyline · next 48 hours</h2>
-  <div id="skyline"></div>
- </div>
-</section>
-
-<section class="band">
- <div class="wrap">
-  <h2>7-day outlook</h2>
-  <p class="sub">Shaded band: low to high, coloured by warmth. Dashed line: normal high. Tap a day for details.</p>
-  <svg id="wave" role="img" aria-label="Seven-day temperature and rain"></svg>
-  <button id="listtog" class="ghost" aria-expanded="false" aria-controls="days">Daily details<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-  <ul id="days" hidden></ul>
- </div>
-</section>
-
 <section class="band" id="confband" hidden>
  <div class="wrap">
   <h2>How sure is the forecast?</h2>
@@ -900,27 +910,10 @@ section.band>.wrap{position:relative}
  </div>
 </section>
 
-<section class="band" id="planband">
+<section class="band" id="atmoband" hidden>
  <div class="wrap">
-  <h2>Plan an outing</h2>
-  <div id="planf" class="planf"></div>
-  <div id="planr"></div>
- </div>
-</section>
-
-<section class="band" id="cmpband" hidden>
- <div class="wrap">
-  <h2>Your places side by side</h2>
-  <p class="sub" id="cmpsub">Quick single-model forecast per place. Tap one for the full forecast.</p>
-  <p id="cmpsum"></p>
-  <div id="cmp"></div>
- </div>
-</section>
-
-<section class="band" id="skyband">
- <div class="wrap">
-  <h2>Planets and sky events</h2>
-  <div id="planets"></div>
+  <h2>The air above you</h2>
+  <div id="atmo"></div>
  </div>
 </section>
 
@@ -931,18 +924,10 @@ section.band>.wrap{position:relative}
  </div>
 </section>
 
-<section class="band" id="atmoband" hidden>
+<section class="band" id="skyband">
  <div class="wrap">
-  <h2>The air above you</h2>
-  <div id="atmo"></div>
- </div>
-</section>
-
-<section class="band" id="scaleband">
- <div class="wrap">
-  <h2>Weather scales</h2>
-  <div id="sctabs" role="tablist" aria-label="Scales"></div>
-  <div id="scales"></div>
+  <h2>Planets and sky events</h2>
+  <div id="planets"></div>
  </div>
 </section>
 
@@ -953,19 +938,18 @@ section.band>.wrap{position:relative}
  </div>
 </section>
 
+<section class="band" id="gardenband" hidden>
+ <div class="wrap">
+  <h2>Garden and lawn</h2>
+  <div id="garden"></div>
+ </div>
+</section>
+
 <section class="band" id="histband" hidden>
  <div class="wrap">
   <h2>Weather history</h2>
   <div id="history"></div>
   <div id="stripes"></div>
- </div>
-</section>
-
-<section class="band" id="yearband" hidden>
- <div class="wrap">
-  <h2>Your year in weather</h2>
-  <div id="yeartabs" role="tablist" aria-label="View"></div>
-  <div id="yearx"></div>
  </div>
 </section>
 
@@ -983,6 +967,14 @@ section.band>.wrap{position:relative}
  </div>
 </section>
 
+<section class="band" id="yearband" hidden>
+ <div class="wrap">
+  <h2>Your year in weather</h2>
+  <div id="yeartabs" role="tablist" aria-label="View"></div>
+  <div id="yearx"></div>
+ </div>
+</section>
+
 <section class="band" id="persband" hidden>
  <div class="wrap">
   <h2>Your climate personality</h2>
@@ -994,6 +986,14 @@ section.band>.wrap{position:relative}
  <div class="wrap">
   <h2>Forecast report card</h2>
   <div id="report"></div>
+ </div>
+</section>
+
+<section class="band" id="scaleband">
+ <div class="wrap">
+  <h2>Weather scales</h2>
+  <div id="sctabs" role="tablist" aria-label="Scales"></div>
+  <div id="scales"></div>
  </div>
 </section>
 
@@ -1017,7 +1017,7 @@ section.band>.wrap{position:relative}
 
 <footer class="band" style="padding-block:24px">
  <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
-  <div class="made"><b>Consensus Weather</b> · Version 1.25 · Updated December 17, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+  <div class="made"><b>Consensus Weather</b> · Version 1.26 · Updated December 18, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
  </div>
 </footer>
 
