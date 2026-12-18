@@ -1,7 +1,7 @@
 {
-  "name": "Consensus weather",
-  "short_name": "Weather",
-  "description": "One forecast built from 7 weather models and the National Weather Service.",
+  "name": "Truecast",
+  "short_name": "Truecast",
+  "description": "One forecast you can trust: seven weather models blended and graded for accuracy where you live.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,12 +1,16 @@
-# Consensus weather
+# Truecast
 
-A weather app that combines 7 global forecast models (ECMWF, UK Met Office, DWD ICON, Météo-France, NOAA GFS, Environment Canada GEM, JMA) and, in the US, the National Weather Service forecast into one weighted consensus. It shows how much the models agree, so you can see how confident the forecast is.
+One forecast you can trust, built from many. Truecast combines 7 global forecast models (ECMWF, UK Met Office, DWD ICON, Météo-France, NOAA GFS, Environment Canada GEM, JMA) and, in the US, the National Weather Service forecast into one weighted consensus. It shows how much the models agree, so you can see how confident the forecast is.
 
 **Live app:** https://tlamb93.github.io/weather/
 
 On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 
 ## Features
+- **Made for everyone:** a short first-launch intro (what makes it different, why it needs your location, units and level of detail, and what you care about). **Simple** view shows the essentials; **Enthusiast** view shows every chart, and any deep section folds to one line with a tap on its title.
+- **Settings** (the sliders button): units for each measure (temperature, wind, rain and snow, 12 or 24-hour clock, distance), light, dark or automatic theme, reduce motion and effects, your interests, show, hide and reorder sections, a **setup link** that copies saved places and settings to another device, and clear all data.
+- **Your activities:** pick from kids and playgrounds, golf, running, cycling, dog walks, beach, fishing, photography, commuting, gardening, stargazing and snow sports. They decide which **Should I…?** answers and **Best times** you see.
+- **Polish:** loading placeholders, a live "Updated N min ago" with Refresh, pull down to refresh, and an accuracy headline showing how the blend did against single models where you are.
 - Consensus forecast and a model-by-model comparison.
 - **72-hour chart:** temperature, dew point, humidity and chance of precipitation on one graph.
 - **7-day outlook:** tap a day for full detail (highs, lows, feels-like, precipitation timing, wind, gusts, humidity, dew point, cloud, UV, daylight), with ranges from the four most accurate sources.
