@@ -7,7 +7,7 @@ One forecast you can trust, built from many. Truecast combines 7 global forecast
 On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 
 ## Features
-- **Made for everyone:** a short first-launch intro (what makes it different, why it needs your location, units and level of detail, and what you care about). **Simple** view shows the essentials; **Enthusiast** view shows every chart, and any deep section folds to one line with a tap on its title.
+- **Made for everyone:** a short first-launch intro (what makes it different, why it needs your location, units and level of detail, and what you care about). **Simple** view shows the essentials; **Enthusiast** view shows every chart. Every section starts folded with a live preview (the week at a glance, Should I answers, wind and pressure, today's daylight and so on); tap one to open it.
 - **Settings** (the sliders button): units for each measure (temperature, wind, rain and snow, 12 or 24-hour clock, distance), light, dark or automatic theme, reduce motion and effects, your interests, show, hide and reorder sections, a **setup link** that copies saved places and settings to another device, and clear all data.
 - **Your activities:** pick from kids and playgrounds, golf, running, cycling, dog walks, beach, fishing, photography, commuting, gardening, stargazing and snow sports. They decide which **Should I…?** answers and **Best times** you see.
 - **Polish:** loading placeholders, a live "Updated N min ago" with Refresh, pull down to refresh, and an accuracy headline showing how the blend did against single models where you are.

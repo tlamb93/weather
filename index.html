@@ -441,10 +441,27 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
 section.cl>.wrap>h2{cursor:pointer;-webkit-user-select:none;user-select:none}
 section.cl>.wrap>h2::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;opacity:.7;flex:none;margin-right:6px}
 section.cl.coll>.wrap>h2::after{transform:rotate(-45deg)}
-.csum{display:none;color:var(--mute);margin:-8px 0 0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.csum{display:none;color:var(--ink);margin:-6px 0 0;font-size:14.5px;line-height:1.45;cursor:pointer}
+.csum b{font-weight:600}
+section.coll{cursor:pointer}
+section.coll:active>.wrap{transform:scale(.99)!important;transition:transform .1s}
+.pvl span{white-space:nowrap}
+.pvl i{font-style:normal;color:var(--mute)}
+.pvs{margin:4px 0 0;color:var(--mute);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pvp{display:flex;flex-wrap:wrap;gap:5px}
+.pd{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 7px;border-radius:10px;background:var(--soft);font-size:13px;line-height:1.25;border-left:3px solid var(--c,var(--mute))}
+.pd b{font-weight:600}
+.pd.good{--c:light-dark(#0b8a6c,#3fd1a8)}.pd.mid{--c:#e0a800}.pd.bad{--c:light-dark(#e2560f,#ff8a3d)}
+.pv7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.pv7>div{display:flex;flex-direction:column;align-items:center;line-height:1.15;font-size:13px}
+.pv7 span{color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.pv7 svg{width:28px;height:28px;margin:2px 0}
+.pv7 b{font-size:15px}
+.pv7 small{color:var(--mute);font-size:12.5px}
+.pv7 i{font-style:normal;color:var(--rain);font-size:11.5px;min-height:1.1em}
 section.coll .csum{display:block}
 section.coll>.wrap>*:not(h2):not(.csum){display:none!important}
-section.band.coll{padding-block:18px!important}
+section.band.coll{padding-block:16px!important}
 section.band.coll>.wrap{opacity:1!important;transform:none!important}
 #morebar p{margin:0 0 4px;color:var(--mute)}
 #morebar p b{color:var(--ink)}
@@ -1144,7 +1161,7 @@ section.band>.wrap{position:relative}
 
 <footer class="band" style="padding-block:24px">
  <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
-  <div class="made"><b>Truecast</b> · Version 1.27 · Updated December 18, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+  <div class="made"><b>Truecast</b> · Version 1.28 · Updated December 21, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
  </div>
 </footer>
 
@@ -1183,7 +1200,7 @@ const state={
 const U_US={t:'F',w:'mph',r:'in',c:12,d:'mi'},U_M={t:'C',w:'kmh',r:'mm',c:24,d:'km'};
 state.u={...(state.units==='us'?U_US:U_M),...(load('wx-u')||{})};
 /* display preferences: mode, interests, theme, motion, layout */
-const P=Object.assign({mode:'simple',ints:['run','dog','commute','stars'],theme:'auto',calm:false,order:null,hide:[],coll:[]},
+const P=Object.assign({mode:'simple',ints:['run','dog','commute','stars'],theme:'auto',calm:false,order:null,hide:[],open:[]},
  load('wx-prefs')||(load('wx-place')?{mode:'full',ints:['kids','golf','run','cycle','dog','commute','garden','stars']}:{}));
 const savePrefs=()=>save('wx-prefs',P),hasI=k=>k.split('|').some(x=>P.ints.includes(x));
 const RM=()=>P.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2736,19 +2753,19 @@ function applyLayout(){
  secOrder().forEach(id=>{const el=document.getElementById(id);if(el)anchor.before(el)});
  SECS.forEach(x=>{const [id,,simple,,desc]=x,el=document.getElementById(id);if(!el)return;
   el.classList.toggle('uhide',!secShown(x));
-  const cl=full&&!simple&&id!=='behindband',co=cl&&P.coll.includes(id);el.classList.toggle('cl',cl);el.classList.toggle('coll',co);
+  const cl=id!=='behindband'&&id!=='ribband',co=cl&&!P.open.includes(id);el.classList.toggle('cl',cl);el.classList.toggle('coll',co);
   const h=el.querySelector(':scope>.wrap>h2');if(!h)return;
-  if(cl){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!co));if(!el.querySelector('.csum'))h.insertAdjacentHTML('afterend',`<p class="csum">${esc(desc)}</p>`)}
+  if(cl){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!co));if(!el.querySelector('.csum'))h.insertAdjacentHTML('afterend',`<div class="csum">${esc(desc)}</div>`)}
   else{h.removeAttribute('tabindex');h.removeAttribute('role');h.removeAttribute('aria-expanded')}});
- anchor.hidden=full;document.documentElement.dataset.mode=P.mode;
+ anchor.hidden=full;document.documentElement.dataset.mode=P.mode;schedPrev();
 }
 function applyTheme(){const r=document.documentElement;if(P.theme==='auto')delete r.dataset.theme;else r.dataset.theme=P.theme;r.classList.toggle('calm',!!P.calm);
  document.querySelector('meta[name=theme-color]').content=P.theme==='light'?'#eef2f8':P.theme==='dark'?'#060a17':'#1f6fd6'}
 const setInts=ints=>{P.ints=ints;SECS.forEach(([id,,,tag])=>{if(!tag)return;P.hide=P.hide.filter(x=>x!==id);if(!hasI(tag))P.hide.push(id)})};
 const relayout=()=>{savePrefs();applyLayout();if(state.d)render()};
 // tap a section title to collapse it to one line
-const togColl=h=>{const sec=h.closest('section.cl');if(!sec)return;const id=sec.id,on=!P.coll.includes(id);P.coll=on?[...P.coll,id]:P.coll.filter(x=>x!==id);savePrefs();applyLayout();if(!on&&state.d)render();navigator.vibrate?.(6)};
-document.addEventListener('click',e=>{const h=e.target.closest('section.cl>.wrap>h2,section.cl>.wrap>.csum');if(h)togColl(h)});
+const togColl=h=>{const sec=h.closest('section.cl');if(!sec)return;const id=sec.id,open=!P.open.includes(id);P.open=open?[...P.open,id]:P.open.filter(x=>x!==id);savePrefs();applyLayout();if(open&&state.d)render();navigator.vibrate?.(6)};
+document.addEventListener('click',e=>{const h=e.target.closest('section.coll,section.cl>.wrap>h2');if(h)togColl(h)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('section.cl>.wrap>h2')){e.preventDefault();togColl(e.target)}});
 $('#showall').addEventListener('click',()=>{P.mode='full';relayout();toast('Showing every section. Switch back any time in Settings.')});
 $('#custbtn').addEventListener('click',()=>openSettings('lay'));
@@ -2776,14 +2793,14 @@ function setHTML(){const u=state.u,ord=secOrder(),S=Object.fromEntries(SECS.map(
  <p class="hint">Picks the Should I questions, best times and sections you see.</p>
  ${intChips()}
  <p class="sh4" id="laysec">Sections</p>
- <p class="hint">${P.mode==='full'?'Untick to hide; arrows to reorder. Tap any section title on the page to fold it to one line.':'In Simple view only the essentials show. Sections marked Enthusiast appear when you switch view.'}</p>
+ <p class="hint">${P.mode==='full'?'Untick to hide; arrows to reorder. Sections start folded with a preview; tap one to open it.':'In Simple view only the essentials show. Sections marked Enthusiast appear when you switch view.'}</p>
  <ul class="lay">${ord.map((id,i)=>{const x=S[id],on=!P.hide.includes(id),ess=x[2]||(x[3]&&hasI(x[3]));
   return `<li class="${on?'':'off'}"><label><input type="checkbox" data-show="${id}" ${on?'checked':''}><span>${esc(x[1])}${P.mode==='simple'&&!ess?' <small>Enthusiast</small>':''}</span></label><button type="button" data-mv="${id}" data-d="-1" aria-label="Move ${esc(x[1])} up" ${i?'':'disabled'}>↑</button><button type="button" data-mv="${id}" data-d="1" aria-label="Move ${esc(x[1])} down" ${i<ord.length-1?'':'disabled'}>↓</button></li>`}).join('')}</ul>
- <div class="sbtns"><button type="button" class="ghost sm" id="rstlay">Reset order</button>${P.mode==='full'?`<button type="button" class="ghost sm" id="foldall">${P.coll.length?'Unfold all':'Fold all deep sections'}</button>`:''}</div>
+ <div class="sbtns"><button type="button" class="ghost sm" id="rstlay">Reset order</button><button type="button" class="ghost sm" id="foldall">${P.open.length?'Fold all sections':'Open all sections'}</button></div>
  <p class="sh4">Share and data</p>
  <p class="hint">Saved places and settings live only on this device. A setup link copies them to another phone or computer.</p>
  <div class="sbtns"><button type="button" class="ghost sm" id="shbtn">Copy setup link</button><button type="button" class="ghost sm" id="replay">Replay intro</button><button type="button" class="ghost sm danger" id="clrbtn">Clear all data</button></div>
- <p class="hint" style="margin-top:18px">Truecast · Version 1.27 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
+ <p class="hint" style="margin-top:18px">Truecast · Version 1.28 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
 function openSettings(at){const d=$('#setx');$('#setbody').innerHTML=setHTML();d.hidden=false;requestAnimationFrame(()=>{d.classList.add('open');if(at==='lay')$('#laysec').scrollIntoView({block:'start'})});d.querySelector('.lx').focus({preventScroll:true})}
 function closeSettings(){const d=$('#setx');d.classList.remove('open');setTimeout(()=>d.hidden=true,250)}
 const redrawSet=()=>{const sh=$('#setx .lsheet'),y=sh.scrollTop;$('#setbody').innerHTML=setHTML();sh.scrollTop=y};
@@ -2797,7 +2814,7 @@ $('#setx').addEventListener('click',async e=>{const t=e.target;
  const ic=t.closest('[data-int]');if(ic){const k=ic.dataset.int;setInts(P.ints.includes(k)?P.ints.filter(x=>x!==k):[...P.ints,k]);relayout();return redrawSet()}
  const mv=t.closest('[data-mv]');if(mv){const o=secOrder(),i=o.indexOf(mv.dataset.mv),j=i+ +mv.dataset.d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];P.order=o;relayout();redrawSet();$(`#setx [data-mv="${mv.dataset.mv}"][data-d="${mv.dataset.d}"]`)?.focus();return}
  if(t.id==='rstlay'){P.order=null;relayout();return redrawSet()}
- if(t.id==='foldall'){P.coll=P.coll.length?[]:SECS.filter(x=>!x[2]&&x[0]!=='behindband').map(x=>x[0]);relayout();return redrawSet()}
+ if(t.id==='foldall'){P.open=P.open.length?[]:SECS.map(x=>x[0]);relayout();return redrawSet()}
  if(t.id==='shbtn'){const o={v:1,saved:load('wx-saved')||[],commute:load('wx-commute'),u:state.u,prefs:P,place:state.place},by=new TextEncoder().encode(JSON.stringify(o));
   const url=`${location.origin}${location.pathname}#setup=${btoa(String.fromCharCode(...by)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}`;
   try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'My Truecast setup',url});else{await navigator.clipboard.writeText(url);toast('Setup link copied. Open it on your other device.')}}catch(err){if(err?.name!=='AbortError')prompt('Copy this setup link:',url)}
@@ -2844,6 +2861,43 @@ $('#onb').addEventListener('click',e=>{const t=e.target,b=t.closest('[data-ob]')
   if(!state.place&&!state.d){go(DEFAULT)}
   if(obSearch||!state.place){scrollTo(0,0);$('#q').focus();toast('Search for your town or city')}}
 });
+
+/* smart previews for folded sections */
+const pvTxt=sel=>{const e=document.querySelector(sel);return e?e.textContent.replace(/\s+/g,' ').trim():''};
+const pvSent=x=>{x=x.replace(/\s+/g,' ').trim();const m=x.match(/^.{25,}?[.!?](?=\s|$)/);x=m?m[0]:x;return x.length>150?x.slice(0,147).replace(/\s\S*$/,'')+'…':x};
+const pvItems=a=>`<div class="pvl">${a.filter(Boolean).map(x=>`<span>${x}</span>`).join('<i> · </i>')}</div>`;
+const pvPills=a=>`<div class="pvp">${a.join('')}</div>`;
+const QSHORT={'Take an umbrella?':'Umbrella','Playground with the kids?':'Playground','Good day to golf?':'Golf','Windows open tonight?':'Windows open','Scrape the car tomorrow?':'Scrape car','Water the lawn?':'Water lawn','Need sunscreen?':'Sunscreen','Wear shorts?':'Shorts','Beach day?':'Beach','Good fishing?':'Fishing','Golden hour worth it?':'Golden hour','Fresh snow?':'Fresh snow'};
+const PREV={
+ hazband:()=>pvPills([...document.querySelectorAll('#hazards li')].map(li=>`<span class="pd" style="--c:${li.style.getPropertyValue('--sev')||'var(--acc)'}">${esc(li.querySelector('b')?.textContent||'')}</span>`)),
+ outband:()=>{const D=state.d.days.slice(0,7);return `<div class="pv7">${D.map((d,i)=>`<div><span>${i?DOW[ld(d.t).getUTCDay()]:'Today'}</span>${icon(d.cat,true)}<b style="color:${tcol(d.hi)}">${tf(d.hi)}</b><small>${tf(d.lo)}</small><i>${d.pop!=null&&d.pop>=20?Math.round(d.pop)+'%':''}</i></div>`).join('')}</div>`},
+ tileband:()=>{const {hours:H,days:D,cur,aq}=state.d,h=H[nowIdx()],{p,d3}=presSeries(),wd=cur?.wind_direction_10m??windAt(Date.now())?.dir,uv=D[0].sun?.uv;
+  return pvItems([`Feels <b>${tf(h.app??h.temp)}</b>`,`Wind <b>${spd(h.wind)}</b>${wd!=null?' '+compass(wd):''}`,p!=null?`<b>${Math.round(p)}</b> hPa${d3!=null?', '+trendWords(d3)[1].toLowerCase():''}`:'',`Humidity <b>${Math.round(h.rh??0)}%</b>`,uv!=null?`UV <b>${Math.round(uv)}</b>`:'',aq?.us_aqi!=null?`AQI <b>${Math.round(aq.us_aqi)}</b>`:''])},
+ shouldband:()=>pvPills(shouldI().map(x=>`<span class="pd ${x.tone}">${esc(QSHORT[x.q]||x.q.replace(/\?$/,''))} <b>${esc(x.ans)}</b></span>`)),
+ actband:()=>{const a=[...document.querySelectorAll('#acts>div')].filter(d=>!/No good window/.test(d.textContent)).slice(0,4).map(d=>`<span class="pd good">${esc(d.querySelector('h4')?.textContent||'')} <b>${esc(d.querySelector('b')?.textContent||'')}</b></span>`);return a.length?pvPills(a):'No great windows in the next 36 hours.'},
+ feel:()=>{const w=$('#feelNow .wearlab')?.nextElementSibling;return `${esc(pvTxt('#feelNow .big').replace(/\.+$/,''))}${w?`. Wear: ${esc([...w.children].map(x=>x.textContent.toLowerCase()).join(', '))}`:''}`},
+ hrband:()=>{const H=state.d.hours,i=nowIdx(),hs=H.slice(i,i+72);if(!hs.length)return '';const mx=hs.reduce((a,h)=>h.temp>a.temp?h:a),mn=hs.reduce((a,h)=>h.temp<a.temp?h:a),wp=hs.reduce((a,h)=>(h.pop??0)>(a.pop??0)?h:a),w=t=>`${whenW(t)} ${hh(t)}`;
+  return pvItems([`High <b style="color:${tcol(mx.temp)}">${tf(mx.temp)}</b> ${w(mx.t)}`,`low <b style="color:${tcol(mn.temp)}">${tf(mn.temp)}</b> ${w(mn.t)}`,(wp.pop??0)>=20?`rain chance peaks <b>${Math.round(wp.pop)}%</b> ${w(wp.t)}`:'mostly dry'])},
+ skylineband:()=>{const H=state.d.hours,i=nowIdx(),hs=H.slice(i,i+48),tot=hs.reduce((a,h)=>a+(h.pr??0),0),pk=hs.reduce((a,h)=>(h.pr??0)>(a.pr??0)?h:a,hs[0]);
+  return tot<.2?'Dry for the next 48 hours.':`About <b>${pr(tot)}</b> in the next 48 hours, heaviest ${whenW(pk.t)} around ${hh(pk.t)}.`},
+ airband:()=>esc(pvTxt('#air .airsum')),
+ coastband:()=>pvItems([...document.querySelectorAll('#coast .coastg>div')].slice(0,3).map(d=>`${esc(d.querySelector('span')?.textContent||'')} <b>${esc(d.querySelector('b')?.textContent||'')}</b>`)),
+ cmpband:()=>pvItems([...document.querySelectorAll('#cmp .pc')].slice(0,5).map(d=>`${esc(d.querySelector('h3')?.textContent||'')} <b>${esc(d.querySelector('.big')?.textContent||'')}</b>`)),
+ chgband:()=>{const l=[...document.querySelectorAll('#changes li')];return l.length?`<b>${l.length} change${l.length>1?'s':''}</b>: ${esc(l[0].textContent)}`:''},
+ windband:()=>{const w=windAt(Date.now()),{p,d3}=presSeries();return pvItems([w?.dir!=null?`Wind from <b>${compass(w.dir)}</b> at <b>${spd(w.spd??state.d.hours[nowIdx()].wind)}</b>`:'',p!=null?`Pressure <b>${Math.round(p)} hPa</b>${d3!=null?', '+trendWords(d3)[1].toLowerCase():''}`:''])+(pvTxt('#wsub')?`<p class="pvs">${esc(pvSent(pvTxt('#wsub')))}</p>`:'')},
+ confband:()=>{const d=state.d.days[0],[,w]=conf(d.sd);return `<b>${w} confidence</b> today: models agree on the high within ±${Math.max(.5,dT(d.sd)).toFixed(1)}°${d.ens?`; ${state.d.ens?.n||''} ensemble runs give ${tf(d.ens.hi10)} to ${tf(d.ens.hi90)}`:''}.`},
+ dayband:()=>{const D=state.d.days,a=D[0]?.sun,b=D[1]?.sun;if(!a)return '';const L=s=>(s.set-s.rise)/6e4,m=Math.round(L(a)),dm=b?Math.round(L(b)-L(a)):0;
+  return `<b>${Math.floor(m/60)} h ${m%60} min</b> of daylight today, ${hm(a.rise)} to ${hm(a.set)}${b?`; ${dm===0?'about the same':`${Math.abs(dm)} min ${dm>0?'longer':'shorter'}`} tomorrow`:''}.`},
+ repband:()=>pvTxt('#acc span')?esc(pvTxt('#acc span'))+'.':'',
+ yearband:()=>'',
+ planband:()=>'Pick a day, time and place to check the weather for an event.',
+ scaleband:()=>'Beaufort wind, rain rate, snow ratio, UV, feels like, dew point, pressure and storm fuel, with today marked.'};
+function pvGeneric(el){const c=[...el.querySelectorAll('.wrap p,.wrap li,.wrap .whyh,.wrap h3,.wrap b')].filter(x=>!x.closest('.csum,.sub,svg,button,label,select')&&x.textContent.trim().length>=25)[0];return c?esc(pvSent(c.textContent)):''}
+function renderPreviews(){if(!state.d)return;
+ SECS.forEach(([id,,,,desc])=>{const el=document.getElementById(id);if(!el||!el.classList.contains('coll')||el.hidden||el.classList.contains('uhide'))return;const c=el.querySelector('.csum');if(!c)return;
+  let h='';try{h=PREV[id]?PREV[id]():''}catch(e){h=''}if(!h)h=(id==='yearband'?'':pvGeneric(el))||esc(desc);if(c._h!==h){c.innerHTML=h;c._h=h}})}
+let prevT=0;function schedPrev(){clearTimeout(prevT);prevT=setTimeout(renderPreviews,120)}
+new MutationObserver(ms=>{if(ms.some(m=>{const t=m.target.nodeType===1?m.target:m.target.parentElement;return t&&!t.closest('.csum,#hero,#setx,#onb,#learn,#glance,#ptr,#toast,#rainfx')}))schedPrev()}).observe(document.body,{childList:true,subtree:true,characterData:true});
 
 /* pull to refresh */
 {let y0=null,dy=0,busy=false;const el=$('#ptr'),skip=e=>e.target.closest?.('input,textarea,select,#scrubber,#mapwrap,.cgwrap,#learn,#setx,#onb,#glance,.strip,#chips,#days');
