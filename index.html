@@ -445,6 +445,37 @@ h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac
 .pv7.pv8{grid-template-columns:repeat(8,minmax(0,1fr))}
 .pv8 svg{width:24px;height:24px}
 .loading #hstrip{height:250px;background:linear-gradient(90deg,rgba(140,160,200,.14) 25%,rgba(140,160,200,.3) 50%,rgba(140,160,200,.14) 75%) 0 0/200% 100%;animation:shim 1.3s linear infinite;border-radius:16px}
+
+/* ===== tabs, header, quick jump ===== */
+#units,#glancebtn{display:none!important}
+#top #setbtn{width:auto;padding:0 16px;display:inline-flex;gap:8px;align-items:center}
+@media(max-width:600px){#top #setbtn{width:44px;padding:0;justify-content:center}#setbtn .lg{display:none}}
+.offtab{display:none!important}
+#hcomp{display:none}
+:root:not([data-tab=now]) #mini{display:none}
+:root:not([data-tab=now]) #heroGrid,:root:not([data-tab=now]) #alerts{display:none}
+:root:not([data-tab=now]) #hcomp{display:flex;align-items:center;gap:10px;margin-top:4px;padding:4px 0 2px}
+#hcomp svg{width:40px;height:40px;flex:none}
+#hcomp b{font:300 34px/1 Outfit,sans-serif}
+#hcomp .mp{font-weight:600}
+#hcomp .mc{opacity:.85;font-size:14px;margin-left:auto;text-align:right}
+@media(max-width:480px){#hcomp .mc .hl{display:none}}
+:root:not([data-tab=now]) #hero{padding-bottom:18px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:120;display:flex;justify-content:center;gap:4px;padding:6px max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--solid) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-top:1px solid var(--line)}
+#tabs button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mute);font:500 11.5px Inter,sans-serif;padding:6px 0 4px;border-radius:12px;min-height:50px}
+#tabs svg{width:25px;height:25px}
+#tabs button[aria-current=page]{color:var(--rain)}
+#tabs button[aria-current=page] svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rain) 45%,transparent))}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+#jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:45;padding:8px 0;margin:0 0 4px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:top .25s}
+:root[data-tab=now].minion #jump{top:calc(env(safe-area-inset-top,0px) + 48px)}
+#jumpin{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 max(5vw,16px);max-width:1240px;margin:0 auto;box-sizing:border-box}
+#jumpin::-webkit-scrollbar{display:none}
+#jumpin button{flex:none;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 13px;font:500 13.5px Inter,sans-serif;white-space:nowrap}
+#jumpin button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:transparent}
+.loading #jump{display:none}
+#morebar.emptytab{padding-top:30px}
 /* ===== Truecast pass I ===== */
 #locate{display:inline-flex;align-items:center;gap:8px}
 @media(max-width:600px){#top{gap:8px}#searchbox{order:9;flex:1 0 100%;max-width:none}#locate{width:44px;padding:0;justify-content:center}#locate span,#units .lg{display:none}#units{min-width:52px;padding:0 12px}}
@@ -875,6 +906,7 @@ section.band>.wrap{position:relative}
 <div id="bg" aria-hidden="true"></div>
 <button id="mini" type="button" aria-label="Back to top"></button>
 <div id="learn" hidden role="dialog" aria-modal="true" aria-labelledby="lt"><div class="lsheet"><button id="lclose" type="button" aria-label="Close">×</button><div id="lbody"></div></div></div>
+<nav id="tabs" aria-label="Sections"><button type="button" data-tab="now" aria-label="Now"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>Now</span></button><button type="button" data-tab="week" aria-label="Week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>Week</span></button><button type="button" data-tab="explore" aria-label="Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z" fill="currentColor"/></svg><span>Explore</span></button><button type="button" data-tab="history" aria-label="History"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4.5v3.8h3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4.3l3 1.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>History</span></button></nav>
 <div id="setx" hidden role="dialog" aria-modal="true" aria-label="Settings"><div class="lsheet"><button class="lx" type="button" aria-label="Close">×</button><div id="setbody"></div></div></div>
 <div id="onb" hidden role="dialog" aria-modal="true" aria-label="Welcome to Truecast"><div class="ob" id="obbody"></div></div>
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -902,10 +934,11 @@ section.band>.wrap{position:relative}
    </div>
    <button id="locate" class="pill" aria-label="Use my location"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 3.5L3.8 10.6l7 2.6 2.6 7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><span>Use my location</span></button>
    <button id="units" class="pill" aria-label="Switch units">°F</button>
-   <button id="setbtn" class="pill" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="10" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></button>
+   <button id="setbtn" class="pill" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="10" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/></svg><span class="lg">Settings</span></button>
    <button id="glancebtn" class="pill" aria-label="StandBy view" title="StandBy view"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 12h3m4 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   </div>
   <div id="chips" role="toolbar" aria-label="Saved places"></div>
+  <div id="hcomp" aria-live="polite"></div>
   <div id="alerts"></div>
   <div id="heroGrid">
    <div>
@@ -926,6 +959,8 @@ section.band>.wrap{position:relative}
   </div>
  </div>
 </header>
+
+<nav id="jump" aria-label="Jump to section"><div id="jumpin"></div></nav>
 
 <section class="band" id="ribband" style="padding-block:22px 8px">
  <div class="wrap">
@@ -1215,7 +1250,7 @@ section.band>.wrap{position:relative}
 
 <footer class="band" style="padding-block:24px">
  <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
-  <div class="made"><b>Truecast</b> · Version 1.29 · Updated December 23, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+  <div class="made"><b>Truecast</b> · Version 1.30 · Updated December 24, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
  </div>
 </footer>
 
@@ -2871,18 +2906,44 @@ const SECS=[
  ['behindband','Behind the forecast',0,'','Models, weights and track record']];
 const INTS=[['kids','Kids and playgrounds'],['golf','Golf'],['run','Running'],['cycle','Cycling'],['dog','Dog walks'],['beach','Beach'],['fish','Fishing'],['photo','Photography'],['commute','Commuting'],['garden','Gardening'],['stars','Stargazing'],['ski','Snow sports']];
 const secOrder=()=>{const all=SECS.map(x=>x[0]),o=(P.order||[]).filter(id=>all.includes(id));all.forEach((id,i)=>{if(o.includes(id))return;const prev=all.slice(0,i).reverse().find(x=>o.includes(x));o.splice(prev?o.indexOf(prev)+1:0,0,id)});return o};
+const TAB={ribband:'now',hazband:'now',hourband:'now',snowband:'now',tileband:'now',shouldband:'now',actband:'now',feel:'now',cmband:'now',chgband:'now',
+ outband:'week',hrband:'week',skylineband:'week',airband:'week',coastband:'week',planband:'week',cmpband:'week',confband:'week',gardenband:'week',
+ whyband:'explore',windband:'explore',atmoband:'explore',cloudband:'explore',skyband:'explore',dayband:'explore',scaleband:'explore',behindband:'explore',
+ recband:'history',histband:'history',seasonband:'history',streakband:'history',yearband:'history',persband:'history',repband:'history'};
+const TABNAME={now:'Now',week:'Week',explore:'Explore',history:'History'};
+const SHORT={ribband:'24 h',hazband:'Heads up',hourband:'Hourly',snowband:'Snow',tileband:'Conditions',shouldband:'Should I',actband:'Best times',feel:'What to wear',cmband:'Commute',chgband:'Changes',outband:'7-day',hrband:'72 hours',skylineband:'Rain',airband:'Air',coastband:'Coast',planband:'Plan',cmpband:'Places',confband:'Confidence',gardenband:'Garden',whyband:'Why today',windband:'Wind',atmoband:'Air above',cloudband:'Clouds',skyband:'Sky',dayband:'Daylight',scaleband:'Scales',behindband:'Models',recband:'Records',histband:'History',seasonband:'Season',streakband:'Streaks',yearband:'Your year',persband:'Personality',repband:'Report card'};
+if(!TABNAME[P.tab])P.tab='now';
 const secShown=([id,,simple,tag])=>!P.hide.includes(id)&&(P.mode==='full'||!!simple||(!!tag&&hasI(tag)));
 function applyLayout(){
  const anchor=$('#morebar'),full=P.mode==='full';
  secOrder().forEach(id=>{const el=document.getElementById(id);if(el)anchor.before(el)});
  SECS.forEach(x=>{const [id,,simple,,desc]=x,el=document.getElementById(id);if(!el)return;
-  el.classList.toggle('uhide',!secShown(x));
+  el.classList.toggle('uhide',!secShown(x));el.classList.toggle('offtab',TAB[id]!==P.tab);
   const cl=id!=='behindband'&&id!=='ribband',co=cl&&!P.open.includes(id);el.classList.toggle('cl',cl);el.classList.toggle('coll',co);
   const h=el.querySelector(':scope>.wrap>h2');if(!h)return;
   if(cl){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!co));if(!el.querySelector('.csum'))h.insertAdjacentHTML('afterend',`<div class="csum">${esc(desc)}</div>`)}
   else{h.removeAttribute('tabindex');h.removeAttribute('role');h.removeAttribute('aria-expanded')}});
- anchor.hidden=full;document.documentElement.dataset.mode=P.mode;schedPrev();
+ const empty=!SECS.some(x=>TAB[x[0]]===P.tab&&secShown(x));
+ anchor.hidden=full&&!empty;anchor.classList.toggle('emptytab',empty);
+ $('#morebar p').innerHTML=empty&&!full?`<b>${TABNAME[P.tab]} is part of the Enthusiast view.</b> It holds the deeper charts: ${P.tab==='explore'?'pressure maps, the air above you, clouds, the night sky and weather scales':'records, climate history, your year in weather and the forecast report card'}.`:empty?`<b>Nothing to show here.</b> You've hidden every section in ${TABNAME[P.tab]}.`:`<b>You're seeing the essentials.</b> Truecast has 25 more charts and deep dives: pressure maps, model report cards, records, climate history and more.`;
+ const r=document.documentElement;r.dataset.mode=P.mode;r.dataset.tab=P.tab;
+ document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===P.tab?'page':'false'));
+ schedPrev();renderJump();
 }
+function setTab(t,top=true){if(!TABNAME[t])return;const same=t===P.tab;P.tab=t;savePrefs();applyLayout();if(state.d&&!same)render();if(top)scrollTo({top:0,behavior:same?'smooth':'instant'});navigator.vibrate?.(6)}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+/* quick-jump chips for the current tab */
+const jumpList=()=>secOrder().filter(id=>{const el=document.getElementById(id);return el&&TAB[id]===P.tab&&!el.hidden&&!el.classList.contains('uhide')});
+function renderJump(){const ids=jumpList(),box=$('#jumpin'),key=ids.join();$('#jump').hidden=ids.length<3;if(box._k===key)return;box._k=key;
+ box.innerHTML=ids.map(id=>`<button type="button" data-jump="${id}">${esc(SHORT[id]||id)}</button>`).join('');spy()}
+$('#jump').addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const id=b.dataset.jump,el=document.getElementById(id);if(!el)return;
+ if(el.classList.contains('coll')){P.open=[...P.open,id];savePrefs();applyLayout();if(state.d)render()}
+ const y=el.getBoundingClientRect().top+scrollY-($('#jump').offsetHeight+(P.tab==='now'?$('#mini').offsetHeight:0)+8);
+ scrollTo({top:Math.max(0,y),behavior:RM()?'instant':'smooth'})});
+let spyRaf=0;function spy(){cancelAnimationFrame(spyRaf);spyRaf=requestAnimationFrame(()=>{const off=$('#jump').getBoundingClientRect().bottom+30;let cur=null;
+ for(const id of jumpList()){const el=document.getElementById(id);if(el.getBoundingClientRect().top<=off)cur=id}
+ const box=$('#jumpin');box.querySelectorAll('button').forEach(b=>{const on=b.dataset.jump===cur;if(on!==(b.getAttribute('aria-current')==='true')){b.setAttribute('aria-current',String(on));if(on)box.scrollTo({left:b.offsetLeft-box.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}})})}
+addEventListener('scroll',spy,{passive:true});
 function applyTheme(){const r=document.documentElement;if(P.theme==='auto')delete r.dataset.theme;else r.dataset.theme=P.theme;r.classList.toggle('calm',!!P.calm);
  document.querySelector('meta[name=theme-color]').content=P.theme==='light'?'#eef2f8':P.theme==='dark'?'#060a17':'#1f6fd6'}
 const setInts=ints=>{P.ints=ints;SECS.forEach(([id,,,tag])=>{if(!tag)return;P.hide=P.hide.filter(x=>x!==id);if(!hasI(tag))P.hide.push(id)})};
@@ -2911,6 +2972,7 @@ function setHTML(){const u=state.u,ord=secOrder(),S=Object.fromEntries(SECS.map(
  ${srow('Clock','',seg('u.c',u.c,[[12,'12 h'],[24,'24 h']]))}
  ${srow('Distance','Visibility, heights, waves',seg('u.d',u.d,[['mi','mi/ft'],['km','km/m']]))}
  <p class="sh4">Look and feel</p>
+ ${srow('StandBy view','Big clock and weather for a phone on its side','<button type="button" class="ghost sm" id="sbbtn" style="margin:0">Open</button>')}
  ${srow('Theme','',seg('p.theme',P.theme,[['auto','Auto'],['light','Light'],['dark','Dark']]))}
  ${srow('Reduce motion and effects','No rain on the glass, tilting or animations',`<input type="checkbox" class="sw" id="calmsw" ${P.calm?'checked':''} aria-label="Reduce motion and effects">`)}
  <p class="sh4">What you care about</p>
@@ -2924,7 +2986,7 @@ function setHTML(){const u=state.u,ord=secOrder(),S=Object.fromEntries(SECS.map(
  <p class="sh4">Share and data</p>
  <p class="hint">Saved places and settings live only on this device. A setup link copies them to another phone or computer.</p>
  <div class="sbtns"><button type="button" class="ghost sm" id="shbtn">Copy setup link</button><button type="button" class="ghost sm" id="replay">Replay intro</button><button type="button" class="ghost sm danger" id="clrbtn">Clear all data</button></div>
- <p class="hint" style="margin-top:18px">Truecast · Version 1.29 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
+ <p class="hint" style="margin-top:18px">Truecast · Version 1.30 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
 function openSettings(at){const d=$('#setx');$('#setbody').innerHTML=setHTML();d.hidden=false;requestAnimationFrame(()=>{d.classList.add('open');if(at==='lay')$('#laysec').scrollIntoView({block:'start'})});d.querySelector('.lx').focus({preventScroll:true})}
 function closeSettings(){const d=$('#setx');d.classList.remove('open');setTimeout(()=>d.hidden=true,250)}
 const redrawSet=()=>{const sh=$('#setx .lsheet'),y=sh.scrollTop;$('#setbody').innerHTML=setHTML();sh.scrollTop=y};
@@ -2944,6 +3006,7 @@ $('#setx').addEventListener('click',async e=>{const t=e.target;
   try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'My Truecast setup',url});else{await navigator.clipboard.writeText(url);toast('Setup link copied. Open it on your other device.')}}catch(err){if(err?.name!=='AbortError')prompt('Copy this setup link:',url)}
   return}
  if(t.id==='replay'){closeSettings();return showOnb(0)}
+ if(t.id==='sbbtn'){closeSettings();return setTimeout(()=>$('#glancebtn').click(),260)}
  if(t.id==='clrbtn'){if(!confirm('Clear all saved places, settings and cached forecasts on this device?'))return;
   Object.keys(localStorage).filter(k=>k.startsWith('wx-')).forEach(k=>localStorage.removeItem(k));try{for(const k of await caches.keys())await caches.delete(k)}catch{}location.reload()}
 });
@@ -3025,7 +3088,7 @@ let prevT=0;function schedPrev(){clearTimeout(prevT);prevT=setTimeout(renderPrev
 new MutationObserver(ms=>{if(ms.some(m=>{const t=m.target.nodeType===1?m.target:m.target.parentElement;return t&&!t.closest('.csum,#hero,#setx,#onb,#learn,#glance,#ptr,#toast,#rainfx')}))schedPrev()}).observe(document.body,{childList:true,subtree:true,characterData:true});
 
 /* pull to refresh */
-{let y0=null,dy=0,busy=false;const el=$('#ptr'),skip=e=>e.target.closest?.('input,textarea,select,#scrubber,#mapwrap,.cgwrap,#learn,#setx,#onb,#glance,.strip,#chips,#days,#hstrip');
+{let y0=null,dy=0,busy=false;const el=$('#ptr'),skip=e=>e.target.closest?.('input,textarea,select,#scrubber,#mapwrap,.cgwrap,#learn,#setx,#onb,#glance,.strip,#chips,#days,#hstrip,#jump,#tabs');
  addEventListener('touchstart',e=>{y0=!busy&&scrollY<=0&&e.touches.length===1&&!skip(e)?e.touches[0].clientY:null;dy=0},{passive:true});
  addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0){el.style.opacity=0;return}
   el.style.transition='none';el.style.opacity=Math.min(1,dy/80);el.style.transform=`translateY(${Math.min(dy*.5,64)-48}px) rotate(${dy*2.5}deg)`;el.classList.toggle('ready',dy>90)},{passive:true});
@@ -3047,9 +3110,9 @@ document.documentElement.classList.add('anim');
 /* sticky mini header */
 function renderMini(){
  const a=state.d.hours[nowIdx()];
- $('#mini').innerHTML=`${icon(a.cat,state.heroDay)}<span class="mp">${esc(shortName(state.place))}</span><b>${tf(state.heroT)}</b><span class="mc">${esc($('#cond').textContent)}<span class="hl"> · H ${tf(state.d.days[0].hi)} L ${tf(state.d.days[0].lo)}</span></span>`;
+ $('#hcomp').innerHTML=$('#mini').innerHTML=`${icon(a.cat,state.heroDay)}<span class="mp">${esc(shortName(state.place))}</span><b>${tf(state.heroT)}</b><span class="mc">${esc($('#cond').textContent)}<span class="hl"> · H ${tf(state.d.days[0].hi)} L ${tf(state.d.days[0].lo)}</span></span>`;
 }
-new IntersectionObserver(es=>{const e=es[0];$('#mini').classList.toggle('show',!e.isIntersecting&&e.boundingClientRect.top<0)}).observe($('#now'));
+new IntersectionObserver(es=>{const e=es[0],on=!e.isIntersecting&&e.boundingClientRect.top<0;$('#mini').classList.toggle('show',on);document.documentElement.classList.toggle('minion',on)}).observe($('#now'));
 $('#mini').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
 
 const chart=$('#chart'),SPAN=73;
