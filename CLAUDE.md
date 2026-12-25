@@ -1,0 +1,118 @@
+# Truecast: project notes for Claude
+
+Truecast is a free weather web app. It blends 7 global forecast models, plus the National Weather Service in the US, into one weighted forecast. It also explains what the numbers mean. The owner uses it as an iPhone home-screen app.
+
+- **Live:** https://tlamb93.github.io/weather/ (GitHub Pages, served from `main`; a push goes live in about a minute)
+- **Features:** see `README.md`. Keep its feature list up to date when something is added or changed.
+
+## About the owner and how to work with them
+
+- They love weather data, creative charts and learning what values mean. They want things polished and easy to take in, with quick-glance information at the top.
+- **Writing style for all text in the app and in replies:**
+  - Short but descriptive, in plain words, never hype.
+  - Name the plain word first and the technical term second (say "forecast runs", not "ensemble").
+- They often ask for a numbered list of ideas, then say which numbers to do ("Do 1–3", "Fix all"). Number every suggestion.
+- When reporting back, list what changed for each item. Say honestly what couldn't be verified; for example, the real radar images can't be loaded from the cloud sandbox.
+- Bump the version and push after each round of changes, then give them the link.
+- The footer credit "Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved." was requested by the owner. Keep it.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole app: styles, HTML and one script. There is no build step and nothing to install. |
+| `sw.js` | Service worker. It fetches the app network-first (cached copy when offline) and serves the libraries and fonts from cache. Forecast data is never cached here: the page saves its own copy. |
+| `manifest.json`, `icons/` | Home-screen app name ("Truecast") and icons. |
+| `tests/` | Playwright browser tests with every API mocked (see Testing). |
+
+## Data sources (all free, no API keys)
+
+- **Open-Meteo:**
+  - Multi-model forecast (ECMWF IFS, UKMO, ICON, Météo-France, GFS, GEM, JMA).
+  - Ensemble API (ECMWF, GFS and ICON members).
+  - Previous-runs API (forecast drift and the report card).
+  - Archive / ERA5: normals and records from 1940, the last year, and recent truth for scoring.
+  - Air quality, marine, geocoding, and 15-minute nowcast (`minutely_15`).
+- **NWS api.weather.gov:** gridpoint forecast and active alerts (US only).
+- **Radar:**
+  - US: NOAA NEXRAD tiles from the Iowa Environmental Mesonet (`mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913{-mXXm}/…`), 11 frames, 5 minutes apart.
+  - Elsewhere: RainViewer (`api.rainviewer.com/public/weather-maps.json`, max native zoom 7).
+  - Base map: CARTO light/dark tiles. Map library: Leaflet 1.9.4, lazy-loaded from cdnjs only when the radar section is visible and open.
+- **Climate fetch:** the 86-year climate record is 86 small archive requests, one per year, for 5 weeks around today. It is deliberately not one big request: Open-Meteo counts long ranges as many calls against its free limit. It runs after everything else and is cached in localStorage per place and per half-month.
+
+## How the code is organised (inside `index.html`)
+
+- **The script:** one `<script>` holding a single `{ … }` block. Top-level names are block-scoped, so `state`, `P` and so on are **not** on `window`; tests that need them inject a hook into a copy of the page.
+  - Watch for name clashes: `RAD` is degrees→radians, and `inUS` is the alerts check. The radar code uses `RDR` and `radUS`.
+- **`state`:** current place, `state.d` (the built forecast: `hours`, `days`, `avail` models, `hasNws`, `raw`), `state.x` (extras loaded after the main forecast: nowcast, alerts, ensemble, climate, scores, drift and so on), and `state.u` (units).
+- **Units:** `state.u={t,w,r,c,d}`, saved as `wx-u`. Presets are `U_US` and `U_M`. Use the helpers `uF() uMph() uIn() u12() uMi()` and formatters such as `tf()`, `spd()` and `pr()`. Never hard-code °F/°C.
+- **Preferences:** `P`, saved as `wx-prefs`:
+  - `mode` ('simple' or 'full'), `ints` (interests), `theme`, `calm` (reduced motion), `order`, `hide`.
+  - `open` (sections that are expanded; everything else starts folded) and `tab`.
+  - `hrv` and `rdv` are one-time migration flags.
+- **Section registry:**
+  - `SECS` entries are `[id, name, simpleFlag, interestTag, description]`.
+  - `TAB` maps a section id to its tab (now, week, explore or history). `SHORT` holds the jump-chip label and `PREV` the preview shown while folded.
+  - Each section's title icon is a CSS `--ico` data-URI rule on `#<id>`.
+  - Layout runs through `secOrder()`, `applyLayout()`, `setTab()`, `renderJump()` and `spy()`.
+- **Adding a section:**
+  1. Add a `<section id="xband" class="band">` with `.wrap>h2`.
+  2. Add its `SECS`, `TAB`, `SHORT` and `PREV` entries and a `--ico` rule.
+  3. Write a `renderX()` and add it to the `rest` list in `render()`.
+  4. If it can be empty, have the renderer set `el.hidden`.
+- **`render()`:** draws the top of the Now tab synchronously, then the rest in slices of about 10 ms with `setTimeout` (cancelled by a newer render). Each renderer runs inside try/catch, so one failure can't blank the page.
+- **`loadExtras(p)`:** loads every extra in parallel and calls `render()` again. The climate record is fetched afterwards and triggers one more render when it arrives.
+- **localStorage keys:** all start with `wx-` (`wx-place`, `wx-saved`, `wx-prefs`, `wx-u`, `wx-onb`, `wx-last` for the offline copy, `wx-commute`, `wx-plan`, and per-place caches `wx-clim2-`, `wx-lclim2-`, `wx-year2-`, `wx-score2-`, `wx-garden-` and `wx-snap-`). A clean-up at start-up removes stale climate periods and per-place caches older than 30 days. `wx-units` is the old single-units key, read once for migration.
+- **Other pieces:**
+  - Settings sheet `#setx` and onboarding `#onb`.
+  - Setup share link `#setup=<base64url>`.
+  - Pull to refresh `#ptr`, `toast()`, and the StandBy view `#glance`.
+  - Effects preview with `?fx=rain|frost|heat`.
+
+## Version and release
+
+- **Version:** shown in two places in `index.html`: the footer ("Version 1.32 · Updated <date>") and the Settings text ("Truecast · Version 1.32"). Bump both, by 0.01 per round of changes.
+- **Commit and push:** commit to `main` and push. GitHub Pages deploys it.
+
+## Testing (`tests/`)
+
+All tests load `index.html` from disk in headless Chromium, with every weather and radar request mocked by `tests/mocks.js` (New York, a rainy spell, some snow and a winter weather advisory). Screenshots go to `tests/out/`, which is git-ignored.
+
+```
+cd tests
+npm install leaflet@1.9.4      # the mocks serve Leaflet from node_modules
+node smoke.js                  # every section, desktop and phone, screenshots; pass = "scrollW 390", no ERR
+node tapthrough.js             # clicks every button in all 4 tabs; pass = "errors 0" and "pageerrors total 0"
+node fx.js rain                # also frost, heat; pass = "ok anim fx-<name>"
+node offline.js                # pass = "Offline · showing the forecast from …"
+```
+
+- In Claude's cloud sandbox, Playwright and Chromium are already installed. Don't install another Playwright; just make Leaflet available (`npm install leaflet@1.9.4`).
+- Onboarding blocks tests unless `wx-onb` is set; the mocks set it. They also open every section and show off-tab sections so screenshots work.
+- `offline.js` misses about one run in three because headless Chromium sometimes drops `file://` storage on reload. The old version does the same. It's the test browser, not the app.
+- The real radar, NWS and CARTO hosts can't be reached from the sandbox. Real radar loading must be checked on the owner's phone.
+- Look at the screenshots, not just the pass lines. Most bugs found so far were visual: overlapping labels, text wrapping, contrast.
+
+## History of changes (newest last)
+
+- **Core:** consensus from 7 models plus the NWS, with accuracy weights tuned per place from the report card. Then come the hero with the live sky, the 72-hour chart, the 7-day outlook, moon and sun, saved places and the pressure-systems map.
+- **Passes A–H (major feature rounds):**
+  - A: Should I, Plan an outing, Commute, Report card.
+  - B: pollen, coast and tides, snow day, garden, air-quality forecast.
+  - C: planets and sky events, history, climate trend.
+  - D: rain, frost and heat effects, the sky scrubber, tilt, StandBy, offline.
+  - E: explainers (dew point, learn sheet, scales, why today, cloud guide, confidence).
+  - F: climate stripes, spiral, calendar heatmap, spaghetti plot, wind rose.
+  - G: comfort map, barograph, rain skyline, daylight hourglass, cross-section.
+  - H: climate persona, twin cities, records watch, streaks, season scorecard.
+- **Pass I:** renamed to **Truecast**. Added Simple/Enthusiast modes, show/hide/reorder sections, onboarding, activities, the settings sheet, skeletons and pull to refresh.
+- **Earlier radar:** a RainViewer radar was removed at the owner's request ("it doesn't load correctly"). The likely cause was Leaflet starting inside a hidden container.
+- **1.28–1.30:** every section folded by default with smart previews, Hour by hour, the four bottom tabs and quick-jump chips.
+- **1.31 (Pass M):**
+  - Easier to read: alerts merged into Heads up with a slim pill in the hero, the ribbon moved into Hour by hour, quiet sections hide, a compact hero trust line, the top 6 Should I answers plus "All N", plain labels, bigger titles with icons, the Simple/All switch in the jump bar, per-tab scroll memory, contrast and tap sizes.
+  - New Doppler radar at the bottom of Now: NEXRAD/RainViewer, lazy init, tap the map to pan.
+- **1.32 (Pass N, clean-up):**
+  - Speed: progressive render, climate fetch no longer blocks other data, radar shows its newest frame first, storage pruning.
+  - Charts: label collision fixes (comfort map, wind map, rain skyline, 72-hour chart).
+  - Text: city and region split, GDD in user units, the hourly summary agrees with the nowcast, grouped "since you last checked", one "No good window" line, a single snow total, alert headline de-duplicated, plain wording.
+  - Bigger tap areas, a daytime scrim behind the hero text, dead code removed.

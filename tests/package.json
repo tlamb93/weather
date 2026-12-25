@@ -1,0 +1,16 @@
+{
+  "name": "truecast-tests",
+  "private": true,
+  "description": "Browser tests for Truecast with every weather API mocked",
+  "scripts": {
+    "smoke": "node smoke.js",
+    "tap": "node tapthrough.js",
+    "fx": "node fx.js rain && node fx.js frost && node fx.js heat",
+    "offline": "node offline.js",
+    "all": "node smoke.js && node tapthrough.js && npm run fx && node offline.js"
+  },
+  "devDependencies": {
+    "leaflet": "1.9.4",
+    "playwright": "^1.40.0"
+  }
+}

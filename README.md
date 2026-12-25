@@ -54,3 +54,6 @@ Serve the folder with any static server, for example `npx serve .`, and open the
 
 ## Author
 Created by Tony Lamb. © 2026 Tony Lamb. All rights reserved.
+
+## Tests
+Browser tests with every weather service mocked live in `tests/` (see `CLAUDE.md` for how to run them).
