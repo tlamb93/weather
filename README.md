@@ -14,6 +14,8 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 - **Easier to read:** official alerts and computed hazards together in Heads up, with a one-line alert link at the top; the 24-hour light ribbon inside Hour by hour; quiet sections (like Records watch with nothing close) hide themselves; a shorter top section with one trust line; Should I shows the six most useful answers first; plain names first (Air pressure, forecast runs); larger section titles with icons; a Simple / All switch in the jump bar; each tab remembers where you scrolled.
 - **Smoother and faster:** the top of the page draws first and the rest fills in without freezing; rain-in-minutes and alerts no longer wait for the 86-year history download; old saved data is cleaned up automatically. Charts keep their labels apart, the place name is split into city and region, and the top section stays readable over bright daytime clouds.
 - **Your activities:** pick from kids and playgrounds, golf, running, cycling, dog walks, beach, fishing, photography, commuting, gardening, stargazing and snow sports. They decide which **Should I…?** answers and **Best times** you see.
+- **How much rain, not just how likely:** next to each chance of rain is the amount to expect if it does rain, taken only from the forecast runs that turn wet. It shows on the Rain tile, Hour by hour, the 72-hour chart and the 7-day outlook. The Rain tile also splits today into dry, light, moderate and heavy odds.
+- **Weather models explained:** tap the agreement line at the top of the Now tab to see today's high from every source, what a weather model is, why models disagree, how many are compared and how to use it.
 - **Polish:** loading placeholders, a live "Updated N min ago" with Refresh, pull down to refresh, and an accuracy headline showing how the blend did against single models where you are.
 - Consensus forecast and a model-by-model comparison.
 - **72-hour chart:** temperature, dew point, humidity and chance of precipitation on one graph. Tap a spot and the line stays there with that hour's details; the arrows move it one hour at a time. On phones the graph folds into three full-width rows of 24 hours, so there is about three times the room per hour with no sideways scrolling.
@@ -47,7 +49,7 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 - A plain static site (`index.html`) with no build step. The only key is for the radar's CARTO base map.
 - Forecast data comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) and [api.weather.gov](https://www.weather.gov/documentation/services-web-api).
 - Each model is weighted by a heuristic drawn from published verification rankings. The spread between models sets the confidence rating.
-- The chance of precipitation is the weighted share of models that predict it, blended with the NWS probability where available.
+- The chance of precipitation is the share of forecast runs that turn wet (the weighted share of models until those load), averaged with the NWS probability where available. The amount beside it is the middle value of the wet runs only.
 
 ## Run locally
 Serve the folder with any static server, for example `npx serve .`, and open the printed address.

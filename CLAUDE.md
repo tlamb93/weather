@@ -71,7 +71,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 
 ## Version and release
 
-- **Version:** shown in two places in `index.html`: the footer ("Version 1.37 · Updated <date>") and the Settings text ("Truecast · Version 1.37"). Bump both, by 0.01 per round of changes.
+- **Version:** shown in two places in `index.html`: the footer ("Version 1.38 · Updated <date>") and the Settings text ("Truecast · Version 1.38"). Bump both, by 0.01 per round of changes.
 - **Commit and push:** commit to `main` and push. GitHub Pages deploys it.
 
 ## Testing (`tests/`)
@@ -86,6 +86,7 @@ node tapthrough.js             # clicks every button in all 4 tabs; pass = "erro
 node chartpin.js               # the 72-hour line stays put and the arrows move it; pass = "chartpin ok"
 node fx.js rain                # also frost, heat; pass = "ok anim fx-<name>"
 node learn.js                  # explainers open from the hero, previews and all 10 tiles, and show the full scale; pass = "learn ok"
+node rain.js                   # the amount beside a chance comes from the wet runs only, in inches and mm; pass = "rain ok"
 node radar.js                  # radar loads with the key, and says so with Try again when a part fails; pass = "radar ok"
 node offline.js                # pass = "Offline · showing the forecast from …"
 ```
@@ -124,3 +125,4 @@ node offline.js                # pass = "Offline · showing the forecast from �
 - **1.35:** explainers are easier to reach: `lk(key, html)` makes any value tappable (hero feels like and agreement, folded Conditions preview), a one-time hint in the hero, a one-line meaning in every tile, new visibility detail, daylight and moon explainers. The Moon tile comes first in Conditions. "See the full scale" opens inside the sheet (`scaleTable()`), so it works in every tab and view. The text no longer claims the blend beats every single model. Test: `node learn.js`.
 - **1.36:** Doppler radar moved out of Now at the owner's request, into a folded "being tested" section that `secOrder()` always puts last in Explore; hidden in Simple. The CARTO base map now sends the owner's key. `radarMsg(text, part)` shows a plain message with Try again (`radarRetry()`) when the map, the rain images or the library fail. Test: `node radar.js`.
 - **1.37:** the owner checked the radar on their iPhone and it works, so it is back at the bottom of Now (folded, in both views) without the "being tested" label.
+- **1.38:** from a user's feedback. Tapping the agreement line in the hero now also shows today's high by source and four plain questions about weather models (`modelsNow()`, `modelQA()`, also under the `models` explainer). Every chance of rain now comes with the amount if it does rain: `ifWet(t0,t1,min)` takes the median of the wet forecast runs only (1 mm a day or 0.1 mm an hour counts as wet), never the average with the dry runs. `outcomeHTML()` draws today's dry, light, moderate and heavy odds. Snow amounts are melted water and say so. Test: `node rain.js`.

@@ -15,6 +15,8 @@ const {chromium,mockPage,APP,OUT}=require('./mocks');
    await p.click('#lclose');await p.waitForTimeout(300)};
   ok(await p.isVisible('#lhint'),mode+' hint missing');await p.screenshot({path:`${OUT}learn_${mode}_top.png`});
   await sheet('hero feel','#hilo [data-learn=feel]');ok(!(await p.isVisible('#lhint')),mode+' hint still there');await sheet('hero agree','#agree [data-learn=conf]');
+  await p.click('#agree [data-learn=conf]');await p.waitForTimeout(350);const m=await p.evaluate(()=>({q:document.querySelectorAll('#lbody .mqa details').length,open:document.querySelectorAll('#lbody .mqa details[open]').length,rows:document.querySelectorAll('#lbody .mnow>div').length}));
+  ok(m.q===4&&m.open===1&&m.rows===7,`${mode} models sheet: ${JSON.stringify(m)}`);await p.screenshot({path:`${OUT}learn_${mode}_models.png`});await p.click('#lclose');await p.waitForTimeout(300);
   for(const k of ['feel','wind','pres','rh','uv','aqi'])await sheet('preview '+k,`#tileband .csum [data-learn=${k}]`);
   ok(await p.evaluate(()=>document.querySelector('#tileband').classList.contains('coll')),mode+' preview tap unfolded the card');
   await p.locator('#tileband').screenshot({path:`${OUT}learn_${mode}_preview.png`});
