@@ -38,6 +38,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
   - US: NOAA NEXRAD tiles from the Iowa Environmental Mesonet (`mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913{-mXXm}/…`), 11 frames, 5 minutes apart.
   - Elsewhere: RainViewer (`api.rainviewer.com/public/weather-maps.json`, max native zoom 7).
   - Base map: CARTO light/dark tiles with `?key=` (`CARTO_KEY`, the owner's own key; public by nature, so it is limited to `tlamb93.github.io`: other sites, local copies and requests with no referrer get a 403). Map library: Leaflet 1.9.4, lazy-loaded from cdnjs only when the radar section is visible and open.
+- **Visitor count:** GoatCounter (`tlamb93.goatcounter.com`, the owner's account), one async script at the end of `index.html`. It must never receive a place: the path and title are fixed in `data-goatcounter-settings`, and nothing in the app calls it. The script also sends `location.search`, so never put a place in the page's query string. The version is pinned with an integrity hash; to update it, copy both from GoatCounter's docs. If what it collects changes, update the wording in the intro (step 2), Settings and `README.md`.
 - **Climate fetch:** the 86-year climate record is 86 small archive requests, one per year, for 5 weeks around today. It is deliberately not one big request: Open-Meteo counts long ranges as many calls against its free limit. It runs after everything else and is cached in localStorage per place and per half-month.
 
 ## How the code is organised (inside `index.html`)
@@ -71,7 +72,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 
 ## Version and release
 
-- **Version:** shown in two places in `index.html`: the footer ("Version 1.38 · Updated <date>") and the Settings text ("Truecast · Version 1.38"). Bump both, by 0.01 per round of changes.
+- **Version:** shown in two places in `index.html`: the footer ("Version 1.39 · Updated <date>") and the Settings text ("Truecast · Version 1.39"). Bump both, by 0.01 per round of changes.
 - **Commit and push:** commit to `main` and push. GitHub Pages deploys it.
 
 ## Testing (`tests/`)
@@ -88,13 +89,14 @@ node fx.js rain                # also frost, heat; pass = "ok anim fx-<name>"
 node learn.js                  # explainers open from the hero, previews and all 10 tiles, and show the full scale; pass = "learn ok"
 node rain.js                   # the amount beside a chance comes from the wet runs only, in inches and mm; pass = "rain ok"
 node radar.js                  # radar loads with the key, and says so with Try again when a part fails; pass = "radar ok"
+node count.js                  # the visitor count sends no place, and the app works when it is blocked; pass = "count ok"
 node offline.js                # pass = "Offline · showing the forecast from …"
 ```
 
 - In Claude's cloud sandbox, Playwright and Chromium are already installed. Don't install another Playwright; just make Leaflet available (`npm install leaflet@1.9.4`).
 - Onboarding blocks tests unless `wx-onb` is set; the mocks set it. They also open every section and show off-tab sections so screenshots work.
 - `offline.js` misses about one run in three because headless Chromium sometimes drops `file://` storage on reload. The old version does the same. It's the test browser, not the app.
-- The real radar, NWS and CARTO hosts can't be reached from the sandbox. Real radar loading must be checked on the owner's phone.
+- The real radar, NWS, CARTO and GoatCounter hosts can't be reached from the sandbox. Real radar loading must be checked on the owner's phone.
 - Look at the screenshots, not just the pass lines. Most bugs found so far were visual: overlapping labels, text wrapping, contrast.
 
 ## History of changes (newest last)
@@ -126,3 +128,4 @@ node offline.js                # pass = "Offline · showing the forecast from �
 - **1.36:** Doppler radar moved out of Now at the owner's request, into a folded "being tested" section that `secOrder()` always puts last in Explore; hidden in Simple. The CARTO base map now sends the owner's key. `radarMsg(text, part)` shows a plain message with Try again (`radarRetry()`) when the map, the rain images or the library fail. Test: `node radar.js`.
 - **1.37:** the owner checked the radar on their iPhone and it works, so it is back at the bottom of Now (folded, in both views) without the "being tested" label.
 - **1.38:** from a user's feedback. Tapping the agreement line in the hero now also shows today's high by source and four plain questions about weather models (`modelsNow()`, `modelQA()`, also under the `models` explainer). Every chance of rain now comes with the amount if it does rain: `ifWet(t0,t1,min)` takes the median of the wet forecast runs only (1 mm a day or 0.1 mm an hour counts as wet), never the average with the dry runs. `outcomeHTML()` draws today's dry, light, moderate and heavy odds. Snow amounts are melted water and say so. Test: `node rain.js`.
+- **1.39:** visitor count with GoatCounter at the owner's request: no cookies, no places sent. The intro no longer says "nothing is stored on a server"; it and Settings say what is counted. Test: `node count.js`.

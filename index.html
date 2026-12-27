@@ -1400,7 +1400,7 @@ section.band>.wrap{position:relative}
 
 <footer class="band" style="padding-block:24px">
  <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
-  <div class="made"><b>Truecast</b> · Version 1.38 · Updated December 27, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+  <div class="made"><b>Truecast</b> · Version 1.39 · Updated December 27, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
  </div>
 </footer>
 
@@ -3275,8 +3275,9 @@ function setHTML(){const u=state.u,ord=secOrder(),S=Object.fromEntries(SECS.map(
  <div class="sbtns"><button type="button" class="ghost sm" id="rstlay">Reset order</button><button type="button" class="ghost sm" id="foldall">${P.open.length?'Fold all sections':'Open all sections'}</button></div>
  <p class="sh4">Share and data</p>
  <p class="hint">Saved places and settings live only on this device. A setup link copies them to another phone or computer.</p>
+ <p class="hint">Visits are counted without cookies by GoatCounter, as totals such as country, browser, screen size and the site you came from. The places you look up are never sent to it.</p>
  <div class="sbtns"><button type="button" class="ghost sm" id="shbtn">Copy setup link</button><button type="button" class="ghost sm" id="replay">Replay intro</button><button type="button" class="ghost sm danger" id="clrbtn">Clear all data</button></div>
- <p class="hint" style="margin-top:18px">Truecast · Version 1.38 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
+ <p class="hint" style="margin-top:18px">Truecast · Version 1.39 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
 function openSettings(at){const d=$('#setx');$('#setbody').innerHTML=setHTML();d.hidden=false;requestAnimationFrame(()=>{d.classList.add('open');if(at==='lay')$('#laysec').scrollIntoView({block:'start'})});d.querySelector('.lx').focus({preventScroll:true})}
 function closeSettings(){const d=$('#setx');d.classList.remove('open');setTimeout(()=>d.hidden=true,250)}
 const redrawSet=()=>{const sh=$('#setx .lsheet'),y=sh.scrollTop;$('#setbody').innerHTML=setHTML();sh.scrollTop=y};
@@ -3314,7 +3315,8 @@ function obHTML(){const dots=`<div class="obdots">${[0,1,2,3].map(i=>`<i class="
   <li><i>✓</i><div><b>Grades them where you live</b><br>Every day it checks which models were right here and trusts them more.</div></li>
   <li><i>?</i><div><b>Explains itself</b><br>Plain answers up top, the science underneath when you want it.</div></li></ul>
   <div class="obnav"><button type="button" class="obp" data-ob="next">Get started</button></div>`;
- if(obStep===1)return `${dots}<h1>Where are you?</h1><p>Truecast needs your location to fetch the forecast for your exact spot. Your coordinates go only to the free weather services (Open-Meteo and the US National Weather Service). There's no account, and nothing is stored on a server.</p>
+ if(obStep===1)return `${dots}<h1>Where are you?</h1><p>Truecast needs your location to fetch the forecast for your exact spot. Your coordinates go only to the free weather services (Open-Meteo and the US National Weather Service). There's no account, and your places and settings stay on this device.</p>
+  <p class="obnote">Visits are counted without cookies by GoatCounter. It records totals such as country, browser, screen size and the site you came from, never the places you look up.</p>
   <div class="obnav col"><button type="button" class="obp" data-ob="loc">Use my location</button><button type="button" class="obp obs" data-ob="search">I'll search for a place</button></div>`;
  if(obStep===2)return `${dots}<h1>Units and detail</h1><p>You can fine-tune each unit later in Settings.</p>
   <div class="obrow">${seg('ob.u',state.u.t==='F'?'us':'m',[['us','°F, mph, inches'],['m','°C, km/h, mm']])}</div>
@@ -4513,5 +4515,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.pla
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<!-- Visitor count (GoatCounter). The path and title are fixed so nothing about a place can be sent. The version is pinned and checked by its hash, so the script can't change unnoticed. The app never waits for it or calls it. -->
+<script data-goatcounter="https://tlamb93.goatcounter.com/count"
+ data-goatcounter-settings='{"path":"/weather/","title":"Truecast","no_events":true}'
+ async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous"
+ integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </body>
 </html>

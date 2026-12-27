@@ -50,6 +50,7 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 - Forecast data comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) and [api.weather.gov](https://www.weather.gov/documentation/services-web-api).
 - Each model is weighted by a heuristic drawn from published verification rankings. The spread between models sets the confidence rating.
 - The chance of precipitation is the share of forecast runs that turn wet (the weighted share of models until those load), averaged with the NWS probability where available. The amount beside it is the middle value of the wet runs only.
+- Visits are counted with [GoatCounter](https://www.goatcounter.com/): no cookies, only totals such as country, browser, screen size and the site a visitor came from. The places people look up are never sent to it, and the app works the same if it is blocked.
 
 ## Run locally
 Serve the folder with any static server, for example `npx serve .`, and open the printed address.
