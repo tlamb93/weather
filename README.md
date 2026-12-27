@@ -17,7 +17,7 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 - **Your activities:** pick from kids and playgrounds, golf, running, cycling, dog walks, beach, fishing, photography, commuting, gardening, stargazing and snow sports. They decide which **Should I…?** answers and **Best times** you see.
 - **Polish:** loading placeholders, a live "Updated N min ago" with Refresh, pull down to refresh, and an accuracy headline showing how the blend did against single models where you are.
 - Consensus forecast and a model-by-model comparison.
-- **72-hour chart:** temperature, dew point, humidity and chance of precipitation on one graph.
+- **72-hour chart:** temperature, dew point, humidity and chance of precipitation on one graph. Tap a spot and the line stays there with that hour's details; the arrows move it one hour at a time.
 - **7-day outlook:** tap a day for full detail (highs, lows, feels-like, precipitation timing, wind, gusts, humidity, dew point, cloud, UV, daylight), with ranges from the four most accurate sources.
 - **Moon:** current phase with percentage lit, moonrise and moonset with compass bearings, countdowns to the next new, first-quarter, full and last-quarter moons, the phase on each day of the 7-day outlook, and a cloud-based forecast of how easy the moon will be to see tonight, hour by hour.
 - **Sun and daylight:** sunrise and sunset times and compass bearings, whether days are getting longer or shorter, and a countdown to the longest and shortest days.
