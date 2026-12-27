@@ -502,6 +502,9 @@ section.band>.wrap>h2::before,#behind>summary h2::before{width:22px;height:22px;
 .ha,.hg,.hmark span{font-size:11.5px}
 .pd{font-size:13.5px}
 /* radar */
+.rwip{border:2px dashed var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14.5px;line-height:1.45}
+#rmsg button{display:block;min-height:40px;margin-top:8px;padding:0 16px;border:0;border-radius:20px;background:var(--rain);color:#fff;font:600 14px Inter,sans-serif}
+.rfail #rctl,.rfail .rleg{display:none}
 #rsum{margin:0 0 10px;font-weight:500}
 #rsum:empty{display:none}
 #radar{position:relative;height:min(62vh,460px);min-height:300px;border-radius:18px;overflow:hidden;background:var(--soft);isolation:isolate}
@@ -509,9 +512,9 @@ section.band>.wrap>h2::before,#behind>summary h2::before{width:22px;height:22px;
 #rmap .leaflet-control-attribution{font-size:10px;background:color-mix(in srgb,var(--solid) 75%,transparent);color:var(--mute)}
 #rmap .leaflet-control-attribution a{color:inherit}
 #rmap .leaflet-bar a{width:38px;height:38px;line-height:38px;font-size:20px;background:var(--solid);color:var(--ink);border-color:var(--line)}
-#rcover{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;border:0;border-radius:18px;height:36px;padding:0 14px;background:color-mix(in srgb,var(--solid) 85%,transparent);color:var(--ink);font:500 13.5px Inter,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#rcover{white-space:nowrap;position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;border:0;border-radius:18px;height:36px;padding:0 14px;background:color-mix(in srgb,var(--solid) 85%,transparent);color:var(--ink);font:500 13.5px Inter,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 @media(pointer:fine){#rcover{display:none}}
-#rmsg{position:absolute;inset:auto 12px 12px 12px;z-index:700;background:var(--solid);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#rmsg{position:absolute;inset:auto 12px 46px 12px;z-index:700;background:var(--solid);color:var(--ink);padding:10px 14px;border-radius:12px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 #rtl{position:absolute;top:10px;right:10px;z-index:600}
 #rtl button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--solid);color:var(--ink);display:grid;place-items:center}
 #rctl{display:flex;align-items:center;gap:12px;margin-top:12px}
@@ -1360,7 +1363,8 @@ section.band>.wrap{position:relative}
 
 <section class="band" id="radarband">
  <div class="wrap">
-  <h2>Doppler radar</h2>
+  <h2>Doppler radar (being tested)</h2>
+  <p class="rwip">This radar is still being tested, so it may not load or may be out of date. For warnings, use Heads up on the Now tab.</p>
   <p id="rsum"></p>
   <div id="radar"><div id="rmap" role="application" aria-label="Radar map"></div><button type="button" id="rcover">Tap to move the map</button><div id="rmsg" hidden></div>
    <div id="rtl"><button type="button" id="rme" aria-label="Centre on this place" title="Centre on this place"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
@@ -1379,7 +1383,7 @@ section.band>.wrap{position:relative}
 
 <footer class="band" style="padding-block:24px">
  <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
-  <div class="made"><b>Truecast</b> · Version 1.35 · Updated December 27, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+  <div class="made"><b>Truecast</b> · Version 1.36 · Updated December 27, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
  </div>
 </footer>
 
@@ -1421,7 +1425,7 @@ state.u={...(state.units==='us'?U_US:U_M),...(load('wx-u')||{})};
 const P=Object.assign({mode:'simple',ints:['run','dog','commute','stars'],theme:'auto',calm:false,order:null,hide:[],open:[]},
  load('wx-prefs')||(load('wx-place')?{mode:'full',ints:['kids','golf','run','cycle','dog','commute','garden','stars']}:{}));
 if(!P.hrv){P.hrv=1;if(!P.open.includes('hourband'))P.open=[...P.open,'hourband']}
-if(!P.rdv){P.rdv=1;if(!P.open.includes('radarband'))P.open=[...P.open,'radarband']}
+if(!P.rwip){P.rwip=1;P.open=P.open.filter(x=>x!=='radarband')} // the radar moved to the end while it is tested: fold it once for everyone
 const savePrefs=()=>save('wx-prefs',P),hasI=k=>k.split('|').some(x=>P.ints.includes(x));
 const RM=()=>P.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const uF=()=>state.u.t==='F',uMph=()=>state.u.w==='mph',uIn=()=>state.u.r==='in',u12=()=>state.u.c===12,uMi=()=>state.u.d==='mi';
@@ -2956,7 +2960,14 @@ function leaflet(){if(window.L)return Promise.resolve(window.L);if(RDR.lib)retur
  RDR.lib=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(c);
   const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=()=>res(window.L);j.onerror=()=>{RDR.lib=null;rej(new Error('leaflet'))};document.head.append(j)});return RDR.lib}
 const radUS=p=>state.d?.hasNws?true:(p.lat>24&&p.lat<49.5&&p.lon>-125&&p.lon<-66.5)||(p.lat>51&&p.lat<72&&p.lon>-170&&p.lon<-129)||(p.lat>18.5&&p.lat<22.6&&p.lon>-161&&p.lon<-154);
-function radarMsg(t){const m=$('#rmsg');m.hidden=!t;m.textContent=t||''}
+// CARTO base map key. Every visitor's browser sends it, so it can't be secret. It only works on tlamb93.github.io (CARTO checks the referrer), so the page must keep sending one.
+const CARTO_KEY='cb1_5vs7_2_32f61218731e6bbd66833141';
+// what went wrong, by part: 'radar' (rain images, or everything) and 'base' (background map); '' clears it
+const RMSG={radar:'',base:''};
+function radarMsg(t,part='radar'){RMSG[part]=t||'';const m=$('#rmsg'),x=RMSG.radar||RMSG.base;$('#radarband').classList.toggle('rfail',!!RMSG.radar);
+ if(m._t===x)return;m._t=x;m.hidden=!x;m.innerHTML=x?`<span role="status">${esc(x)}</span><button type="button" id="rretry">Try again</button>`:''}
+function radarRetry(){clearTimeout(RDR.wait);RDR.fkey='';RDR.at=0;RDR.bk='';radarMsg('','base');radarMsg('');radarGo()}
+$('#rmsg').addEventListener('click',e=>{if(e.target.closest('#rretry'))radarRetry()});
 async function radarFrames(p){
  if(radUS(p)){const now=Date.now(),st=Math.floor(now/3e5)*3e5;
   return [50,45,40,35,30,25,20,15,10,5,0].map(m=>({t:st-m*6e4,url:`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913${m?`-m${String(m).padStart(2,'0')}m`:''}/{z}/{x}/{y}.png`,max:12,src:'NOAA NEXRAD via Iowa Environmental Mesonet'}))}
@@ -2968,22 +2979,24 @@ async function radarGo(){
  if(!state.place||!radarShown())return radarStop();
  const p=state.place,key=`${p.lat.toFixed(2)},${p.lon.toFixed(2)}`,dark=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
  $('#rsum').textContent=pvTxt('#nowcast b')||'';
- let L;try{L=await leaflet()}catch{return radarMsg("The radar map couldn't load. Check your connection and try again.")}
+ let L;try{L=await leaflet()}catch{return radarMsg("The radar map couldn't load. Check your connection.")}
  if(!RDR.map){RDR.map=L.map('rmap',{zoomControl:true,attributionControl:true,dragging:false,scrollWheelZoom:false,tap:false,minZoom:3,maxZoom:11});
   RDR.map.attributionControl.setPrefix(false);
   RDR.me=L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2.5,fillColor:'#1f6fe0',fillOpacity:1}).addTo(RDR.map);
   new IntersectionObserver(es=>{if(!es[0].isIntersecting)radarLock()}).observe($('#radar'))}
  const bk=dark?'dark_all':'light_all';
- if(RDR.bk!==bk){if(RDR.base)RDR.base.remove();RDR.bk=bk;RDR.base=L.tileLayer(`https://{s}.basemaps.cartocdn.com/${bk}/{z}/{x}/{y}{r}.png`,{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap contributors © CARTO'}).addTo(RDR.map);RDR.base.bringToBack()}
+ if(RDR.bk!==bk){if(RDR.base)RDR.base.remove();RDR.bk=bk;let ok=0,bad=0;const base=RDR.base=L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/${bk}/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`,{maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',attribution:'© OpenStreetMap contributors © CARTO'});radarMsg('','base');
+  base.on('tileload',()=>{if(++ok===1&&RDR.base===base)radarMsg('','base')});base.on('tileerror',()=>{if(++bad>=3&&!ok&&RDR.base===base)radarMsg("The background map isn't loading, so places won't show.",'base')});base.addTo(RDR.map);RDR.base.bringToBack()}
  RDR.map.invalidateSize();
  const fresh=Date.now()-(RDR.at||0)>5*6e4;
  if(RDR.key!==key){RDR.key=key;RDR.map.setView([p.lat,p.lon],radUS(p)?7:6);RDR.me.setLatLng([p.lat,p.lon])}
  if(RDR.key!==RDR.fkey||fresh){RDR.fkey=key;RDR.at=Date.now();
-  let fr;try{fr=await radarFrames(p)}catch{return radarMsg("Radar images aren't available right now. Try again in a few minutes.")}
+  let fr;try{fr=await radarFrames(p)}catch{return radarMsg("The radar images aren't available right now.")}
   if(!fr.length)return radarMsg('No radar images are available for this area.');
-  radarMsg('');RDR.layers.forEach(l=>l.remove());RDR.frames=fr;RDR.errs=0;RDR.ok=0;
+  radarMsg('');RDR.layers.forEach(l=>l.remove());RDR.frames=fr;RDR.errs=0;RDR.ok=0;clearTimeout(RDR.wait);
+  RDR.wait=setTimeout(()=>{if(!RDR.ok&&radarShown())radarMsg('The radar images are taking too long to load.')},15000);
   RDR.layers=fr.map(f=>{const l=L.tileLayer(f.url,{opacity:0,maxNativeZoom:f.max,maxZoom:11,zIndex:5,attribution:f.src==='RainViewer'?'Radar © RainViewer':'Radar: NOAA NEXRAD, Iowa Environmental Mesonet'});
-   l.on('tileerror',()=>{RDR.errs++;if(RDR.errs>12&&!RDR.ok)radarMsg("Radar images aren't loading right now. Try again in a few minutes.")});l.on('tileload',()=>{RDR.ok++;if(RDR.ok===1)radarMsg('')});return l});
+   l.on('tileerror',()=>{RDR.errs++;if(RDR.errs>12&&!RDR.ok)radarMsg("The radar images aren't loading right now.")});l.on('tileload',()=>{RDR.ok++;if(RDR.ok===1)radarMsg('')});return l});
   // newest frame first so something shows right away; older frames load once it has
   const last=RDR.layers[RDR.layers.length-1],more=()=>{if(RDR.layers[RDR.layers.length-1]!==last||last._more)return;last._more=1;RDR.layers.slice(0,-1).forEach((l,k)=>setTimeout(()=>{if(RDR.map&&RDR.layers.includes(l))l.addTo(RDR.map)},k*120))};
   last.addTo(RDR.map);last.once('load',more);setTimeout(more,2500);
@@ -3109,16 +3122,16 @@ const SECS=[
  ['persband','Climate personality',0,'','Your climate and its twin cities'],
  ['repband','Forecast report card',0,'','How accurate the blend has been here'],
  ['scaleband','Weather scales',0,'','What the numbers mean'],
- ['radarband','Doppler radar',1,'','Live rain and snow loop around you'],
- ['behindband','Behind the forecast',0,'','Models, weights and track record']];
+ ['behindband','Behind the forecast',0,'','Models, weights and track record'],
+ ['radarband','Doppler radar (being tested)',0,'','Past hour of rain and snow on a map; may not load']];
 const INTS=[['kids','Kids and playgrounds'],['golf','Golf'],['run','Running'],['cycle','Cycling'],['dog','Dog walks'],['beach','Beach'],['fish','Fishing'],['photo','Photography'],['commute','Commuting'],['garden','Gardening'],['stars','Stargazing'],['ski','Snow sports']];
-const secOrder=()=>{const all=SECS.map(x=>x[0]),o=(P.order||[]).filter(id=>all.includes(id));all.forEach((id,i)=>{if(o.includes(id))return;const prev=all.slice(0,i).reverse().find(x=>o.includes(x));o.splice(prev?o.indexOf(prev)+1:0,0,id)});return o};
+const secOrder=()=>{const all=SECS.map(x=>x[0]),o=(P.order||[]).filter(id=>all.includes(id));all.forEach((id,i)=>{if(o.includes(id))return;const prev=all.slice(0,i).reverse().find(x=>o.includes(x));o.splice(prev?o.indexOf(prev)+1:0,0,id)});return [...o.filter(id=>id!=='radarband'),'radarband']};
 const TAB={hazband:'now',hourband:'now',snowband:'now',tileband:'now',shouldband:'now',actband:'now',feel:'now',cmband:'now',chgband:'now',
  outband:'week',hrband:'week',skylineband:'week',airband:'week',coastband:'week',planband:'week',cmpband:'week',confband:'week',gardenband:'week',
  whyband:'explore',windband:'explore',atmoband:'explore',cloudband:'explore',skyband:'explore',dayband:'explore',scaleband:'explore',behindband:'explore',
- radarband:'now',recband:'history',histband:'history',seasonband:'history',streakband:'history',yearband:'history',persband:'history',repband:'history'};
+ radarband:'explore',recband:'history',histband:'history',seasonband:'history',streakband:'history',yearband:'history',persband:'history',repband:'history'};
 const TABNAME={now:'Now',week:'Week',explore:'Explore',history:'History'};
-const SHORT={hazband:'Heads up',hourband:'Hourly',snowband:'Snow',tileband:'Conditions',shouldband:'Should I',actband:'Best times',feel:'What to wear',cmband:'Commute',chgband:'Changes',outband:'7-day',hrband:'72 hours',skylineband:'Rain',airband:'Air',coastband:'Coast',planband:'Plan',cmpband:'Places',confband:'Confidence',gardenband:'Garden',whyband:'Why today',windband:'Wind',atmoband:'Air above',cloudband:'Clouds',skyband:'Sky',dayband:'Daylight',scaleband:'Scales',behindband:'Models',radarband:'Radar',recband:'Records',histband:'History',seasonband:'Season',streakband:'Streaks',yearband:'Your year',persband:'Personality',repband:'Report card'};
+const SHORT={hazband:'Heads up',hourband:'Hourly',snowband:'Snow',tileband:'Conditions',shouldband:'Should I',actband:'Best times',feel:'What to wear',cmband:'Commute',chgband:'Changes',outband:'7-day',hrband:'72 hours',skylineband:'Rain',airband:'Air',coastband:'Coast',planband:'Plan',cmpband:'Places',confband:'Confidence',gardenband:'Garden',whyband:'Why today',windband:'Wind',atmoband:'Air above',cloudband:'Clouds',skyband:'Sky',dayband:'Daylight',scaleband:'Scales',behindband:'Models',radarband:'Radar (testing)',recband:'Records',histband:'History',seasonband:'Season',streakband:'Streaks',yearband:'Your year',persband:'Personality',repband:'Report card'};
 if(!TABNAME[P.tab])P.tab='now';
 const secShown=([id,,simple,tag])=>!P.hide.includes(id)&&(P.mode==='full'||!!simple||(!!tag&&hasI(tag)));
 function applyLayout(){
@@ -3196,7 +3209,7 @@ function setHTML(){const u=state.u,ord=secOrder(),S=Object.fromEntries(SECS.map(
  <p class="sh4">Share and data</p>
  <p class="hint">Saved places and settings live only on this device. A setup link copies them to another phone or computer.</p>
  <div class="sbtns"><button type="button" class="ghost sm" id="shbtn">Copy setup link</button><button type="button" class="ghost sm" id="replay">Replay intro</button><button type="button" class="ghost sm danger" id="clrbtn">Clear all data</button></div>
- <p class="hint" style="margin-top:18px">Truecast · Version 1.35 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
+ <p class="hint" style="margin-top:18px">Truecast · Version 1.36 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
 function openSettings(at){const d=$('#setx');$('#setbody').innerHTML=setHTML();d.hidden=false;requestAnimationFrame(()=>{d.classList.add('open');if(at==='lay')$('#laysec').scrollIntoView({block:'start'})});d.querySelector('.lx').focus({preventScroll:true})}
 function closeSettings(){const d=$('#setx');d.classList.remove('open');setTimeout(()=>d.hidden=true,250)}
 const redrawSet=()=>{const sh=$('#setx .lsheet'),y=sh.scrollTop;$('#setbody').innerHTML=setHTML();sh.scrollTop=y};
@@ -3288,7 +3301,7 @@ const PREV={
   return `<b>${Math.floor(m/60)} h ${m%60} min</b> of daylight today, ${hm(a.rise)} to ${hm(a.set)}${b?`; ${dm===0?'about the same':`${Math.abs(dm)} min ${dm>0?'longer':'shorter'}`} tomorrow`:''}.`},
  repband:()=>pvTxt('#acc span')?esc(pvTxt('#acc span'))+'.':'',
  yearband:()=>'',
- radarband:()=>{const t=pvTxt('#nowcast b');return t?esc(t)+' Open for the live radar loop.':'Open for the live rain and snow loop around you.'},
+ radarband:()=>'Still being tested, so it may not load. Shows recent rain and snow on a map.',
  planband:()=>'Pick a day, time and place to check the weather for an event.',
  scaleband:()=>'Beaufort wind, rain rate, snow ratio, UV, feels like, dew point, pressure and storm fuel, with today marked.'};
 function pvGeneric(el){const c=[...el.querySelectorAll('.wrap p,.wrap li,.wrap .whyh,.wrap h3,.wrap b')].filter(x=>!x.closest('.csum,.sub,svg,button,label,select')&&x.textContent.trim().length>=25)[0];return c?esc(pvSent(c.textContent)):''}
