@@ -71,7 +71,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 
 ## Version and release
 
-- **Version:** shown in two places in `index.html`: the footer ("Version 1.33 路 Updated <date>") and the Settings text ("Truecast 路 Version 1.33"). Bump both, by 0.01 per round of changes.
+- **Version:** shown in two places in `index.html`: the footer ("Version 1.34 路 Updated <date>") and the Settings text ("Truecast 路 Version 1.34"). Bump both, by 0.01 per round of changes.
 - **Commit and push:** commit to `main` and push. GitHub Pages deploys it.
 
 ## Testing (`tests/`)
@@ -118,3 +118,4 @@ node offline.js                # pass = "Offline 路 showing the forecast from 鈥
   - Text: city and region split, GDD in user units, the hourly summary agrees with the nowcast, grouped "since you last checked", one "No good window" line, a single snow total, alert headline de-duplicated, plain wording.
   - Bigger tap areas, a daytime scrim behind the hero text, dead code removed.
 - **1.33:** the 72-hour chart's line stays where it is tapped (`state.pin`, stored as a time), with one-hour arrows and a Clear button. Test: `node chartpin.js`.
+- **1.34:** under 700 px wide, the 72-hour chart folds into three stacked 24-hour rows (`drawFolded()`, sizes in `FR`) with a shared temperature scale and a separate lane for rain chance and humidity. Wider screens keep the single chart (`drawWide()`).

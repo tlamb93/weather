@@ -1373,7 +1373,7 @@ section.band>.wrap{position:relative}
 
 <footer class="band" style="padding-block:24px">
  <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
-  <div class="made"><b>Truecast</b> · Version 1.33 · Updated December 26, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+  <div class="made"><b>Truecast</b> · Version 1.34 · Updated December 26, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
  </div>
 </footer>
 
@@ -3180,7 +3180,7 @@ function setHTML(){const u=state.u,ord=secOrder(),S=Object.fromEntries(SECS.map(
  <p class="sh4">Share and data</p>
  <p class="hint">Saved places and settings live only on this device. A setup link copies them to another phone or computer.</p>
  <div class="sbtns"><button type="button" class="ghost sm" id="shbtn">Copy setup link</button><button type="button" class="ghost sm" id="replay">Replay intro</button><button type="button" class="ghost sm danger" id="clrbtn">Clear all data</button></div>
- <p class="hint" style="margin-top:18px">Truecast · Version 1.33 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
+ <p class="hint" style="margin-top:18px">Truecast · Version 1.34 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
 function openSettings(at){const d=$('#setx');$('#setbody').innerHTML=setHTML();d.hidden=false;requestAnimationFrame(()=>{d.classList.add('open');if(at==='lay')$('#laysec').scrollIntoView({block:'start'})});d.querySelector('.lx').focus({preventScroll:true})}
 function closeSettings(){const d=$('#setx');d.classList.remove('open');setTimeout(()=>d.hidden=true,250)}
 const redrawSet=()=>{const sh=$('#setx .lsheet'),y=sh.scrollTop;$('#setbody').innerHTML=setHTML();sh.scrollTop=y};
@@ -3315,8 +3315,46 @@ const chart=$('#chart'),SPAN=73;
 const pinIdx=H=>{const i=state.pin==null?-1:H.findIndex(h=>h.t===state.pin);return i<0?null:i};
 function drawChart(){
  if(!state.d)return;
- const i0=nowIdx(),H=state.d.hours.slice(i0,i0+SPAN),W=chart.clientWidth,Ht=330,pl=40,pr2=44,top=14,pb=290;
- if(!W||H.length<2)return;
+ const H=chartHours(),W=chart.clientWidth;if(!W||H.length<2)return;
+ const pi=pinIdx(H),hv=pi??state.hover;
+ chart.style.height=W<FOLDW?FR.h*foldRows(H.length)+'px':'';
+ (W<FOLDW?drawFolded:drawWide)(H,W,hv);
+ chartReadout(H,hv,pi);
+}
+/* phones: the 72 hours fold into three full-width rows of 24 hours. Every row starts at the same clock time and shares one temperature scale. */
+const FOLDW=700,FR={h:200,pl:36,pr:12,top:36,tb:132,lt:142,lb:174};
+const foldRows=n=>Math.max(1,Math.ceil((n-1)/24)),foldRow=(i,n)=>Math.min(foldRows(n)-1,Math.floor(i/24));
+function drawFolded(H,W,hv){
+ const {h:RH,pl,pr:pr2,top,tb,lt,lb}=FR,N=H.length,R=foldRows(N),dw=(W-pl-pr2)/24;
+ const hasE=H.filter(h=>h.e10!=null).length>N*.8,lo=h=>(hasE?h.e10:null)??h.lo??h.temp,hi=h=>(hasE?h.e90:null)??h.hi??h.temp;
+ const vals=H.flatMap(h=>[h.temp,h.dew,lo(h),hi(h)]).filter(v=>v!=null).map(T),mn=Math.floor(Math.min(...vals))-1,mx=Math.ceil(Math.max(...vals))+1;
+ const step=[5,10,20,50].find(s=>(mx-mn)/s<=4)??50,ticks=[];for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step)ticks.push(v);
+ $('#chartnote').textContent=`Each row is 24 hours, so times of day line up. Top: temperature (coloured by warmth) and dew point (green)${hasE?', shaded where 80% of forecast runs land':', shaded for the range across models'}. Below, 0 to 100%: chance of precipitation (blue bars) and humidity (purple dashes). Grey is night. Tap to place the line; the arrows move it one hour.`;
+ const halo='paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round',when=h=>`${DOW[ld(h.t).getUTCDay()]} ${hh(h.t)}`;
+ let out='';
+ for(let k=0;k<R;k++){
+  const a=k*24,S=H.slice(a,a+25),o=k*RH,x=i=>pl+i*dw,y=v=>o+top+(mx-T(v))*(tb-top)/(mx-mn),yp=p=>o+lb-p/100*(lb-lt);
+  const path=(f,sc)=>S.map((h,i)=>{const v=f(h);return v==null?'':`${i&&f(S[i-1])!=null?'L':'M'}${x(i).toFixed(1)} ${sc(v).toFixed(1)}`}).join('');
+  const on=hv!=null&&H[hv]&&foldRow(hv,N)===k,cells=S.slice(0,24);
+  const night=cells.map((h,i)=>h.day||i>=S.length-1?'':`<rect x="${x(i).toFixed(1)}" y="${o+top}" width="${(dw+.4).toFixed(1)}" height="${lb-top}" fill="var(--mute)" opacity=".1"/>`).join('');
+  const grid=ticks.map(v=>{const yy=(o+top+(mx-v)*(tb-top)/(mx-mn)).toFixed(1);return `<line x1="${pl}" x2="${W-pr2}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${pl-6}" y="${+yy+4}" text-anchor="end">${v}°</text>`}).join('')+`<line x1="${pl}" x2="${W-pr2}" y1="${o+lb}" y2="${o+lb}" stroke="var(--line)"/><text x="${pl-6}" y="${o+lb-9}" text-anchor="end">%</text>`;
+  const xl=S.map((h,i)=>{const hr=ld(h.t).getUTCHours();if(hr%6)return '';const mid=hr===0,lab=x(i)<pl+12||x(i)>W-pr2-12?'':`<text x="${x(i).toFixed(1)}" y="${o+lb+16}" text-anchor="middle" ${mid?'style="font-weight:600;fill:var(--ink)"':''}>${mid?DOW[ld(h.t).getUTCDay()]:hh(h.t)}</text>`;return `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${o+top}" y2="${o+lb}" stroke="var(--line)" ${mid?'':'stroke-dasharray="2 4"'}/>${lab}`}).join('');
+  const bars=cells.map((h,i)=>h.pop?`<rect x="${(x(i)-(i?dw/2-1:0)).toFixed(1)}" y="${yp(h.pop).toFixed(1)}" width="${(i?dw-2:dw/2-1).toFixed(1)}" height="${(o+lb-yp(h.pop)).toFixed(1)}" rx="1.5" fill="var(--rain)" opacity=".5"/>`:'').join('');
+  const band=`M${S.map((h,i)=>`${x(i).toFixed(1)} ${y(hi(h)).toFixed(1)}`).join('L')}L${S.map((h,i)=>`${x(i).toFixed(1)} ${y(lo(h)).toFixed(1)}`).reverse().join('L')}Z`;
+  // the row's warmest and coldest hour, labelled on the line
+  let iM=0,im=0;S.forEach((h,i)=>{if(h.temp>S[iM].temp)iM=i;if(h.temp<S[im].temp)im=i});
+  const ext=[[iM,-9],[im,17]].map(([i,d])=>`<text x="${Math.max(pl+12,Math.min(W-pr2-12,x(i))).toFixed(1)}" y="${(y(S[i].temp)+d).toFixed(1)}" text-anchor="middle" style="fill:var(--ink);font-weight:600;${halo}">${esc(tf(S[i].temp))}</text>`).join('');
+  let cur='';
+  if(on){const h=H[hv],cx=x(hv-a),bx=Math.max(pl+50,Math.min(W-pr2-50,cx)),dot=(yy,c,q)=>`<circle cx="${cx}" cy="${yy}" r="${q}" fill="${c}" stroke="var(--bg)" stroke-width="2"/>`;
+   cur=`<line x1="${cx}" x2="${cx}" y1="${o+26}" y2="${o+lb}" stroke="var(--ink)" stroke-width="1.5"/><rect x="${bx-50}" y="${o+4}" width="100" height="22" rx="11" fill="var(--ink)"/><text x="${bx}" y="${o+19.5}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${esc(hh(h.t))} · ${esc(tf(h.temp))}</text>${dot(y(h.temp),'var(--acc)',5)}${h.dew!=null?dot(y(h.dew),'var(--dew)',4.5):''}${h.rh!=null?dot(yp(h.rh),'var(--hum)',4.5):''}`}
+  const title=on?'':`<text x="${pl}" y="${o+20}" style="font-weight:600;fill:var(--ink)">${k?esc(when(S[0])):'Now'} to ${esc(when(S[S.length-1]))}</text>`;
+  out+=`${night}${grid}${xl}${bars}<path d="${band}" fill="var(--acc)" opacity=".16"/><path d="${path(h=>h.rh,yp)}" fill="none" stroke="var(--hum)" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(h=>h.dew,y)}" fill="none" stroke="var(--dew)" stroke-width="2.5" stroke-linejoin="round"/>
+ <defs><linearGradient id="tgl${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${o+top}" y2="${o+tb}">${[0,.2,.4,.6,.8,1].map(f=>{const v=mx+(mn-mx)*f;return `<stop offset="${f}" stop-color="${tcol(uF()?(v-32)/1.8:v)}"/>`}).join('')}</linearGradient></defs><path d="${path(h=>h.temp,y)}" fill="none" stroke="url(#tgl${k})" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${ext}${title}${cur}`;
+ }
+ chart.setAttribute('viewBox',`0 0 ${W} ${R*RH}`);chart.innerHTML=out;
+}
+function drawWide(H,W,hv){
+ const Ht=330,pl=40,pr2=44,top=14,pb=290;
  const vals=H.flatMap(h=>[h.lo,h.hi,h.dew,h.e10,h.e90]).filter(v=>v!=null).map(T),mn=Math.floor(Math.min(...vals))-2,mx=Math.ceil(Math.max(...vals))+2;
  const x=i=>pl+i*(W-pl-pr2)/(H.length-1),y=v=>top+(mx-T(v))*(pb-top)/(mx-mn),yv=v=>top+(mx-v)*(pb-top)/(mx-mn),yp=pc=>pb-pc/100*(pb-top);
  const step=(mx-mn)>40?10:5,ticks=[];for(let v=Math.ceil(mn/step)*step;v<=mx;v+=step)ticks.push(v);
@@ -3331,7 +3369,7 @@ function drawChart(){
  const xl=H.map((h,i)=>{const hr=ld(h.t).getUTCHours();if(hr%every)return '';const lab=hr===0?DOW[ld(h.t).getUTCDay()]:hh(h.t);if(x(i)<pl+14||x(i)>W-pr2-10)return '';return `<line x1="${x(i)}" x2="${x(i)}" y1="${top}" y2="${pb}" stroke="var(--line)" ${hr===0?'':'stroke-dasharray="2 4"'}/><text x="${x(i)}" y="${Ht-14}" text-anchor="middle" ${hr===0?'style="font-weight:600;fill:var(--ink)"':''}>${lab}</text>`}).join('');
  const yl=ticks.map(v=>`<line x1="${pl}" x2="${W-pr2}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${yv(v)+4}" text-anchor="end">${v}°</text>`).join('');
  const yr=[0,50,100].map(v=>`<text x="${W-pr2+6}" y="${yp(v)+4}">${v}%</text>`).join('');
- const last=H.length-1,pi=pinIdx(H),hv=pi??state.hover;
+ const last=H.length-1;
  // end-of-line labels, nudged apart so they never overlap
  const labs=[['Temperature','var(--acc)',y(H[last].temp)],['Dew point','var(--dew)',H[last].dew!=null?y(H[last].dew):null],['Humidity','var(--hum)',H[last].rh!=null?yp(H[last].rh):null]].filter(l=>l[2]!=null).sort((a,b)=>a[2]-b[2]);
  for(let k=0;k<labs.length;k++){labs[k][2]=Math.max(top+12,k?Math.max(labs[k][2]-8,labs[k-1][2]+17):labs[k][2]-8)}
@@ -3342,20 +3380,26 @@ function drawChart(){
  <path d="${line(h=>h.rh,yp)}" fill="none" stroke="var(--hum)" stroke-width="2" stroke-dasharray="6 4"/>
  <path d="${line(h=>h.dew)}" fill="none" stroke="var(--dew)" stroke-width="2.5" stroke-linejoin="round"/>
  <defs><linearGradient id="tgl" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${top}" y2="${pb}">${(()=>{const a=uF()?(mx-32)/1.8:mx,b=uF()?(mn-32)/1.8:mn;return [0,.2,.4,.6,.8,1].map(f=>`<stop offset="${f}" stop-color="${tcol(a+(b-a)*f)}"/>`).join('')})()}</linearGradient></defs><path d="${line(h=>h.temp)}" fill="none" stroke="url(#tgl)" stroke-width="3.5" style="filter:drop-shadow(var(--glow) color-mix(in srgb,var(--acc) 50%,transparent))" stroke-linejoin="round" stroke-linecap="round"/>${ltxt}${cursor}`;
- const h=H[hv??0];
+}
+function chartReadout(H,hv,pi){
+ const h=H[hv??0],last=H.length-1;
  $('#ctime').textContent=hv?DOW[ld(h.t).getUTCDay()]+' '+hh(h.t):'Now';$('#cprev').disabled=!hv;$('#cnext').disabled=hv===last;$('#cnow').hidden=pi==null;
  $('#readout').innerHTML=`<span><span class="k" style="color:var(--acc)">${esc(tf(h.temp))}</span> temperature</span><span><span class="k" style="color:var(--dew)">${esc(tf(h.dew))}</span> dew point</span><span><span class="k" style="color:var(--hum)">${h.rh==null?'--':Math.round(h.rh)}%</span> humidity</span><span><span class="k" style="color:var(--rain)">${h.pop==null?'--':Math.round(h.pop)}%</span> chance of precipitation</span><span>${esc(CATNAME[h.cat])} · wind ${esc(spd(h.wind))}</span>${h.e10!=null?`<span>80% range ${esc(tf(h.e10))} to ${esc(tf(h.e90))}</span>`:''}`;
 }
 const chartRO=new ResizeObserver(drawChart);chartRO.observe(chart);
 const chartHours=()=>{const i0=nowIdx();return state.d.hours.slice(i0,i0+SPAN)};
-const chartIdx=(e,n)=>{const r=chart.getBoundingClientRect(),sx=r.width/chart.clientWidth;return Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-40*sx)/(r.width-84*sx)*(n-1))))};
-const pinAt=e=>{const H=chartHours();state.pin=H[chartIdx(e,H.length)]?.t??null;state.hover=null;drawChart()};
+// row: keeps a sideways drag on the row it started in
+const chartRow=(e,n)=>{const r=chart.getBoundingClientRect();return chart.clientWidth<FOLDW?Math.max(0,Math.min(foldRows(n)-1,Math.floor((e.clientY-r.top)/r.height*foldRows(n)))):0};
+const chartIdx=(e,n,row=chartRow(e,n))=>{const r=chart.getBoundingClientRect(),W=chart.clientWidth,px=(e.clientX-r.left)*W/r.width;
+ if(W<FOLDW)return Math.max(row*24,Math.min(n-1,row*24+(row===foldRows(n)-1?24:23),row*24+Math.round((px-FR.pl)/(W-FR.pl-FR.pr)*24)));
+ return Math.max(0,Math.min(n-1,Math.round((px-40)/(W-84)*(n-1))))};
+const pinAt=(e,row)=>{const H=chartHours();state.pin=H[chartIdx(e,H.length,row)]?.t??null;state.hover=null;drawChart()};
 const stepPin=d=>{if(!state.d)return;const H=chartHours(),i=Math.max(0,Math.min(H.length-1,(pinIdx(H)??0)+d));state.pin=H[i]?.t??null;state.hover=null;drawChart()};
 /* tap or drag sideways to place the line; a vertical scroll that starts on the chart leaves it alone */
-{let down=null,drag=false;
- chart.addEventListener('pointerdown',e=>{down=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;drag=false});
+{let down=null,drag=false,row=0;
+ chart.addEventListener('pointerdown',e=>{down=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;drag=false;if(state.d)row=chartRow(e,chartHours().length)});
  chart.addEventListener('pointermove',e=>{if(!state.d)return;
-  if(down){const dx=Math.abs(e.clientX-down[0]),dy=Math.abs(e.clientY-down[1]);if(drag||(dx>8&&dx>dy)){drag=true;pinAt(e)}}
+  if(down){const dx=Math.abs(e.clientX-down[0]),dy=Math.abs(e.clientY-down[1]);if(drag||(dx>8&&dx>dy)){drag=true;pinAt(e,row)}}
   else if(e.pointerType==='mouse'&&pinIdx(chartHours())==null){state.hover=chartIdx(e,chartHours().length);drawChart()}});
  chart.addEventListener('pointerup',()=>{down=null});
  chart.addEventListener('pointercancel',()=>{down=null});

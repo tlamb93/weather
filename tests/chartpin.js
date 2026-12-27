@@ -19,7 +19,11 @@ const {chromium,mockPage,APP,OUT}=require('./mocks');
   await p.click('#cnext');const x2=await line();assert(+x2>+x);assert.notEqual(await time(),t);
   await p.click('#cprev');assert.equal(await line(),x);assert.equal(await time(),t);
   await p.click('#cprev');assert(+await line()<+x);
-  await p.locator('#hrband').screenshot({path:OUT+(mobile?'m':'d')+'_chartpin.png'});
+  if(mobile){ // each row is its own 24 hours: the same spot one row down is one day later
+   const vb=await p.evaluate(()=>document.querySelector('#chart').getAttribute('viewBox').split(' ').map(Number));assert.equal(vb[3],200*3,'three rows');
+   const bx=async()=>{const q=await chart.boundingBox();return q};const seen=[];
+   for(let k=0;k<3;k++){await chart.scrollIntoViewIfNeeded();await p.evaluate(k=>{const c=document.querySelector('#chart');scrollBy(0,c.getBoundingClientRect().top+200*k-250)},k);await p.waitForTimeout(500);const q=await bx();await p.touchscreen.tap(q.x+160,q.y+200*k+80);seen.push([await time(),await line()])}
+   assert.equal(new Set(seen.map(v=>v[1])).size,1,'same column');assert.equal(new Set(seen.map(v=>v[0])).size,3,'three days');assert.equal(new Set(seen.map(v=>v[0].slice(4))).size,1,'same clock time');}
   await p.click('#cnow');assert.equal(await line(),null);assert.equal(await time(),'Now');
   await p.click('#cnext');assert(await line());assert.notEqual(await time(),'Now');
   for(let i=0;i<71;i++)await p.click('#cnext');assert(await p.isDisabled('#cnext'));
