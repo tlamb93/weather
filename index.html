@@ -1666,6 +1666,7 @@ function renderDetails(){
  const nextSun=s0?(Date.now()<s0.rise?['Sunrise',s0.rise]:Date.now()<s0.set?['Sunset',s0.set]:D[1]?.sun?['Sunrise',D[1].sun.rise]:null):null;
  const wdir=cur?.wind_direction_10m??windAt(Date.now())?.dir;
  const T=[
+  {k:'moon',l:'Moon',round:moonSVG(Date.now(),state.place.lat,'',40),gv:'',s:`${phaseName(mo.phase)} · ${Math.round(mo.frac*100)}% lit`},
   {k:'feel',l:'Feels like',v:tf(app),g:tempBar(h.temp,app),s:Math.abs(dApp)<2?'Same as actual':dApp<0?`Wind makes it colder than ${tf(h.temp)}`:`Humidity makes it warmer than ${tf(h.temp)}`},
   {k:'wind',l:'Wind',round:compassG(wdir),gv:`${uMph()?Math.round(h.wind/1.609):Math.round(h.wind)}<small>${uMph()?'mph':'km/h'}</small>`,s:`${wdir!=null?'From '+compass(wdir):''}${h.gust?` · gusts ${spd(h.gust)}`:''}`},
   {k:'pres',l:'Air pressure',round:pressG(p,d3),gv:p==null?'--':`${Math.round(p)}<small>hPa</small>`,s:d3==null?'Average 1013':`${trendWords(d3)[1]}${Math.abs(d3)>=.5?`, ${d3>0?'+':''}${d3.toFixed(1)}/3 h`:''}`},
@@ -1674,8 +1675,7 @@ function renderDetails(){
   {k:'aq',l:'Air quality',round:segArc(aq?.us_aqi??0,300,AQS),gv:aq?.us_aqi==null?'--':Math.round(aq.us_aqi),s:aq?.us_aqi==null?'Unavailable':aqiName(aq.us_aqi)},
   {k:'rain',l:'Rain today',v:D[0].pop==null?'--':Math.round(D[0].pop)+'%',g:`<span class="mbars">${H.slice(i,i+24).map(x=>`<i style="height:${Math.max(6,(x.pop??0)).toFixed(0)}%;opacity:${(x.pop??0)>=30?1:.45}"></i>`).join('')}</span>`,s:(D[0].pr??0)<0.1?'None expected':`About ${pr(D[0].pr)} expected`},
   {k:'vis',l:'Visibility',v:vis==null?'--':uMi()?`${Math.round(vmi)}<small>mi</small>`:`${Math.round(vis/1000)}<small>km</small>`,g:`<span class="vlines">${[1,2,3,4,5].map(n=>`<i style="opacity:${vis==null?.2:clamp(vis/1000/(n*3.2),.08,1).toFixed(2)}"></i>`).join('')}</span>`,s:vis==null?'':vis>=16000?'Crystal clear':vis>=8000?'Clear':vis>=4000?'Slight haze':vis>=1000?'Hazy':'Fog'},
-  {k:'sun',l:nextSun?nextSun[0]:'Sun',v:nextSun?hm(nextSun[1]):'--',g:sunArcG(s0),s:s0?`${nextSun?.[0]==='Sunset'?'Sunrise '+hm(s0.rise):'Sunset '+hm(s0.set)}`:''},
-  {k:'moon',l:'Moon',round:moonSVG(Date.now(),state.place.lat,'',40),gv:'',s:`${phaseName(mo.phase)} · ${Math.round(mo.frac*100)}% lit`}
+  {k:'sun',l:nextSun?nextSun[0]:'Sun',v:nextSun?hm(nextSun[1]):'--',g:sunArcG(s0),s:s0?`${nextSun?.[0]==='Sunset'?'Sunrise '+hm(s0.rise):'Sunset '+hm(s0.set)}`:''}
  ];
  state.tiles=T;
  const hold=$('#tilehold'),det=$('#tiledet');hold.appendChild(det);
