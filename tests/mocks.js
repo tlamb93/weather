@@ -60,6 +60,7 @@ async function mockPage(b,{mobile=false}={}){
  await p.route(/weather\.gov/,r=>r.fulfill({status:404,body:'x'}));
  await p.route(/weather\.gov\/alerts/,r=>r.fulfill({json:{features:[{properties:{event:'Winter Weather Advisory',severity:'Moderate',headline:'Winter Weather Advisory issued December 16 until December 17 at 10 AM EST',description:'* WHAT...Mixed precipitation. Total snow accumulations of up to one inch and ice accumulations of a light glaze.\n\n* WHERE...New York City.',instruction:'Slow down and use caution while traveling.'}}]},headers:{'access-control-allow-origin':'*'}}));
  await p.route(/fonts\./,r=>r.abort());
+ await p.route(/gc\.zgo\.at|goatcounter\.com/,r=>r.abort()); // never count test runs
  await p.route(/leaflet\.min\.js/,r=>r.fulfill({path:require.resolve('leaflet/dist/leaflet.js'),contentType:'application/javascript'}));
  await p.route(/leaflet\.min\.css/,r=>r.fulfill({path:require.resolve('leaflet/dist/leaflet.css'),contentType:'text/css'}));
  await p.route(/basemaps\.cartocdn/,r=>r.fulfill({path:A('base.png'),contentType:'image/png'}));
