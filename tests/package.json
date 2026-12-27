@@ -6,8 +6,9 @@
     "smoke": "node smoke.js",
     "tap": "node tapthrough.js",
     "fx": "node fx.js rain && node fx.js frost && node fx.js heat",
+    "learn": "node learn.js",
     "offline": "node offline.js",
-    "all": "node smoke.js && node chartpin.js && node tapthrough.js && npm run fx && node offline.js"
+    "all": "node smoke.js && node chartpin.js && node learn.js && node tapthrough.js && npm run fx && node offline.js"
   },
   "devDependencies": {
     "leaflet": "1.9.4",

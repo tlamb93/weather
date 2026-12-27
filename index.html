@@ -801,6 +801,11 @@ section.band.coll>.wrap{opacity:1!important;transform:none!important}
 .dewg span,.whyg span,.fact span,.cgc span,.lcmp span{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
 .dewg p{margin:0;font-size:14.5px;line-height:1.45}
 #tdlearn{margin-top:12px}
+#tdwhat{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.45}#tdwhat[hidden]{display:none}
+button.lk{display:inline;border:0;background:none;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;text-shadow:inherit;padding:8px 3px;margin:-8px -3px}
+.pvl button.lk{white-space:nowrap}.pvl:has(button.lk){line-height:1.95}
+#lhint{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:13.5px;opacity:.9}#lhint[hidden]{display:none}#lhint svg{flex:none}
+#lbody .sctab{margin-top:6px}#lbody .sctab div{padding:8px}
 /* learn sheet */
 #learn{position:fixed;inset:0;z-index:150;background:rgba(5,10,25,0);transition:background .25s;display:flex;align-items:flex-end;justify-content:center}
 #learn.open{background:rgba(5,10,25,.45)}
@@ -1058,6 +1063,7 @@ section.band>.wrap{position:relative}
     <div id="now" class="num">--°</div>
     <p id="cond">Gathering forecasts from 7 weather models</p>
     <p id="hilo"></p><p id="normal"></p>
+    <p id="lhint" hidden><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tap an underlined value to learn what it means</p>
     <p id="outlook"></p>
     <div id="nowcast"></div>
     <div id="trust"><div id="agree"></div><p id="acc"></p><div id="status"></div></div>
@@ -1113,7 +1119,7 @@ section.band>.wrap{position:relative}
   <h2>Conditions</h2>
   <div id="dewx"></div>
   <div id="tiles"></div>
-  <div hidden id="tilehold"><div id="tiledet"><div id="tdx"></div><div id="sun"></div><div id="moon"></div><button class="ghost" id="tdlearn" type="button"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span></span></button></div></div>
+  <div hidden id="tilehold"><div id="tiledet"><div id="tdx"></div><div id="sun"></div><div id="moon"></div><p id="tdwhat"></p><button class="ghost" id="tdlearn" type="button"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span></span></button></div></div>
  </div>
 </section>
 
@@ -1344,7 +1350,7 @@ section.band>.wrap{position:relative}
   <div id="track"></div>
   <h3 class="h3t">How the consensus is built</h3>
   <div id="how">
-   <div><h3>Many models, one answer</h3><p>Seven global models are averaged so their individual errors cancel out. The blend beats any single model.</p></div>
+   <div><h3>Many models, one answer</h3><p>Seven global models are averaged, which cancels out many of their individual misses. A single model can still do better in some places; the report card shows how the blend compares where you are.</p></div>
    <div><h3>Weighted by track record</h3><p>Better-verified models count more, then weights are tuned to each model's last month of accuracy where you are. In the US, the forecaster-checked NWS forecast gets extra weight.</p></div>
    <div><h3>Confidence you can see</h3><p>Close agreement means high confidence; spread shows up as shading on the chart and bars. Rain chance is the share of model runs that predict rain.</p></div>
   </div>
@@ -1373,7 +1379,7 @@ section.band>.wrap{position:relative}
 
 <footer class="band" style="padding-block:24px">
  <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
-  <div class="made"><b>Truecast</b> · Version 1.34 · Updated December 26, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+  <div class="made"><b>Truecast</b> · Version 1.35 · Updated December 27, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
  </div>
 </footer>
 
@@ -1600,10 +1606,10 @@ function renderHero(){
  $('#place').innerHTML=esc(state.place.name)+(state.place.sub?`<small>${esc(state.place.sub)}</small>`:'');
  countTo(temp);state.heroT=temp;
  $('#cond').textContent=(a.code!=null&&cat(a.code)===a.cat?DESC[a.code]:CATNAME[a.cat])||CATNAME[a.cat];
- $('#hilo').textContent=`High ${tf(D[0].hi)} · Low ${tf(D[0].lo)} · Feels like ${tf(app)}`;
+ $('#hilo').innerHTML=`High ${tf(D[0].hi)} · Low ${tf(D[0].lo)} · ${lk('feel',`Feels like ${tf(app)}`)}`;$('#lhint').hidden=!!load('wx-learned');
  $('#outlook').textContent=outlook(H,i);
  const n=avail.length+(hasNws?1:0),[,cw]=conf(D[0].sd);
- $('#agree').innerHTML=`${dots(conf(D[0].sd)[0])}<span>${esc(cw)} agreement</span>`;$('#agree').title=`${n} sources${state.d.ens?` and ${state.d.ens.n} forecast runs`:''} agree on today's high within ±${Math.max(.5,dT(D[0].sd)).toFixed(1)}°`;
+ $('#agree').innerHTML=`${dots(conf(D[0].sd)[0])}<span>${lk('conf',`${esc(cw)} agreement`)}</span>`;$('#agree').title=`${n} sources${state.d.ens?` and ${state.d.ens.n} forecast runs`:''} agree on today's high within ±${Math.max(.5,dT(D[0].sd)).toFixed(1)}°`;
  $('#art').innerHTML='';
  $('#status').innerHTML=statusHTML();
 }
@@ -1667,13 +1673,13 @@ function renderDetails(){
   {k:'uv',l:'UV index',round:segArc(uv??0,13,UVS),gv:uv==null?'--':Math.round(uv),s:uv==null?'':`${uv>=11?'Extreme':uv>=8?'Very high':uv>=6?'High':uv>=3?'Moderate':'Low'} · peak today`},
   {k:'aq',l:'Air quality',round:segArc(aq?.us_aqi??0,300,AQS),gv:aq?.us_aqi==null?'--':Math.round(aq.us_aqi),s:aq?.us_aqi==null?'Unavailable':aqiName(aq.us_aqi)},
   {k:'rain',l:'Rain today',v:D[0].pop==null?'--':Math.round(D[0].pop)+'%',g:`<span class="mbars">${H.slice(i,i+24).map(x=>`<i style="height:${Math.max(6,(x.pop??0)).toFixed(0)}%;opacity:${(x.pop??0)>=30?1:.45}"></i>`).join('')}</span>`,s:(D[0].pr??0)<0.1?'None expected':`About ${pr(D[0].pr)} expected`},
-  {k:'vis',l:'Visibility',v:vis==null?'--':uMi()?`${Math.round(vmi)}<small>mi</small>`:`${Math.round(vis/1000)}<small>km</small>`,g:`<span class="vlines">${[1,2,3,4,5].map(n=>`<i style="opacity:${vis==null?.2:clamp(vis/1000/(n*3.2),.08,1).toFixed(2)}"></i>`).join('')}</span>`,s:vis==null?'':vis>=16000?'Crystal clear':vis>=8000?'Clear':vis>=4000?'Slight haze':vis>=1000?'Hazy':'Fog',noDet:true},
+  {k:'vis',l:'Visibility',v:vis==null?'--':uMi()?`${Math.round(vmi)}<small>mi</small>`:`${Math.round(vis/1000)}<small>km</small>`,g:`<span class="vlines">${[1,2,3,4,5].map(n=>`<i style="opacity:${vis==null?.2:clamp(vis/1000/(n*3.2),.08,1).toFixed(2)}"></i>`).join('')}</span>`,s:vis==null?'':vis>=16000?'Crystal clear':vis>=8000?'Clear':vis>=4000?'Slight haze':vis>=1000?'Hazy':'Fog'},
   {k:'sun',l:nextSun?nextSun[0]:'Sun',v:nextSun?hm(nextSun[1]):'--',g:sunArcG(s0),s:s0?`${nextSun?.[0]==='Sunset'?'Sunrise '+hm(s0.rise):'Sunset '+hm(s0.set)}`:''},
   {k:'moon',l:'Moon',round:moonSVG(Date.now(),state.place.lat,'',40),gv:'',s:`${phaseName(mo.phase)} · ${Math.round(mo.frac*100)}% lit`}
  ];
  state.tiles=T;
  const hold=$('#tilehold'),det=$('#tiledet');hold.appendChild(det);
- $('#tiles').innerHTML=T.map((t,j)=>`<button class="tile${t.round?' rnd':''}" data-k="${t.k}" style="order:${j*2}" ${t.noDet?'':`aria-expanded="${state.tile===t.k}"`}><span class="tl">${t.l}</span>${t.round?`<span class="gw">${t.round}<span class="gv">${t.gv}</span></span>`:`<span class="tv">${t.v}</span>${t.g}`}<span class="ts">${esc(t.s)}</span></button>`).join('');
+ $('#tiles').innerHTML=T.map((t,j)=>`<button class="tile${t.round?' rnd':''}" data-k="${t.k}" style="order:${j*2}" aria-expanded="${state.tile===t.k}"><span class="tl">${t.l}</span>${t.round?`<span class="gw">${t.round}<span class="gv">${t.gv}</span></span>`:`<span class="tv">${t.v}</span>${t.g}`}<span class="ts">${esc(t.s)}</span></button>`).join('');
  placeDetail();
 }
 function tileDetailHTML(k){
@@ -1686,6 +1692,7 @@ function tileDetailHTML(k){
  if(k==='uv'){const uv=D[0].sun?.uv??0;return `<h3>${uv>=3?'Protection needed around midday':'No protection needed'}</h3><p>${uv>=8?'Seek shade 10 am–4 pm; burn time under 15 min.':uv>=6?'Sunscreen, hat and sunglasses 10 am–4 pm.':uv>=3?'Sunscreen if outside for long around midday.':'Safe to be outside.'}</p><div class="legend">${[['0–2 Low','#3fbf5f'],['3–5 Moderate','#f5c400'],['6–7 High','#ff8a1f'],['8–10 Very high','#f0453a'],['11+ Extreme','#a35cff']].map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`}
  if(k==='aq'){const v=aq?.us_aqi;return `<h3>${v==null?'Unavailable':aqiName(v)}</h3><p>${v==null?'':v<=50?'Air is clean. Enjoy the outdoors.':v<=100?'Fine for most; unusually sensitive people may notice it.':v<=150?'Sensitive groups should limit long, hard exercise outside.':'Everyone should cut back on outdoor exertion.'}</p><div class="legend">${[['0–50 Good','#3fbf5f'],['51–100 Moderate','#f5c400'],['101–150 Sensitive','#ff8a1f'],['151–200 Unhealthy','#f0453a'],['201+ Very unhealthy','#a35cff']].map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`}
  if(k==='rain'){const v=H.slice(i,i+24);return `<h3>Hour by hour</h3><div class="strip">${v.map(x=>`<div><b>${Math.round(x.pop??0)}%</b><i style="height:${Math.max(3,(x.pop??0)*.5).toFixed(0)}px;opacity:${(x.pop??0)>=30?1:.4}"></i><span>${hh(x.t)}</span></div>`).join('')}</div>`}
+ if(k==='vis'){const v=cur?.visibility,R=SC.vis.rows,row=v==null?null:R[segOf(R,v)];return `<h3>${row?row[1]:'Unavailable'}</h3><p>${v==null?'':v<1000?'Drive slowly with low beams, and leave extra time.':v<4000?'Distant buildings fade out. Use headlights on the road.':v<10000?'Some haze in the distance, no trouble for driving.':'Distant hills and skylines should stand out clearly.'}</p>${v==null?'':scaleBar('vis',v)}`}
  return '';
 }
 function placeDetail(){
@@ -1910,7 +1917,7 @@ function renderReport(){
  band.hidden=false;const C=sc._cons,models=MODELS.filter(m=>sc[m.id]).map(m=>({m,mae:sc[m.id].mae})).sort((a,b)=>a.mae-b.mae);
  const beat=models.filter(x=>x.mae>C.mae).length,typ=models[Math.floor(models.length/2)].mae,rel=C.mae/typ,grade=rel<=.85&&C.mae<1.6?'A':rel<=1?'B':rel<=1.15?'C':'D';
  const last=C.days[C.days.length-1],err=last?last.f-last.o:0,e=v=>`${dT(Math.abs(v)).toFixed(1)}°`;
- {const pct=Math.round((1-rel)*100);$('#acc').title=`Checked against what actually happened here over ${C.n} days`;$('#acc').innerHTML=`<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${pct>=3?`<b>${pct}% more accurate</b> than one model`:`<b>Beat ${beat} of ${models.length}</b> models`}</span>`}
+ {const pct=Math.round((1-rel)*100);$('#acc').title=`Checked against what actually happened here over ${C.n} days`;$('#acc').innerHTML=`<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${pct>=3?`<b>${pct}% closer</b> than a typical model`:`<b>Beat ${beat} of ${models.length}</b> models`}</span>`}
  const days=C.days.slice(-21),mx=Math.max(2,...days.map(d=>Math.abs(d.f-d.o)));
  box.innerHTML=`<div class="rc"><div class="grade g${grade}">${grade}</div><div><b>${beat===models.length?'Beat every single model':`Beat ${beat} of ${models.length} models`}</b><p>Average miss ${e(C.mae)} vs ${e(typ)} for a typical model and ${e(models[0].mae)} for the best one (${esc(models[0].m.name)}), over ${C.n} days.</p>
  ${last?`<p>Last checked day (${esc(new Date(Date.parse(last.dk)).toLocaleDateString([], {month:'short',day:'numeric',timeZone:'UTC'}))}): forecast high ${tf(last.f)}, actual ${tf(last.o)}, ${Math.abs(err)<.5?'spot on':`${e(err)} too ${err>0?'warm':'cold'}`}.</p>`:''}</div></div>
@@ -2229,7 +2236,7 @@ const SC={
  dew:{t:'Dew point · how it feels',tab:'Dew point',u:()=>'°',f:fT,rows:[[-99,'Crisp','Dry feel; dry skin and lips','#f0d39a'],[10,'Very comfortable','Fresh','#a6e3b8'],[13,'Comfortable','Pleasant','#7fd18a'],[16,'Slightly humid','You start to notice it','#d6d84a'],[18,'Muggy','Sticky; sweat lingers','#f5a83a'],[21,'Oppressive','Uncomfortable for most','#ef6a2e'],[24,'Tropical','Miserable; storm fuel','#c7354a']]},
  pres:{t:'Pressure · barometer words',tab:'Pressure',u:()=>'hPa',f:x=>x,rows:[[940,'Stormy','Deep low: gales, heavy rain','#7c2d8c'],[980,'Rain','Wet and windy','#5b6fe0'],[1000,'Change','Unsettled, mixed','#5aa2ff'],[1020,'Fair','Settled, mostly dry','#7fd18a'],[1035,'Very dry','Strong high: clear, calm; fog or frost at night','#f3c74a']]},
  cape:{t:'Storm fuel · CAPE',tab:'Storm fuel',u:()=>'J/kg',f:x=>x,rows:[[0,'Stable','No thunderstorms','#a8d8f5'],[300,'Marginal','Showers; stray thunder','#d6d84a'],[1000,'Moderate','Thunderstorms possible','#f5a83a'],[2500,'Strong','Severe storms possible','#e0402e'],[4000,'Extreme','Violent storms if triggered','#a3202e']]},
- vis:{t:'Visibility',u:()=>uMi()?'mi':'km',f:x=>uMi()?Math.round(x/1609):Math.round(x/1000),rows:[[0,'Fog','Under 1 km','#8a94a6'],[1000,'Mist or haze','1\u20134 km','#a9b4c6'],[4000,'Moderate','4\u201310 km','#c7d4e6'],[10000,'Good','10\u201320 km','#9fd3f5'],[20000,'Excellent','Over 20 km','#5aa2ff']]},
+ vis:{t:'Visibility',u:()=>uMi()?'mi':'km',f:x=>uMi()?Math.round(x/1609):Math.round(x/1000),rows:[[0,'Fog','Buildings nearby disappear','#8a94a6'],[1000,'Mist or haze','Distant buildings fade','#a9b4c6'],[4000,'Moderate','Some haze far off','#c7d4e6'],[10000,'Good','Clear, with a soft horizon','#9fd3f5'],[20000,'Excellent','Hills and skylines stand out','#5aa2ff']]},
  aqi:{t:'US air quality index',u:()=>'',f:x=>x,rows:[[0,'Good','Clean air','#3fbf5f'],[51,'Moderate','Fine for most people','#f5c400'],[101,'Sensitive groups','Limit hard exercise if sensitive','#ff8a1f'],[151,'Unhealthy','Everyone cut back outdoors','#f0453a'],[201,'Very unhealthy','Avoid exertion outside','#a35cff'],[301,'Hazardous','Stay indoors','#7e0023']]},
  pop:{t:'Chance of rain',u:()=>'%',f:x=>x,rows:[[0,'Unlikely','Leave the umbrella','#e2ecf8'],[20,'Slight','Probably dry','#c4dcff'],[40,'Possible','Take a jacket','#94bfff'],[60,'Likely','Plan for it','#5f9fff'],[80,'Very likely','Rain gear','#2f6fe0']]},
  rh:{t:'Relative humidity',u:()=>'%',f:x=>x,rows:[[0,'Very dry','Static shocks, dry skin','#f0d39a'],[30,'Comfortable','Ideal indoors (30\u201350%)','#7fd18a'],[60,'Humid','Damp feel; mould likes it','#8fc4ff'],[85,'Saturated','Mist, dew or fog likely','#5a7fd8']]},
@@ -2240,7 +2247,7 @@ function nowVals(){
  const {hours:H,days:D,cur,aq}=state.d,i=nowIdx(),h=H[i],nx=H.slice(i,i+24),{p}=presSeries();
  const pk=nx.reduce((a,x)=>(x.pr??0)>(a.pr??0)?x:a,nx[0]||h);
  return {wind:[h.wind,'Now'],rain:[(pk?.pr??0),(pk?.pr??0)>=.1?`Heaviest hour, ${hh(pk.t)}`:'Next 24 h: dry'],snow:[h.temp,'At the current temperature'],uv:[D[0].sun?.uv,'Peak today'],feel:[h.app??h.temp,'Now'],dew:[h.dew,'Now'],pres:[p,'Now'],cape:[Math.max(0,...nx.map(x=>x.cape??0)),'Peak next 24 h'],
-  vis:[cur?.visibility,'Now'],aqi:[aq?.us_aqi,'Now'],pop:[D[0].pop,'Today'],rh:[h.rh,'Now'],conf:[D[0].sd,'Today\u2019s high']};
+  vis:[cur?.visibility,'Now'],aqi:[aq?.us_aqi,'Now'],pop:[D[0].pop,'Today'],rh:[h.rh,'Now'],conf:[D[0].sd,'Today\u2019s high'],sun:[D[0].sun?(D[0].sun.set-D[0].sun.rise)/36e5:null,'Today'],moon:[moonIllum(Date.now()).frac*100,'Lit now']};
 }
 const segOf=(rows,v)=>{let j=0;rows.forEach((r,k)=>{if(v>=r[0])j=k});return j};
 function scaleBar(key,v){
@@ -2249,6 +2256,9 @@ function scaleBar(key,v){
  return `<div class="sbar"><div class="sseg">${R.map((r,k)=>`<i style="background:${r[3]}" class="${k===j?'on':''}" title="${esc(r[1])}"></i>`).join('')}</div><b class="smk" style="left:${pos.toFixed(1)}%"></b>
   <div class="sticks">${R.slice(1).map((r,k)=>`<span style="left:${((k+1)/n*100).toFixed(1)}%">${S.f(r[0])}</span>`).join('')}</div></div>`;
 }
+// a value you can tap for its explainer
+const lk=(k,html)=>`<button type="button" class="lk" data-learn="${k}">${html}</button>`;
+const lcT=t=>/^[A-Z]{2}/.test(t)?t:t[0].toLowerCase()+t.slice(1);
 // glossary: what, and a real-life comparison
 const LEARN={
  dew:{t:'Dew point',sc:'dew',w:'The temperature the air would have to cool to for dew to form (100% humidity). It measures the actual moisture in the air, so it is the best guide to how muggy it feels.',c:v=>v>=24?'Like a tropical rainforest.':v>=21?'Like a steamy Gulf Coast summer.':v>=16?'Like a typical humid summer afternoon.':v>=10?'Like a pleasant spring day.':v>=0?'Like crisp autumn air.':'Winter-dry: frost forms instead of dew.'},
@@ -2264,23 +2274,25 @@ const LEARN={
  rain:{t:'Rain rate',sc:'rain',w:'How fast rain falls, as depth per hour. 1 mm means 1 litre of water on every square metre.',c:v=>uIn()?`About ${Math.round(v/25.4*623)} gallons an hour off a 1,000 sq ft roof.`:`About ${Math.round(v*100)} litres an hour off a 100 m² roof.`},
  snow:{t:'Snow ratio',sc:'snow',w:'How deep the snow from 1 unit of melted water would be. Colder air grows lighter, fluffier flakes, so the same moisture makes deeper snow.',c:v=>{const r=v>=2?0:v>=0?6:v>=-3?10:v>=-8?15:v>=-15?20:12;return r?`1 ${uIn()?'inch':'cm'} of rain would make about ${r} ${uIn()?'inches':'cm'} of snow.`:'Too warm: rain, not snow.'}},
  conf:{t:'Forecast confidence',sc:'conf',w:'How far apart the weather models are on the high temperature. When they agree, the forecast is reliable; when they disagree, expect changes.',c:v=>`Models are spread by about ±${dT(v).toFixed(1)}° today.`},
- cloud:{t:'Cloud cover',w:'Share of the sky covered by cloud, in three layers: low (under 2 km), mid (2\u20136 km) and high (over 6 km, ice crystals).',c:()=>'Okta, the meteorologist\u2019s unit, splits the sky into eighths.'}
+ cloud:{t:'Cloud cover',w:'Share of the sky covered by cloud, in three layers: low (under 2 km), mid (2\u20136 km) and high (over 6 km, ice crystals).',c:()=>'Okta, the meteorologist\u2019s unit, splits the sky into eighths.'},
+ sun:{t:'Daylight',q:'Why does day length change?',w:'The time between sunrise and sunset. The Earth is tilted, so your half of the planet leans towards the sun in summer and away from it in winter. Day length changes fastest around the equinoxes in March and September.',c:v=>`The sun is up for about ${Math.round(v/24*100)}% of today.`},
+ moon:{t:'Moon phase',q:'Why does the moon change shape?',w:'How much of the moon\u2019s face is lit, as seen from Earth. The sun always lights half of the moon; as it circles us every 29.5 days, we see more or less of that lit half.',c:v=>v>=90?'Bright enough to cast shadows on a clear night.':v>=40?'Bright enough to hide the fainter stars.':'Dim enough for good stargazing under a clear sky.'}
 };
-const fmtV=(k,v)=>v==null?'--':k==='dew'||k==='feel'||k==='snow'?tf(v):k==='wind'?spd(v):k==='rain'?`${pr(v)}/h`:k==='vis'?(uMi()?`${(v/1609).toFixed(1)} mi`:`${(v/1000).toFixed(1)} km`):k==='pres'?`${Math.round(v)} hPa`:k==='cape'?`${Math.round(v)} J/kg`:k==='conf'?`±${dT(v).toFixed(1)}°`:k==='pop'||k==='rh'?`${Math.round(v)}%`:String(Math.round(v));
+const fmtV=(k,v)=>v==null?'--':k==='dew'||k==='feel'||k==='snow'?tf(v):k==='wind'?spd(v):k==='rain'?`${pr(v)}/h`:k==='vis'?(uMi()?`${(v/1609).toFixed(1)} mi`:`${(v/1000).toFixed(1)} km`):k==='pres'?`${Math.round(v)} hPa`:k==='cape'?`${Math.round(v)} J/kg`:k==='conf'?`±${dT(v).toFixed(1)}°`:k==='sun'?`${Math.floor(Math.round(v*60)/60)} h ${Math.round(v*60)%60} min`:k==='pop'||k==='rh'||k==='moon'?`${Math.round(v)}%`:String(Math.round(v));
 function learnHTML(k){
  const L=LEARN[k];if(!L)return '';const nv=nowVals()[k]||[null,''],v=nv[0],S=L.sc&&SC[L.sc],row=S&&v!=null?S.rows[segOf(S.rows,v)]:null;
  return `<h3 id="lt">${L.t}</h3>${v!=null?`<p class="lnow"><b>${fmtV(k,v)}</b>${row?`<span style="--c:${row[3]}"><i></i>${row[1]}</span>`:''}<small>${esc(nv[1])}</small></p>`:''}
-  <p>${L.w}</p>${S&&v!=null?scaleBar(L.sc,v):''}${v!=null&&L.c?`<p class="lcmp"><span>In real life</span>${esc(L.c(v))}</p>`:''}${S&&SCTABS.includes(L.sc)?`<button class="ghost" data-scale="${L.sc}">See the full ${S.tab.toLowerCase()} scale</button>`:''}`;
+  <p>${L.w}</p>${S&&v!=null?scaleBar(L.sc,v):''}${v!=null&&L.c?`<p class="lcmp"><span>In real life</span>${esc(L.c(v))}</p>`:''}${S?`<button type="button" class="ghost" data-scale="${L.sc}">See the full ${lcT(S.tab||L.t)} scale</button>`:''}`;
 }
-function openLearn(k){if(!LEARN[k]||!state.d)return;const d=$('#learn');$('#lbody').innerHTML=learnHTML(k);d.hidden=false;requestAnimationFrame(()=>d.classList.add('open'));$('#lclose').focus()}
+function openLearn(k){if(!LEARN[k]||!state.d)return;const d=$('#learn');$('#lbody').innerHTML=learnHTML(k);d.hidden=false;d.firstElementChild.scrollTop=0;requestAnimationFrame(()=>d.classList.add('open'));$('#lclose').focus();save('wx-learned',1);$('#lhint').hidden=true}
 function closeLearn(){const d=$('#learn');d.classList.remove('open');setTimeout(()=>d.hidden=true,250)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-learn]');if(b){e.preventDefault();e.stopPropagation();openLearn(b.dataset.learn);return}
- const s=e.target.closest('[data-scale]');if(s&&s.closest('#learn')){closeLearn();state.scaleTab=s.dataset.scale;renderScales();$('#scaleband').scrollIntoView({behavior:'smooth',block:'start'})}},true);
+ const s=e.target.closest('[data-scale]');if(s&&s.closest('#learn')){const k=s.dataset.scale;s.outerHTML=scaleTable(k,nowVals()[k]?.[0]);$('#lbody .sctab').scrollIntoView({behavior:RM()?'instant':'smooth',block:'nearest'})}},true);
 $('#learn').addEventListener('click',e=>{if(e.target.id==='learn')closeLearn()});
 $('#lclose').addEventListener('click',closeLearn);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#learn').hidden)closeLearn()});
-const TILELEARN={feel:'feel',wind:'wind',pres:'pres',hum:'dew',uv:'uv',aq:'aqi',rain:'pop',vis:'vis'};
-function learnBtn(k){const b=$('#tdlearn'),lk=TILELEARN[k];b.hidden=!lk;if(lk){b.dataset.learn=lk;b.lastChild.textContent=`What does ${LEARN[lk].t.toLowerCase()} mean?`}}
+const TILELEARN={feel:'feel',wind:'wind',pres:'pres',hum:'rh',uv:'uv',aq:'aqi',rain:'pop',vis:'vis',sun:'sun',moon:'moon'};
+function learnBtn(k){const b=$('#tdlearn'),lk=TILELEARN[k];L=LEARN[lk],w=$('#tdwhat');b.hidden=w.hidden=!L;if(L){b.dataset.learn=lk;w.textContent=L.w.match(/^.*?\.(?= |$)/)[0];b.lastChild.textContent=L.q||`More about ${lcT(L.t)}`}}
 
 /* dew point explainer */
 function renderDew(){
@@ -2311,12 +2323,16 @@ function renderDew(){
 }
 
 /* scale cards */
+function scaleTable(k,v){
+ const S=SC[k],R=S.rows,j=v!=null?segOf(R,v):-1;
+ const rng=(r,n)=>{const lo=r[0],hi=R[n+1]?.[0];return (n===0&&lo<=-90?`under ${S.f(hi)}`:hi==null?`${S.f(lo)}+`:`${S.f(lo)}\u2013${S.f(hi)}`)};
+ return `<div class="sctab">${R.map((r,n)=>`<div class="${n===j?'on':''}"><i style="background:${r[3]}"></i><span>${rng(r,n)}</span><b>${esc(r[1])}</b><small>${esc(r[2])}</small>${n===j?'<em>You are here</em>':''}</div>`).join('')}</div>`;
+}
 function renderScales(){
- if(!state.d)return;const k=state.scaleTab||'wind',S=SC[k],nv=nowVals()[k],v=nv?.[0],j=v!=null?segOf(S.rows,v):-1,R=S.rows,u=S.u();
+ if(!state.d)return;const k=state.scaleTab||'wind',S=SC[k],nv=nowVals()[k],v=nv?.[0],u=S.u();
  $('#sctabs').innerHTML=SCTABS.map(x=>`<button role="tab" aria-selected="${x===k}" data-t="${x}">${SC[x].tab}</button>`).join('');
- const rng=r=>{const n=R.indexOf(r),lo=r[0],hi=R[n+1]?.[0];return n===0&&lo<=-90?`under ${S.f(hi)}`:hi==null?`${S.f(lo)}+`:`${S.f(lo)}\u2013${S.f(hi)}`};
  $('#scales').innerHTML=`<p class="sctitle">${S.t}${u?` <small>(${u})</small>`:''}${v!=null?` · <b>${esc(nv[1])}: ${fmtV(k,v)}</b>`:''}</p>${v!=null?scaleBar(k,v):''}
- <div class="sctab">${R.map((r,n)=>`<div class="${n===j?'on':''}"><i style="background:${r[3]}"></i><span>${rng(r)}</span><b>${esc(r[1])}</b><small>${esc(r[2])}</small>${n===j?'<em>You are here</em>':''}</div>`).join('')}</div>
+ ${scaleTable(k,v)}
  <p class="cap">${esc(LEARN[k].w)}</p>
  <div class="gloss"><span>Look up:</span>${Object.entries(LEARN).map(([x,L])=>`<button class="chipl" data-learn="${x}">${L.t}</button>`).join('')}</div>`;
 }
@@ -3180,7 +3196,7 @@ function setHTML(){const u=state.u,ord=secOrder(),S=Object.fromEntries(SECS.map(
  <p class="sh4">Share and data</p>
  <p class="hint">Saved places and settings live only on this device. A setup link copies them to another phone or computer.</p>
  <div class="sbtns"><button type="button" class="ghost sm" id="shbtn">Copy setup link</button><button type="button" class="ghost sm" id="replay">Replay intro</button><button type="button" class="ghost sm danger" id="clrbtn">Clear all data</button></div>
- <p class="hint" style="margin-top:18px">Truecast · Version 1.34 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
+ <p class="hint" style="margin-top:18px">Truecast · Version 1.35 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
 function openSettings(at){const d=$('#setx');$('#setbody').innerHTML=setHTML();d.hidden=false;requestAnimationFrame(()=>{d.classList.add('open');if(at==='lay')$('#laysec').scrollIntoView({block:'start'})});d.querySelector('.lx').focus({preventScroll:true})}
 function closeSettings(){const d=$('#setx');d.classList.remove('open');setTimeout(()=>d.hidden=true,250)}
 const redrawSet=()=>{const sh=$('#setx .lsheet'),y=sh.scrollTop;$('#setbody').innerHTML=setHTML();sh.scrollTop=y};
@@ -3214,7 +3230,7 @@ let obStep=0,obSearch=false;
 function obHTML(){const dots=`<div class="obdots">${[0,1,2,3].map(i=>`<i class="${i===obStep?'on':''}"></i>`).join('')}</div>`;
  if(obStep===0)return `${dots}<svg class="oblogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="rgba(255,255,255,.16)"/><circle cx="16" cy="16" r="7" fill="#ffb22e"/><path d="M3 21c5-6 9-8 13-5s8 1 13-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M3 15c5 1 9 5 13 1s8-6 13-3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.8" stroke-linecap="round"/></svg>
   <h1>Truecast</h1><p>One forecast you can trust, built from many.</p>
-  <ul><li><i>7</i><div><b>Blends seven weather models</b><br>Their errors cancel out, so the blend beats any single one.</div></li>
+  <ul><li><i>7</i><div><b>Blends seven weather models</b><br>Averaging them cancels out many of their individual misses.</div></li>
   <li><i>✓</i><div><b>Grades them where you live</b><br>Every day it checks which models were right here and trusts them more.</div></li>
   <li><i>?</i><div><b>Explains itself</b><br>Plain answers up top, the science underneath when you want it.</div></li></ul>
   <div class="obnav"><button type="button" class="obp" data-ob="next">Get started</button></div>`;
@@ -3254,7 +3270,7 @@ const PREV={
  hourband:()=>{const H=state.d.hours,i=nowIdx(),hs=H.slice(i,i+8);return `<div class="pv7 pv8">${hs.map((h,k)=>`<div><span>${k?hh(h.t).replace(':00','').replace(' ',''):'Now'}</span>${icon(h.cat,h.day)}<b style="color:${tcol(h.temp)}">${tf(h.temp)}</b><i>${(h.pop??0)>=20?Math.round(h.pop)+'%':''}</i></div>`).join('')}</div><p class="pvs">${esc(hourSummary(H.slice(i,i+24)))}</p>`},
  outband:()=>{const D=state.d.days.slice(0,7);return `<div class="pv7">${D.map((d,i)=>`<div><span>${i?DOW[ld(d.t).getUTCDay()]:'Today'}</span>${icon(d.cat,true)}<b style="color:${tcol(d.hi)}">${tf(d.hi)}</b><small>${tf(d.lo)}</small><i>${d.pop!=null&&d.pop>=20?Math.round(d.pop)+'%':''}</i></div>`).join('')}</div>`},
  tileband:()=>{const {hours:H,days:D,cur,aq}=state.d,h=H[nowIdx()],{p,d3}=presSeries(),wd=cur?.wind_direction_10m??windAt(Date.now())?.dir,uv=D[0].sun?.uv;
-  return pvItems([`Feels <b>${tf(h.app??h.temp)}</b>`,`Wind <b>${spd(h.wind)}</b>${wd!=null?' '+compass(wd):''}`,p!=null?`<b>${Math.round(p)}</b> hPa${d3!=null?', '+trendWords(d3)[1].toLowerCase():''}`:'',`Humidity <b>${Math.round(h.rh??0)}%</b>`,uv!=null?`UV <b>${Math.round(uv)}</b>`:'',aq?.us_aqi!=null?`AQI <b>${Math.round(aq.us_aqi)}</b>`:''])},
+  return pvItems([lk('feel',`Feels <b>${tf(h.app??h.temp)}</b>`),lk('wind',`Wind <b>${spd(h.wind)}</b>${wd!=null?' '+compass(wd):''}`),p!=null?lk('pres',`<b>${Math.round(p)}</b> hPa${d3!=null?', '+trendWords(d3)[1].toLowerCase():''}`):'',lk('rh',`Humidity <b>${Math.round(h.rh??0)}%</b>`),uv!=null?lk('uv',`UV <b>${Math.round(uv)}</b>`):'',aq?.us_aqi!=null?lk('aqi',`AQI <b>${Math.round(aq.us_aqi)}</b>`):''])},
  shouldband:()=>pvPills(shouldI().map(x=>`<span class="pd ${x.tone}">${esc(QSHORT[x.q]||x.q.replace(/\?$/,''))} <b>${esc(x.ans)}</b></span>`)),
  actband:()=>{const a=[...document.querySelectorAll('#acts>div')].filter(d=>!/No good window/.test(d.textContent)).slice(0,4).map(d=>`<span class="pd good">${esc(d.querySelector('h4')?.textContent||'')} <b>${esc(d.querySelector('b')?.textContent||'')}</b></span>`);return a.length?pvPills(a):'No great windows in the next 36 hours.'},
  feel:()=>{const w=$('#feelNow .wearlab')?.nextElementSibling;return `${esc(pvTxt('#feelNow .big').replace(/\.+$/,''))}${w?`. Wear: ${esc([...w.children].map(x=>x.textContent.toLowerCase()).join(', '))}`:''}`},

@@ -62,7 +62,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
   4. If it can be empty, have the renderer set `el.hidden`.
 - **`render()`:** draws the top of the Now tab synchronously, then the rest in slices of about 10 ms with `setTimeout` (cancelled by a newer render). Each renderer runs inside try/catch, so one failure can't blank the page.
 - **`loadExtras(p)`:** loads every extra in parallel and calls `render()` again. The climate record is fetched afterwards and triggers one more render when it arrives.
-- **localStorage keys:** all start with `wx-` (`wx-place`, `wx-saved`, `wx-prefs`, `wx-u`, `wx-onb`, `wx-last` for the offline copy, `wx-commute`, `wx-plan`, and per-place caches `wx-clim2-`, `wx-lclim2-`, `wx-year2-`, `wx-score2-`, `wx-garden-` and `wx-snap-`). A clean-up at start-up removes stale climate periods and per-place caches older than 30 days. `wx-units` is the old single-units key, read once for migration.
+- **localStorage keys:** all start with `wx-` (`wx-place`, `wx-saved`, `wx-prefs`, `wx-u`, `wx-onb`, `wx-last` for the offline copy, `wx-commute`, `wx-plan`, `wx-learned` (an explainer has been opened, so the hero hint stays hidden), and per-place caches `wx-clim2-`, `wx-lclim2-`, `wx-year2-`, `wx-score2-`, `wx-garden-` and `wx-snap-`). A clean-up at start-up removes stale climate periods and per-place caches older than 30 days. `wx-units` is the old single-units key, read once for migration.
 - **Other pieces:**
   - Settings sheet `#setx` and onboarding `#onb`.
   - Setup share link `#setup=<base64url>`.
@@ -71,7 +71,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 
 ## Version and release
 
-- **Version:** shown in two places in `index.html`: the footer ("Version 1.34 · Updated <date>") and the Settings text ("Truecast · Version 1.34"). Bump both, by 0.01 per round of changes.
+- **Version:** shown in two places in `index.html`: the footer ("Version 1.35 · Updated <date>") and the Settings text ("Truecast · Version 1.35"). Bump both, by 0.01 per round of changes.
 - **Commit and push:** commit to `main` and push. GitHub Pages deploys it.
 
 ## Testing (`tests/`)
@@ -85,6 +85,7 @@ node smoke.js                  # every section, desktop and phone, screenshots; 
 node tapthrough.js             # clicks every button in all 4 tabs; pass = "errors 0" and "pageerrors total 0"
 node chartpin.js               # the 72-hour line stays put and the arrows move it; pass = "chartpin ok"
 node fx.js rain                # also frost, heat; pass = "ok anim fx-<name>"
+node learn.js                  # explainers open from the hero, previews and all 10 tiles, and show the full scale; pass = "learn ok"
 node offline.js                # pass = "Offline · showing the forecast from …"
 ```
 
@@ -119,3 +120,4 @@ node offline.js                # pass = "Offline · showing the forecast from �
   - Bigger tap areas, a daytime scrim behind the hero text, dead code removed.
 - **1.33:** the 72-hour chart's line stays where it is tapped (`state.pin`, stored as a time), with one-hour arrows and a Clear button. Test: `node chartpin.js`.
 - **1.34:** under 700 px wide, the 72-hour chart folds into three stacked 24-hour rows (`drawFolded()`, sizes in `FR`) with a shared temperature scale and a separate lane for rain chance and humidity. Wider screens keep the single chart (`drawWide()`).
+- **1.35:** explainers are easier to reach: `lk(key, html)` makes any value tappable (hero feels like and agreement, folded Conditions preview), a one-time hint in the hero, a one-line meaning in every tile, new visibility detail, daylight and moon explainers. "See the full scale" opens inside the sheet (`scaleTable()`), so it works in every tab and view. The text no longer claims the blend beats every single model. Test: `node learn.js`.
