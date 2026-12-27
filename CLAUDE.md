@@ -34,7 +34,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
   - Archive / ERA5: normals and records from 1940, the last year, and recent truth for scoring.
   - Air quality, marine, geocoding, and 15-minute nowcast (`minutely_15`).
 - **NWS api.weather.gov:** gridpoint forecast and active alerts (US only).
-- **Radar (being tested, last in Explore):**
+- **Radar (bottom of the Now tab):**
   - US: NOAA NEXRAD tiles from the Iowa Environmental Mesonet (`mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913{-mXXm}/鈥), 11 frames, 5 minutes apart.
   - Elsewhere: RainViewer (`api.rainviewer.com/public/weather-maps.json`, max native zoom 7).
   - Base map: CARTO light/dark tiles with `?key=` (`CARTO_KEY`, the owner's own key; public by nature, so it is limited to `tlamb93.github.io`: other sites, local copies and requests with no referrer get a 403). Map library: Leaflet 1.9.4, lazy-loaded from cdnjs only when the radar section is visible and open.
@@ -49,7 +49,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 - **Preferences:** `P`, saved as `wx-prefs`:
   - `mode` ('simple' or 'full'), `ints` (interests), `theme`, `calm` (reduced motion), `order`, `hide`.
   - `open` (sections that are expanded; everything else starts folded) and `tab`.
-  - `hrv` and `rwip` are one-time migration flags.
+  - `hrv`, `rwip` and `rnow` are one-time migration flags.
 - **Section registry:**
   - `SECS` entries are `[id, name, simpleFlag, interestTag, description]`.
   - `TAB` maps a section id to its tab (now, week, explore or history). `SHORT` holds the jump-chip label and `PREV` the preview shown while folded.
@@ -71,7 +71,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 
 ## Version and release
 
-- **Version:** shown in two places in `index.html`: the footer ("Version 1.36 路 Updated <date>") and the Settings text ("Truecast 路 Version 1.36"). Bump both, by 0.01 per round of changes.
+- **Version:** shown in two places in `index.html`: the footer ("Version 1.37 路 Updated <date>") and the Settings text ("Truecast 路 Version 1.37"). Bump both, by 0.01 per round of changes.
 - **Commit and push:** commit to `main` and push. GitHub Pages deploys it.
 
 ## Testing (`tests/`)
@@ -122,4 +122,5 @@ node offline.js                # pass = "Offline 路 showing the forecast from 鈥
 - **1.33:** the 72-hour chart's line stays where it is tapped (`state.pin`, stored as a time), with one-hour arrows and a Clear button. Test: `node chartpin.js`.
 - **1.34:** under 700 px wide, the 72-hour chart folds into three stacked 24-hour rows (`drawFolded()`, sizes in `FR`) with a shared temperature scale and a separate lane for rain chance and humidity. Wider screens keep the single chart (`drawWide()`).
 - **1.35:** explainers are easier to reach: `lk(key, html)` makes any value tappable (hero feels like and agreement, folded Conditions preview), a one-time hint in the hero, a one-line meaning in every tile, new visibility detail, daylight and moon explainers. The Moon tile comes first in Conditions. "See the full scale" opens inside the sheet (`scaleTable()`), so it works in every tab and view. The text no longer claims the blend beats every single model. Test: `node learn.js`.
-- **1.36:** Doppler radar moved out of Now at the owner's request, into a folded "being tested" section that `secOrder()` always puts last in Explore; hidden in Simple. The CARTO base map now sends the owner's key. `radarMsg(text, part)` shows a plain message with Try again (`radarRetry()`) when the map, the rain images or the library fail. Once the owner has checked it on their iPhone, move it back: title, notice, `secOrder()`, `SECS`, `TAB`, `SHORT`, `PREV`. Test: `node radar.js`.
+- **1.36:** Doppler radar moved out of Now at the owner's request, into a folded "being tested" section that `secOrder()` always puts last in Explore; hidden in Simple. The CARTO base map now sends the owner's key. `radarMsg(text, part)` shows a plain message with Try again (`radarRetry()`) when the map, the rain images or the library fail. Test: `node radar.js`.
+- **1.37:** the owner checked the radar on their iPhone and it works, so it is back at the bottom of Now (folded, in both views) without the "being tested" label.
