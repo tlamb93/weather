@@ -502,6 +502,7 @@ section.band>.wrap>h2::before,#behind>summary h2::before{width:22px;height:22px;
 .ha,.hg,.hmark span{font-size:11.5px}
 .pd{font-size:13.5px}
 /* radar */
+.rwip{border:2px dashed var(--line);border-radius:18px;padding:16px 18px;max-width:62ch}.rwip b{font:500 18px/1.3 Outfit,sans-serif}.rwip p{margin:6px 0 0;line-height:1.45}
 #rsum{margin:0 0 10px;font-weight:500}
 #rsum:empty{display:none}
 #radar{position:relative;height:min(62vh,460px);min-height:300px;border-radius:18px;overflow:hidden;background:var(--soft);isolation:isolate}
@@ -1360,13 +1361,16 @@ section.band>.wrap{position:relative}
 
 <section class="band" id="radarband">
  <div class="wrap">
-  <h2>Doppler radar</h2>
+  <h2>Doppler radar (under construction)</h2>
+  <div class="rwip" id="rwip"><b>Not ready to use yet</b><p>The radar map needs an API key (an access code from the map provider) that isn’t set up yet. Until then, no map loads here.</p><p>For rain timing now, use the next-3-hours line at the top of the Now tab, or Hour by hour.</p></div>
+  <div id="rlive" hidden>
   <p id="rsum"></p>
   <div id="radar"><div id="rmap" role="application" aria-label="Radar map"></div><button type="button" id="rcover">Tap to move the map</button><div id="rmsg" hidden></div>
    <div id="rtl"><button type="button" id="rme" aria-label="Centre on this place" title="Centre on this place"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
   <div id="rctl"><button type="button" id="rplay" aria-label="Pause"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path class="pa" d="M6 4h3v12H6zM11 4h3v12h-3z" fill="currentColor"/><path class="pl" d="M6 4l10 6-10 6z" fill="currentColor"/></svg></button><input type="range" id="rtime" min="0" max="0" value="0" aria-label="Radar time"><span id="rlab"></span></div>
   <div class="rleg" aria-hidden="true"><span>Light</span><i></i><span>Heavy</span><span class="rlh">Hail or severe storms</span></div>
   <p class="cap" id="rsrc"></p>
+  </div>
  </div>
 </section>
 
@@ -1379,7 +1383,7 @@ section.band>.wrap{position:relative}
 
 <footer class="band" style="padding-block:24px">
  <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
-  <div class="made"><b>Truecast</b> · Version 1.35 · Updated December 27, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+  <div class="made"><b>Truecast</b> · Version 1.36 · Updated December 27, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
  </div>
 </footer>
 
@@ -1421,7 +1425,7 @@ state.u={...(state.units==='us'?U_US:U_M),...(load('wx-u')||{})};
 const P=Object.assign({mode:'simple',ints:['run','dog','commute','stars'],theme:'auto',calm:false,order:null,hide:[],open:[]},
  load('wx-prefs')||(load('wx-place')?{mode:'full',ints:['kids','golf','run','cycle','dog','commute','garden','stars']}:{}));
 if(!P.hrv){P.hrv=1;if(!P.open.includes('hourband'))P.open=[...P.open,'hourband']}
-if(!P.rdv){P.rdv=1;if(!P.open.includes('radarband'))P.open=[...P.open,'radarband']}
+if(!P.rwip){P.rwip=1;P.open=P.open.filter(x=>x!=='radarband')} // radar is under construction: fold it once for everyone
 const savePrefs=()=>save('wx-prefs',P),hasI=k=>k.split('|').some(x=>P.ints.includes(x));
 const RM=()=>P.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const uF=()=>state.u.t==='F',uMph=()=>state.u.w==='mph',uIn=()=>state.u.r==='in',u12=()=>state.u.c===12,uMi=()=>state.u.d==='mi';
@@ -2962,7 +2966,10 @@ async function radarFrames(p){
   return [50,45,40,35,30,25,20,15,10,5,0].map(m=>({t:st-m*6e4,url:`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913${m?`-m${String(m).padStart(2,'0')}m`:''}/{z}/{x}/{y}.png`,max:12,src:'NOAA NEXRAD via Iowa Environmental Mesonet'}))}
  const r=await getJSON('https://api.rainviewer.com/public/weather-maps.json');const past=r?.radar?.past||[];
  return past.slice(-10).map(f=>({t:f.time*1000,url:`${r.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,max:7,src:'RainViewer'}))}
-function radarShown(){const el=$('#radarband');return el&&!el.hidden&&!el.classList.contains('uhide')&&!el.classList.contains('offtab')&&!el.classList.contains('coll')&&$('#rmap').clientWidth>0}
+// Set to true once the base map has its API key; also restore the section's title, notice, tab and order (see CLAUDE.md)
+const RADAR_READY=false;
+if(RADAR_READY){$('#rwip').hidden=true;$('#rlive').hidden=false}
+function radarShown(){const el=$('#radarband');return RADAR_READY&&el&&!el.hidden&&!el.classList.contains('uhide')&&!el.classList.contains('offtab')&&!el.classList.contains('coll')&&$('#rmap').clientWidth>0}
 function renderRadar(){if(!radarShown())return radarStop();radarGo()}
 async function radarGo(){
  if(!state.place||!radarShown())return radarStop();
@@ -3109,16 +3116,16 @@ const SECS=[
  ['persband','Climate personality',0,'','Your climate and its twin cities'],
  ['repband','Forecast report card',0,'','How accurate the blend has been here'],
  ['scaleband','Weather scales',0,'','What the numbers mean'],
- ['radarband','Doppler radar',1,'','Live rain and snow loop around you'],
- ['behindband','Behind the forecast',0,'','Models, weights and track record']];
+ ['behindband','Behind the forecast',0,'','Models, weights and track record'],
+ ['radarband','Doppler radar (under construction)',0,'','Not ready to use: needs an API key']];
 const INTS=[['kids','Kids and playgrounds'],['golf','Golf'],['run','Running'],['cycle','Cycling'],['dog','Dog walks'],['beach','Beach'],['fish','Fishing'],['photo','Photography'],['commute','Commuting'],['garden','Gardening'],['stars','Stargazing'],['ski','Snow sports']];
-const secOrder=()=>{const all=SECS.map(x=>x[0]),o=(P.order||[]).filter(id=>all.includes(id));all.forEach((id,i)=>{if(o.includes(id))return;const prev=all.slice(0,i).reverse().find(x=>o.includes(x));o.splice(prev?o.indexOf(prev)+1:0,0,id)});return o};
+const secOrder=()=>{const all=SECS.map(x=>x[0]),o=(P.order||[]).filter(id=>all.includes(id));all.forEach((id,i)=>{if(o.includes(id))return;const prev=all.slice(0,i).reverse().find(x=>o.includes(x));o.splice(prev?o.indexOf(prev)+1:0,0,id)});return RADAR_READY?o:[...o.filter(id=>id!=='radarband'),'radarband']};
 const TAB={hazband:'now',hourband:'now',snowband:'now',tileband:'now',shouldband:'now',actband:'now',feel:'now',cmband:'now',chgband:'now',
  outband:'week',hrband:'week',skylineband:'week',airband:'week',coastband:'week',planband:'week',cmpband:'week',confband:'week',gardenband:'week',
  whyband:'explore',windband:'explore',atmoband:'explore',cloudband:'explore',skyband:'explore',dayband:'explore',scaleband:'explore',behindband:'explore',
- radarband:'now',recband:'history',histband:'history',seasonband:'history',streakband:'history',yearband:'history',persband:'history',repband:'history'};
+ radarband:'explore',recband:'history',histband:'history',seasonband:'history',streakband:'history',yearband:'history',persband:'history',repband:'history'};
 const TABNAME={now:'Now',week:'Week',explore:'Explore',history:'History'};
-const SHORT={hazband:'Heads up',hourband:'Hourly',snowband:'Snow',tileband:'Conditions',shouldband:'Should I',actband:'Best times',feel:'What to wear',cmband:'Commute',chgband:'Changes',outband:'7-day',hrband:'72 hours',skylineband:'Rain',airband:'Air',coastband:'Coast',planband:'Plan',cmpband:'Places',confband:'Confidence',gardenband:'Garden',whyband:'Why today',windband:'Wind',atmoband:'Air above',cloudband:'Clouds',skyband:'Sky',dayband:'Daylight',scaleband:'Scales',behindband:'Models',radarband:'Radar',recband:'Records',histband:'History',seasonband:'Season',streakband:'Streaks',yearband:'Your year',persband:'Personality',repband:'Report card'};
+const SHORT={hazband:'Heads up',hourband:'Hourly',snowband:'Snow',tileband:'Conditions',shouldband:'Should I',actband:'Best times',feel:'What to wear',cmband:'Commute',chgband:'Changes',outband:'7-day',hrband:'72 hours',skylineband:'Rain',airband:'Air',coastband:'Coast',planband:'Plan',cmpband:'Places',confband:'Confidence',gardenband:'Garden',whyband:'Why today',windband:'Wind',atmoband:'Air above',cloudband:'Clouds',skyband:'Sky',dayband:'Daylight',scaleband:'Scales',behindband:'Models',radarband:'Radar (not ready)',recband:'Records',histband:'History',seasonband:'Season',streakband:'Streaks',yearband:'Your year',persband:'Personality',repband:'Report card'};
 if(!TABNAME[P.tab])P.tab='now';
 const secShown=([id,,simple,tag])=>!P.hide.includes(id)&&(P.mode==='full'||!!simple||(!!tag&&hasI(tag)));
 function applyLayout(){
@@ -3196,7 +3203,7 @@ function setHTML(){const u=state.u,ord=secOrder(),S=Object.fromEntries(SECS.map(
  <p class="sh4">Share and data</p>
  <p class="hint">Saved places and settings live only on this device. A setup link copies them to another phone or computer.</p>
  <div class="sbtns"><button type="button" class="ghost sm" id="shbtn">Copy setup link</button><button type="button" class="ghost sm" id="replay">Replay intro</button><button type="button" class="ghost sm danger" id="clrbtn">Clear all data</button></div>
- <p class="hint" style="margin-top:18px">Truecast · Version 1.35 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
+ <p class="hint" style="margin-top:18px">Truecast · Version 1.36 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
 function openSettings(at){const d=$('#setx');$('#setbody').innerHTML=setHTML();d.hidden=false;requestAnimationFrame(()=>{d.classList.add('open');if(at==='lay')$('#laysec').scrollIntoView({block:'start'})});d.querySelector('.lx').focus({preventScroll:true})}
 function closeSettings(){const d=$('#setx');d.classList.remove('open');setTimeout(()=>d.hidden=true,250)}
 const redrawSet=()=>{const sh=$('#setx .lsheet'),y=sh.scrollTop;$('#setbody').innerHTML=setHTML();sh.scrollTop=y};
@@ -3288,7 +3295,7 @@ const PREV={
   return `<b>${Math.floor(m/60)} h ${m%60} min</b> of daylight today, ${hm(a.rise)} to ${hm(a.set)}${b?`; ${dm===0?'about the same':`${Math.abs(dm)} min ${dm>0?'longer':'shorter'}`} tomorrow`:''}.`},
  repband:()=>pvTxt('#acc span')?esc(pvTxt('#acc span'))+'.':'',
  yearband:()=>'',
- radarband:()=>{const t=pvTxt('#nowcast b');return t?esc(t)+' Open for the live radar loop.':'Open for the live rain and snow loop around you.'},
+ radarband:()=>'Not ready to use yet. The map needs an API key.',
  planband:()=>'Pick a day, time and place to check the weather for an event.',
  scaleband:()=>'Beaufort wind, rain rate, snow ratio, UV, feels like, dew point, pressure and storm fuel, with today marked.'};
 function pvGeneric(el){const c=[...el.querySelectorAll('.wrap p,.wrap li,.wrap .whyh,.wrap h3,.wrap b')].filter(x=>!x.closest('.csum,.sub,svg,button,label,select')&&x.textContent.trim().length>=25)[0];return c?esc(pvSent(c.textContent)):''}
