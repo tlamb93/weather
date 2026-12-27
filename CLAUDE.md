@@ -37,7 +37,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 - **Radar (being tested, last in Explore):**
   - US: NOAA NEXRAD tiles from the Iowa Environmental Mesonet (`mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913{-mXXm}/…`), 11 frames, 5 minutes apart.
   - Elsewhere: RainViewer (`api.rainviewer.com/public/weather-maps.json`, max native zoom 7).
-  - Base map: CARTO light/dark tiles with `?key=` (`CARTO_KEY`, the owner's own key; public by nature, so it should be limited to `tlamb93.github.io` in CARTO's dashboard). Map library: Leaflet 1.9.4, lazy-loaded from cdnjs only when the radar section is visible and open.
+  - Base map: CARTO light/dark tiles with `?key=` (`CARTO_KEY`, the owner's own key; public by nature, so it is limited to `tlamb93.github.io`: other sites, local copies and requests with no referrer get a 403). Map library: Leaflet 1.9.4, lazy-loaded from cdnjs only when the radar section is visible and open.
 - **Climate fetch:** the 86-year climate record is 86 small archive requests, one per year, for 5 weeks around today. It is deliberately not one big request: Open-Meteo counts long ranges as many calls against its free limit. It runs after everything else and is cached in localStorage per place and per half-month.
 
 ## How the code is organised (inside `index.html`)

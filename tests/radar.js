@@ -15,7 +15,7 @@ const FAIL={none:null,library:/leaflet\.min\.js/,rain:/mesonet\.agron\.iastate\.
   const m1=await msg();ok(!!m1===!!re,name+' message: '+m1);if(re)ok(/Try again/.test(m1),name+' no retry');
   await p.locator('#radar').scrollIntoViewIfNeeded();await p.screenshot({path:`${OUT}radar_${name}.png`});
   if(re){broken=false;await p.click('#rretry');await p.waitForTimeout(3500);ok(!(await msg()),name+' did not recover: '+await msg())}
-  const base=maps.filter(u=>/cartocdn/.test(u));ok(base.length&&base.every(u=>/\?key=/.test(u)),name+' base map without key');
+  const base=maps.filter(u=>/cartocdn/.test(u));ok(base.length&&base.every(u=>/\?key=cb1_/.test(u)),name+' base map without key');
   ok(await p.evaluate(()=>document.querySelectorAll('#rmap .leaflet-tile-loaded').length>4),name+' no tiles');
   if(name==='none'){await p.click('#jump [data-vmode=simple]');await p.waitForTimeout(300);ok(await p.evaluate(()=>document.querySelector('#radarband').classList.contains('uhide')),'shown in Simple')}
   await p.close()}));

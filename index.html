@@ -2960,8 +2960,8 @@ function leaflet(){if(window.L)return Promise.resolve(window.L);if(RDR.lib)retur
  RDR.lib=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(c);
   const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=()=>res(window.L);j.onerror=()=>{RDR.lib=null;rej(new Error('leaflet'))};document.head.append(j)});return RDR.lib}
 const radUS=p=>state.d?.hasNws?true:(p.lat>24&&p.lat<49.5&&p.lon>-125&&p.lon<-66.5)||(p.lat>51&&p.lat<72&&p.lon>-170&&p.lon<-129)||(p.lat>18.5&&p.lat<22.6&&p.lon>-161&&p.lon<-154);
-// CARTO base map key. Every visitor's browser sends it, so it can't be secret: limit it to tlamb93.github.io in CARTO's dashboard.
-const CARTO_KEY=''; // waiting for the owner's restricted key
+// CARTO base map key. Every visitor's browser sends it, so it can't be secret. It only works on tlamb93.github.io (CARTO checks the referrer), so the page must keep sending one.
+const CARTO_KEY='cb1_5vs7_2_32f61218731e6bbd66833141';
 // what went wrong, by part: 'radar' (rain images, or everything) and 'base' (background map); '' clears it
 const RMSG={radar:'',base:''};
 function radarMsg(t,part='radar'){RMSG[part]=t||'';const m=$('#rmsg'),x=RMSG.radar||RMSG.base;$('#radarband').classList.toggle('rfail',!!RMSG.radar);
@@ -2985,7 +2985,7 @@ async function radarGo(){
   RDR.me=L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2.5,fillColor:'#1f6fe0',fillOpacity:1}).addTo(RDR.map);
   new IntersectionObserver(es=>{if(!es[0].isIntersecting)radarLock()}).observe($('#radar'))}
  const bk=dark?'dark_all':'light_all';
- if(RDR.bk!==bk){if(RDR.base)RDR.base.remove();RDR.bk=bk;let ok=0,bad=0;const base=RDR.base=L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/${bk}/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`,{maxZoom:19,attribution:'© OpenStreetMap contributors © CARTO'});radarMsg('','base');
+ if(RDR.bk!==bk){if(RDR.base)RDR.base.remove();RDR.bk=bk;let ok=0,bad=0;const base=RDR.base=L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/${bk}/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`,{maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',attribution:'© OpenStreetMap contributors © CARTO'});radarMsg('','base');
   base.on('tileload',()=>{if(++ok===1&&RDR.base===base)radarMsg('','base')});base.on('tileerror',()=>{if(++bad>=3&&!ok&&RDR.base===base)radarMsg("The background map isn't loading, so places won't show.",'base')});base.addTo(RDR.map);RDR.base.bringToBack()}
  RDR.map.invalidateSize();
  const fresh=Date.now()-(RDR.at||0)>5*6e4;
