@@ -41,10 +41,10 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**.
 - **Data art:** climate stripes for this time of year since 1940; **your year in weather** as a 365-day temperature spiral or a calendar heatmap (temperature against normal, or rain) with the year's extremes; a **spaghetti plot** of every ensemble run; and a **wind rose** for the past 30 days or the next 7.
 - **More ways to see it:** a **comfort map** (temperature against dew point, with the past and next 24 hours as a trail), a **barograph** of the past and next 3 days, a **rain skyline** for the next 48 hours, **daylight through the year** with twilight and clock changes, and **the air above you**: a 48-hour slice of temperature, cloud, wind and the freezing level up to airliner height.
 - **How your weather compares:** a **climate personality** with a fingerprint chart and climate twin among 24 world cities; today's **weather twins** around the world and which time of year today's high is typical of; a **records watch** for the week ahead; **streaks and oddities** (dry and frost streaks, warm runs, the wildest swings); and a **season scorecard** against local normals.
-- **Doppler radar (under construction, not ready to use):** a folded placeholder at the very end of the Explore tab, in the Enthusiast view only. The map needs an API key that isn't set up yet, so nothing loads.
+- **Doppler radar (being tested):** a folded section at the very end of the Explore tab, in the Enthusiast view only. It loops recent rain and snow with play, pause and a time slider, from NOAA NEXRAD (via the Iowa Environmental Mesonet) in the US and RainViewer elsewhere, on CARTO base maps. If it can't load, it says so and offers Try again.
 
 ## How it works
-- A plain static site (`index.html`) with no build step and no API keys.
+- A plain static site (`index.html`) with no build step. The only key is for the radar's CARTO base map.
 - Forecast data comes from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) and [api.weather.gov](https://www.weather.gov/documentation/services-web-api).
 - Each model is weighted by a heuristic drawn from published verification rankings. The spread between models sets the confidence rating.
 - The chance of precipitation is the weighted share of models that predict it, blended with the NWS probability where available.

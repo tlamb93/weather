@@ -25,7 +25,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 | `manifest.json`, `icons/` | Home-screen app name ("Truecast") and icons. |
 | `tests/` | Playwright browser tests with every API mocked (see Testing). |
 
-## Data sources (all free, no API keys)
+## Data sources (all free; only the radar's base map has a key)
 
 - **Open-Meteo:**
   - Multi-model forecast (ECMWF IFS, UKMO, ICON, Météo-France, GFS, GEM, JMA).
@@ -34,10 +34,10 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
   - Archive / ERA5: normals and records from 1940, the last year, and recent truth for scoring.
   - Air quality, marine, geocoding, and 15-minute nowcast (`minutely_15`).
 - **NWS api.weather.gov:** gridpoint forecast and active alerts (US only).
-- **Radar (switched off, `RADAR_READY=false`; the CARTO base map needs an API key):**
+- **Radar (being tested, last in Explore):**
   - US: NOAA NEXRAD tiles from the Iowa Environmental Mesonet (`mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913{-mXXm}/…`), 11 frames, 5 minutes apart.
   - Elsewhere: RainViewer (`api.rainviewer.com/public/weather-maps.json`, max native zoom 7).
-  - Base map: CARTO light/dark tiles. Map library: Leaflet 1.9.4, lazy-loaded from cdnjs only when the radar section is visible and open.
+  - Base map: CARTO light/dark tiles with `?key=` (`CARTO_KEY`, the owner's own key; public by nature, so it should be limited to `tlamb93.github.io` in CARTO's dashboard). Map library: Leaflet 1.9.4, lazy-loaded from cdnjs only when the radar section is visible and open.
 - **Climate fetch:** the 86-year climate record is 86 small archive requests, one per year, for 5 weeks around today. It is deliberately not one big request: Open-Meteo counts long ranges as many calls against its free limit. It runs after everything else and is cached in localStorage per place and per half-month.
 
 ## How the code is organised (inside `index.html`)
@@ -86,6 +86,7 @@ node tapthrough.js             # clicks every button in all 4 tabs; pass = "erro
 node chartpin.js               # the 72-hour line stays put and the arrows move it; pass = "chartpin ok"
 node fx.js rain                # also frost, heat; pass = "ok anim fx-<name>"
 node learn.js                  # explainers open from the hero, previews and all 10 tiles, and show the full scale; pass = "learn ok"
+node radar.js                  # radar loads with the key, and says so with Try again when a part fails; pass = "radar ok"
 node offline.js                # pass = "Offline · showing the forecast from …"
 ```
 
@@ -121,4 +122,4 @@ node offline.js                # pass = "Offline · showing the forecast from �
 - **1.33:** the 72-hour chart's line stays where it is tapped (`state.pin`, stored as a time), with one-hour arrows and a Clear button. Test: `node chartpin.js`.
 - **1.34:** under 700 px wide, the 72-hour chart folds into three stacked 24-hour rows (`drawFolded()`, sizes in `FR`) with a shared temperature scale and a separate lane for rain chance and humidity. Wider screens keep the single chart (`drawWide()`).
 - **1.35:** explainers are easier to reach: `lk(key, html)` makes any value tappable (hero feels like and agreement, folded Conditions preview), a one-time hint in the hero, a one-line meaning in every tile, new visibility detail, daylight and moon explainers. The Moon tile comes first in Conditions. "See the full scale" opens inside the sheet (`scaleTable()`), so it works in every tab and view. The text no longer claims the blend beats every single model. Test: `node learn.js`.
-- **1.36:** Doppler radar set aside at the owner's request: a folded "under construction" section, always last in the Explore tab and hidden in Simple. No map or radar requests are made. To bring it back, add the API key to the base map URL, set `RADAR_READY=true`, and restore the title, `SECS`, `TAB`, `SHORT` and `PREV` entries.
+- **1.36:** Doppler radar moved out of Now at the owner's request, into a folded "being tested" section that `secOrder()` always puts last in Explore; hidden in Simple. The CARTO base map now sends the owner's key. `radarMsg(text, part)` shows a plain message with Try again (`radarRetry()`) when the map, the rain images or the library fail. Once the owner has checked it on their iPhone, move it back: title, notice, `secOrder()`, `SECS`, `TAB`, `SHORT`, `PREV`. Test: `node radar.js`.
