@@ -703,7 +703,8 @@ section.band.coll>.wrap{opacity:1!important;transform:none!important}
 .obp{min-height:52px;border-radius:26px;border:0;padding:0 26px;font:600 16px Inter,sans-serif;background:#fff;color:#0a2361;flex:1}
 .obp.obs{background:rgba(255,255,255,.16);color:#fff;flex:0 0 auto}
 .obnav.col .obp{flex:none}
-.obdots{display:flex;gap:6px}
+.obdots{display:flex;gap:6px;align-items:center;min-height:44px}
+.obskip{margin-left:auto;min-height:44px;padding:0 12px;margin-right:-12px;border:0;background:none;color:#fff;font:600 15px Inter,sans-serif}
 .obdots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35);transition:width .2s}
 .obdots i.on{width:24px;background:#fff}
 .obrow .seg{background:rgba(255,255,255,.15);display:flex}
@@ -1400,7 +1401,7 @@ section.band>.wrap{position:relative}
 
 <footer class="band" style="padding-block:24px">
  <div class="wrap">Data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0; ECMWF, Met Office, DWD, Météo-France, NOAA, ECCC, JMA) and the <a href="https://www.weather.gov/">National Weather Service</a>. Normals and records (1991–2020) from ERA5 reanalysis.
-  <div class="made"><b>Truecast</b> · Version 1.39 · Updated December 27, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
+  <div class="made"><b>Truecast</b> · Version 1.40 · Updated December 29, 2026<br>Created by Tony Lamb · © 2026 Tony Lamb. All rights reserved.</div>
  </div>
 </footer>
 
@@ -3277,7 +3278,7 @@ function setHTML(){const u=state.u,ord=secOrder(),S=Object.fromEntries(SECS.map(
  <p class="hint">Saved places and settings live only on this device. A setup link copies them to another phone or computer.</p>
  <p class="hint">Visits are counted without cookies by GoatCounter, as totals such as country, browser, screen size and the site you came from. The places you look up are never sent to it.</p>
  <div class="sbtns"><button type="button" class="ghost sm" id="shbtn">Copy setup link</button><button type="button" class="ghost sm" id="replay">Replay intro</button><button type="button" class="ghost sm danger" id="clrbtn">Clear all data</button></div>
- <p class="hint" style="margin-top:18px">Truecast · Version 1.39 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
+ <p class="hint" style="margin-top:18px">Truecast · Version 1.40 · Forecast data from Open-Meteo and the National Weather Service.</p>`}
 function openSettings(at){const d=$('#setx');$('#setbody').innerHTML=setHTML();d.hidden=false;requestAnimationFrame(()=>{d.classList.add('open');if(at==='lay')$('#laysec').scrollIntoView({block:'start'})});d.querySelector('.lx').focus({preventScroll:true})}
 function closeSettings(){const d=$('#setx');d.classList.remove('open');setTimeout(()=>d.hidden=true,250)}
 const redrawSet=()=>{const sh=$('#setx .lsheet'),y=sh.scrollTop;$('#setbody').innerHTML=setHTML();sh.scrollTop=y};
@@ -3308,7 +3309,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#setx').hidden)
 
 /* first-launch intro */
 let obStep=0,obSearch=false;
-function obHTML(){const dots=`<div class="obdots">${[0,1,2,3].map(i=>`<i class="${i===obStep?'on':''}"></i>`).join('')}</div>`;
+function obHTML(){const dots=`<div class="obdots">${[0,1,2,3].map(i=>`<i class="${i===obStep?'on':''}"></i>`).join('')}<button type="button" class="obskip" data-ob="skip">Skip</button></div>`;
  if(obStep===0)return `${dots}<svg class="oblogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="rgba(255,255,255,.16)"/><circle cx="16" cy="16" r="7" fill="#ffb22e"/><path d="M3 21c5-6 9-8 13-5s8 1 13-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M3 15c5 1 9 5 13 1s8-6 13-3" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.8" stroke-linecap="round"/></svg>
   <h1>Truecast</h1><p>One forecast you can trust, built from many.</p>
   <ul><li><i>7</i><div><b>Blends seven weather models</b><br>Averaging them cancels out many of their individual misses.</div></li>
@@ -3329,13 +3330,14 @@ function obHTML(){const dots=`<div class="obdots">${[0,1,2,3].map(i=>`<i class="
   <div class="obnav"><button type="button" class="obp" data-ob="done">Done</button><button type="button" class="obp obs" data-ob="back">Back</button></div>`}
 function showOnb(i){obStep=i;const o=$('#onb');$('#obbody').innerHTML=obHTML();o.hidden=false;o.scrollTop=0;o.querySelector('.obp')?.focus({preventScroll:true})}
 $('#onb').addEventListener('click',e=>{const t=e.target,b=t.closest('[data-ob]'),sg=t.closest('[data-set]'),ic=t.closest('[data-int]');
- if(sg){const v=sg.dataset.v;if(sg.dataset.set==='ob.u'){state.u={...(v==='us'?U_US:U_M)};save('wx-u',state.u)}else P.mode=v;return showOnb(obStep)}
- if(ic){const k=ic.dataset.int;P.ints=P.ints.includes(k)?P.ints.filter(x=>x!==k):[...P.ints,k];return showOnb(obStep)}
+ if(sg){const v=sg.dataset.v;if(sg.dataset.set==='ob.u'){state.u={...(v==='us'?U_US:U_M)};save('wx-u',state.u)}else{P.mode=v;savePrefs()}return showOnb(obStep)}
+ if(ic){const k=ic.dataset.int;P.ints=P.ints.includes(k)?P.ints.filter(x=>x!==k):[...P.ints,k];savePrefs();return showOnb(obStep)}
  if(!b)return;const a=b.dataset.ob;
  if(a==='next')return showOnb(obStep+1);
  if(a==='back')return showOnb(obStep-1);
  if(a==='loc'){obSearch=false;locate();return showOnb(2)}
  if(a==='search'){obSearch=true;return showOnb(2)}
+ if(a==='skip'){applyLayout();$('#onb').hidden=true;if(state.d)render();else if(!state.place)locate();return}
  if(a==='done'){setInts(P.ints);savePrefs();save('wx-onb',1);applyLayout();$('#onb').hidden=true;if(state.d)render();
   if(!state.place&&!state.d){go(DEFAULT)}
   if(obSearch||!state.place){scrollTo(0,0);$('#q').focus();toast('Search for your town or city')}}
@@ -4508,7 +4510,7 @@ $('#units').addEventListener('click',()=>{state.u.t=uF()?'C':'F';save('wx-u',sta
 
 const DEFAULT={name:'New York',sub:'New York, United States',lat:40.7128,lon:-74.006};
 if(!restoreLast())skeleton();
-if(!load('wx-onb')&&!load('wx-prefs')&&!state.place)showOnb(0);
+if(!load('wx-onb')&&!load('wx-prefs')&&!state.place){save('wx-onb',1);showOnb(0)} // marked as seen straight away, so leaving it halfway never brings it back
 else{if(!load('wx-onb'))save('wx-onb',1);if(state.place)go(state.place);else if(navigator.geolocation)locate();else go(DEFAULT)}
 setInterval(()=>state.place&&go(state.place),15*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.place&&state.d&&Date.now()-state.d.at>10*60*1000)go(state.place)});
