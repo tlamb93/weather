@@ -72,7 +72,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 
 ## Version and release
 
-- **Version:** shown in two places in `index.html`: the footer ("Version 1.39 · Updated <date>") and the Settings text ("Truecast · Version 1.39"). Bump both, by 0.01 per round of changes.
+- **Version:** shown in two places in `index.html`: the footer ("Version 1.40 · Updated <date>") and the Settings text ("Truecast · Version 1.40"). Bump both, by 0.01 per round of changes.
 - **Commit and push:** commit to `main` and push. GitHub Pages deploys it.
 
 ## Testing (`tests/`)
@@ -90,6 +90,7 @@ node learn.js                  # explainers open from the hero, previews and all
 node rain.js                   # the amount beside a chance comes from the wet runs only, in inches and mm; pass = "rain ok"
 node radar.js                  # radar loads with the key, and says so with Try again when a part fails; pass = "radar ok"
 node count.js                  # the visitor count sends no place, and the app works when it is blocked; pass = "count ok"
+node intro.js                  # the intro shows once, however it was left, and Skip works; pass = "intro ok"
 node offline.js                # pass = "Offline · showing the forecast from …"
 ```
 
@@ -129,3 +130,4 @@ node offline.js                # pass = "Offline · showing the forecast from �
 - **1.37:** the owner checked the radar on their iPhone and it works, so it is back at the bottom of Now (folded, in both views) without the "being tested" label.
 - **1.38:** from a user's feedback. Tapping the agreement line in the hero now also shows today's high by source and four plain questions about weather models (`modelsNow()`, `modelQA()`, also under the `models` explainer). Every chance of rain now comes with the amount if it does rain: `ifWet(t0,t1,min)` takes the median of the wet forecast runs only (1 mm a day or 0.1 mm an hour counts as wet), never the average with the dry runs. `outcomeHTML()` draws today's dry, light, moderate and heavy odds. Snow amounts are melted water and say so. Test: `node rain.js`.
 - **1.39:** visitor count with GoatCounter at the owner's request: no cookies, no places sent. The intro no longer says "nothing is stored on a server"; it and Settings say what is counted. Test: `node count.js`.
+- **1.40:** the intro shows once per device. It is marked as seen (`wx-onb`) when it opens, not only on Done, choices are saved as they are tapped, and every step has Skip. A browser that forgets its storage (private tabs, some in-app browsers) will still show it. Test: `node intro.js`.
