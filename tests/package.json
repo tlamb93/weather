@@ -7,10 +7,11 @@
     "tap": "node tapthrough.js",
     "fx": "node fx.js rain && node fx.js frost && node fx.js heat",
     "learn": "node learn.js",
+    "sections": "node sections.js",
     "radar": "node radar.js",
     "count": "node count.js",
     "offline": "node offline.js",
-    "all": "node smoke.js && node intro.js && node chartpin.js && node learn.js && node radar.js && node count.js && node tapthrough.js && npm run fx && node offline.js"
+    "all": "node smoke.js && node intro.js && node chartpin.js && node sections.js && node learn.js && node radar.js && node count.js && node tapthrough.js && npm run fx && node offline.js"
   },
   "devDependencies": {
     "leaflet": "1.9.4",

@@ -50,7 +50,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 - **Preferences:** `P`, saved as `wx-prefs`:
   - `mode` ('simple' or 'full'), `ints` (interests), `theme`, `calm` (reduced motion), `order`, `hide`.
   - `open` (sections that are expanded; everything else starts folded) and `tab`.
-  - `hrv`, `rwip` and `rnow` are one-time migration flags.
+  - `hrv`, `rwip`, `rnow` and `bnow` are one-time migration flags.
 - **Section registry:**
   - `SECS` entries are `[id, name, simpleFlag, interestTag, description]`.
   - `TAB` maps a section id to its tab (now, week, explore or history). `SHORT` holds the jump-chip label and `PREV` the preview shown while folded.
@@ -63,7 +63,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
   4. If it can be empty, have the renderer set `el.hidden`.
 - **`render()`:** draws the top of the Now tab synchronously, then the rest in slices of about 10 ms with `setTimeout` (cancelled by a newer render). Each renderer runs inside try/catch, so one failure can't blank the page.
 - **`loadExtras(p)`:** loads every extra in parallel and calls `render()` again. The climate record is fetched afterwards and triggers one more render when it arrives.
-- **localStorage keys:** all start with `wx-` (`wx-place`, `wx-saved`, `wx-prefs`, `wx-u`, `wx-onb`, `wx-last` for the offline copy, `wx-commute`, `wx-plan`, `wx-learned` (an explainer has been opened, so the hero hint stays hidden), and per-place caches `wx-clim2-`, `wx-lclim2-`, `wx-year2-`, `wx-score2-`, `wx-garden-` and `wx-snap-`). A clean-up at start-up removes stale climate periods and per-place caches older than 30 days. `wx-units` is the old single-units key, read once for migration.
+- **localStorage keys:** all start with `wx-` (`wx-place`, `wx-saved`, `wx-prefs`, `wx-u`, `wx-onb`, `wx-last` for the offline copy, `wx-learned` (an explainer has been opened, so the hero hint stays hidden), and per-place caches `wx-clim2-`, `wx-lclim2-`, `wx-year2-`, `wx-score2-`, `wx-garden-` and `wx-snap-`). A clean-up at start-up removes stale climate periods and per-place caches older than 30 days. `wx-units` is the old single-units key, read once for migration.
 - **Other pieces:**
   - Settings sheet `#setx` and onboarding `#onb`.
   - Setup share link `#setup=<base64url>`.
@@ -72,7 +72,7 @@ Truecast is a free weather web app. It blends 7 global forecast models, plus the
 
 ## Version and release
 
-- **Version:** shown in two places in `index.html`: the footer ("Version 1.41 · Updated <date>") and the Settings text ("Truecast · Version 1.41"). Bump both, by 0.01 per round of changes.
+- **Version:** shown in two places in `index.html`: the footer ("Version 1.42 · Updated <date>") and the Settings text ("Truecast · Version 1.42"). Bump both, by 0.01 per round of changes.
 - **Commit and push:** commit to `main` and push. GitHub Pages deploys it.
 
 ## Testing (`tests/`)
@@ -85,6 +85,7 @@ npm install leaflet@1.9.4      # the mocks serve Leaflet from node_modules
 node smoke.js                  # every section, desktop and phone, screenshots; pass = "scrollW 390", no ERR
 node tapthrough.js             # clicks every button in all 4 tabs; pass = "errors 0" and "pageerrors total 0"
 node chartpin.js               # the 72-hour line stays put and the arrows move it; pass = "chartpin ok"
+node sections.js               # removed sections stay gone, Behind the forecast is last on Now; pass = "sections ok"
 node fx.js rain                # also frost, heat; pass = "ok anim fx-<name>"
 node learn.js                  # explainers open from the hero, previews and all 10 tiles, and show the full scale; pass = "learn ok"
 node rain.js                   # the amount beside a chance comes from the wet runs only, in inches and mm; pass = "rain ok"
@@ -94,7 +95,7 @@ node intro.js                  # the app always opens on the forecast; the tour 
 node offline.js                # pass = "Offline · showing the forecast from …"
 ```
 
-- In Claude's cloud sandbox, Playwright and Chromium are already installed. Don't install another Playwright; just make Leaflet available (`npm install leaflet@1.9.4`).
+- In Claude's cloud sandbox, Playwright and Chromium are already installed. `npm install leaflet@1.9.4` inside `tests/` also pulls in a newer Playwright that can't find the browser; delete `node_modules/playwright` and `node_modules/playwright-core` afterwards.
 - The mocks set `wx-onb`, so the first-visit note stays hidden. They also open every section and show off-tab sections so screenshots work.
 - `offline.js` misses about one run in three because headless Chromium sometimes drops `file://` storage on reload. The old version does the same. It's the test browser, not the app.
 - The real radar, NWS, CARTO and GoatCounter hosts can't be reached from the sandbox. Real radar loading must be checked on the owner's phone.
@@ -132,3 +133,4 @@ node offline.js                # pass = "Offline · showing the forecast from �
 - **1.39:** visitor count with GoatCounter at the owner's request: no cookies, no places sent. The intro no longer says "nothing is stored on a server"; it and Settings say what is counted. Test: `node count.js`.
 - **1.40:** the intro shows once per device. It is marked as seen (`wx-onb`) when it opens, not only on Done, choices are saved as they are tapped, and every step has Skip. A browser that forgets its storage (private tabs, some in-app browsers) will still show it. Test: `node intro.js`.
 - **1.41:** the owner doesn't want to skip anything, so the intro never opens by itself, even in a browser that forgets its storage. Every visit goes to the forecast. A first visit adds a small note under the hero (`#hello`) that offers the tour (`#onb`), which is also in Settings as Take the tour. Don't bring back a full-screen intro at start-up. Test: `node intro.js`.
+- **1.42:** at the owner's request, removed Should I, Best times, Plan an outing, Commute and Your places side by side (saved places and their chips stay). Don't bring them back. Interests now only cover the ones that bring in a section. Behind the forecast is the very last thing on Now, in both views. The 72-hour graph takes taps on a plain layer (`#charthit`) when the finger lifts and ignores the made-up mouse moves phones send around a tap, which could draw the line and take it away. On phones the picked hour and its values (`#cbar`) stick under the section chips. Tests: `node chartpin.js`, `node sections.js`.

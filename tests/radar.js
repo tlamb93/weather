@@ -9,7 +9,7 @@ const FAIL={none:null,library:/leaflet\.min\.js/,rain:/mesonet\.agron\.iastate\.
   await p.addInitScript(()=>localStorage.setItem('wx-prefs',JSON.stringify({mode:'full',ints:[],open:['radarband'],order:['radarband','behindband'],hide:[],hrv:1,rdv:1,tab:'now'})));
   await p.goto(APP);await p.waitForTimeout(3000);
   ok(maps.length===0,name+' loaded before opening');
-  ok(await p.evaluate(()=>{const s=[...document.querySelectorAll('section.band:not(.offtab):not(.uhide):not([hidden])')].filter(x=>x.id!=='morebar');return s.at(-1).id==='radarband'&&s.at(-1).classList.contains('coll')}),name+' not last and folded');
+  ok(await p.evaluate(()=>{const s=[...document.querySelectorAll('section.band:not(.offtab):not(.uhide):not([hidden])')].filter(x=>x.id!=='morebar'&&x.id!=='behindband');return s.at(-1).id==='radarband'&&s.at(-1).classList.contains('coll')}),name+' not last and folded');
   await p.click('#radarband h2');await p.waitForTimeout(4500);
   const msg=()=>p.evaluate(()=>{const m=document.querySelector('#rmsg');return m.hidden?'':m.innerText});
   const m1=await msg();ok(!!m1===!!re,name+' message: '+m1);if(re)ok(/Try again/.test(m1),name+' no retry');
